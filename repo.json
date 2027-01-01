@@ -1,6 +1,6 @@
 {
  "name": "jinsb 插件源汉化合集",
- "description": "11 个 jinsb 插件源共 49 个插件的简体中文汉化版（2027-01-01 抓取上游，已去重：同功能只留一版）。插件名保留英文原名加中文括注，设置项与可见文字已汉化；脚本仍是各原作者的第三方代码。",
+ "description": "11 个 jinsb 插件源 + jinsb 内置插件共 55 个插件的简体中文汉化版（2027-01-01 抓取上游，已去重：同功能只留一版；内置 ClearDock 与已保留的 No Dock Background 同功能，未重复加入）。插件名保留英文原名加中文括注，设置项与可见文字已汉化；脚本仍是各原作者的第三方代码。",
  "packages": [
   {
    "id": "com.johndie.bounceit",
@@ -537,6 +537,72 @@
    "file": "packages/arctic-com.xandergreer.camremap-1.1.json",
    "sha256": "5679043ee405cf72d6d9e11da71a0db5476f9ade09380d6be7683313260959e3",
    "size": 11325
+  },
+  {
+   "id": "com.34306.fbpluslite",
+   "name": "Facebook Plus Lite（Facebook 增强）",
+   "version": "1.1",
+   "author": "34306, after Facebook Plus by S. SHAJON (GPL-3.0)",
+   "description": "应用插件示例：匿名看快拍、快拍结束不自动跳下一条、动态/Reels/快拍/视频无广告、隐藏商店与 Messenger 卡片、隐藏不用的标签页。",
+   "section": "应用",
+   "app": "com.facebook.Facebook",
+   "file": "packages/builtin-com.34306.fbpluslite-1.1.json",
+   "sha256": "feb15fc90dccabf4340527b022de83e430922b315ff65679dc3a16ca838bc925"
+  },
+  {
+   "id": "com.34306.labelfade",
+   "name": "LabelFade（图标名称淡化）",
+   "version": "1.0",
+   "author": "34306",
+   "description": "淡化主屏图标下方的名称，直至隐藏。",
+   "section": "主屏",
+   "file": "packages/builtin-com.34306.labelfade-1.0.json",
+   "sha256": "22633c27169d014a57d75e3178561c2998fa0259c4c6f30f0fbce22442de71a7",
+   "icon": "https://raw.githubusercontent.com/34306/jinsb/main/source/tweaks/LabelFade/icon.png"
+  },
+  {
+   "id": "com.34306.nopagedots",
+   "name": "NoPageDots（隐藏页面圆点）",
+   "version": "1.0",
+   "author": "34306",
+   "description": "隐藏主屏的页面圆点。",
+   "section": "主屏",
+   "file": "packages/builtin-com.34306.nopagedots-1.0.json",
+   "sha256": "b4d3cf2ad4d90603194549eba66afa8c92993cab25076b23a89d8af66147b5fd",
+   "icon": "https://raw.githubusercontent.com/34306/jinsb/main/source/tweaks/NoPageDots/icon.png"
+  },
+  {
+   "id": "com.34306.tiktoklite",
+   "name": "TikTok Lite（TikTok 去广告）",
+   "version": "1.0",
+   "author": "34306",
+   "description": "推荐页无广告。",
+   "section": "应用",
+   "app": "com.ss.iphone.ugc.Ame",
+   "file": "packages/builtin-com.34306.tiktoklite-1.0.json",
+   "sha256": "0ca393f2cc1e468f953112f9cb29def184f7a288ac0f8a7f8b2e014a529d41ca"
+  },
+  {
+   "id": "com.34306.xlite",
+   "name": "X Lite（X 去推广）",
+   "version": "1.0",
+   "author": "34306, after NeoFreeBird (GPL-3.0)",
+   "description": "时间线、搜索和回复中无推广帖子。",
+   "section": "应用",
+   "app": "com.atebits.Tweetie2",
+   "file": "packages/builtin-com.34306.xlite-1.0.json",
+   "sha256": "71db7bf49dd1fe62129d3c531c7c25dc3a7aa313c950831bb8a822027903f3ba"
+  },
+  {
+   "id": "com.34306.youtubelite",
+   "name": "YouTube Lite（YouTube 增强）",
+   "version": "1.0",
+   "author": "34306, after YouTube-X by PoomSmart and YouMod by Tonwalter888",
+   "description": "视频前与视频内无广告，信息流和搜索无广告，支持后台播放。",
+   "section": "应用",
+   "app": "com.google.ios.youtube",
+   "file": "packages/builtin-com.34306.youtubelite-1.0.json",
+   "sha256": "08c63a51dbecdc257a992af726453d165e95c60f03ec6142a59bc9327b2df50f"
   }
  ]
 }

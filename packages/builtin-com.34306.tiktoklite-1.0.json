@@ -1,0 +1,18 @@
+{
+ "id": "com.34306.tiktoklite",
+ "name": "TikTok Lite（TikTok 去广告）",
+ "version": "1.0",
+ "author": "34306",
+ "description": "推荐页无广告。",
+ "section": "应用",
+ "app": "com.ss.iphone.ugc.Ame",
+ "prefs": [
+  {
+   "key": "noads",
+   "title": "视频之间无广告",
+   "kind": "switch",
+   "default": true
+  }
+ ],
+ "script": "// TikTok Lite - runs in the TikTok app (\"app\" in package.json).\n\n// Every answer of the server for the For You feed comes through here, with its list of videos. An ad is a video whose\n// isAds is set (BHTikTok by BandarHL uses the same mark).\nhook(\"AWEHotListDataController\", \"handleResponseModel:pullType:pullSuccess:\", (self, orig, answer, type, ok) => {\n  try {\n    const videos = pref(\"noads\") && answer ? answer.awemeList() : null;\n    if (videos) {\n      const kept = videos.filter(v => !v.isAds());\n      if (kept.length && kept.length < videos.length) { answer.setAwemeList_(kept); log((videos.length - kept.length) + \" ads left out\"); }\n    }\n  } catch (e) { log(\"list not read: \" + e); }\n  orig(answer, type, ok);\n});\n"
+}

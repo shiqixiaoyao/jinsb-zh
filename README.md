@@ -1,11 +1,11 @@
 # jinsb 插件源汉化合集
 
-11 个 jinsb 插件源、共 **49 个插件**（去重后）的简体中文汉化版。2027-01-01 抓取各上游源当日版本汉化（源更新很快，包数比研究报告时已多：Jond_ie 11→15、Mr-P0tat00 14→15、Lober26 1→5）。
+11 个 jinsb 插件源 + jinsb 内置插件、共 **55 个插件**（去重后）的简体中文汉化版。2027-01-01 抓取各上游源当日版本汉化（源更新很快，包数比研究报告时已多：Jond_ie 11→15、Mr-P0tat00 14→15、Lober26 1→5）。
 
 ## 结构
 
-- `combined/` — **合集源（推荐）**：一个 `repo.json` + `packages/` 49 个包文件，加一个源地址即可。
-- `<源名>/` — 11 个分源汉化版，结构与上游一致（文件式源为 `repo.json` + `packages/`；lober26、arctic 上游是内嵌式，汉化版保持内嵌）。
+- `combined/` — **合集源（推荐）**：一个 `repo.json` + `packages/` 55 个包文件，加一个源地址即可。已发布：https://shiqixiaoyao.github.io/jinsb-zh/repo.json
+- `<源名>/` — 11 个分源汉化版 + `builtin/` 内置源汉化版，结构与上游一致（文件式源为 `repo.json` + `packages/`；lober26、arctic 上游是内嵌式，汉化版保持内嵌）。
 - `original/` — 抓取的原始文件（未改动）；`translations/` — 逐源翻译表；`fetch.py` / `extract.py` / `build.py` / `verify.py` — 抓取、抽取、构建、校验脚本，上游更新后可重跑（新包需补翻译表）。
 
 ## 去重说明（2027-01-01）
@@ -21,6 +21,12 @@
 - 删 Lober26 2nd Clock Fix：它依赖的 2nd 双行时钟不在合集内，单独无用。
 
 Cask 3 按 App 分的 10 个、不同风格的锁屏时钟/电池插件功能对象或形态不同，不算重复，保留。
+
+## 内置插件（2027-01-01 加入）
+
+jinsb 本体自带源（34306/jinsb `default_source.json`）共 7 个 JS 插件，汉化译文复用本体汉化表。合集加入 6 个：LabelFade（图标名称淡化）、NoPageDots（隐藏页面圆点）、Facebook Plus Lite、TikTok Lite、X Lite、YouTube Lite（后四个是应用去广告/增强，App 内本来就预装，合集版为中文设置项）。ClearDock 未加入合集：与去重时删掉的 Skylo ClearDock 同 id 同功能，合集已保留 No Dock Background；`builtin/` 分源目录保留完整 7 个。
+
+本体另有 12 个原生预编译插件（2nd、Atria、ClipLog、Cylinder、Dock5、DuoMirror、Fonts、KeyboardStyle、MilkyWay、NetHUD、RealActionButton、Themes，另有 selftest 自检）：它们以预编译汇编（`jinsb/Tweaks/*.s`）编译进 App 本体、设置在 App 内管理，不是 JS 源包格式，无法通过插件源分发，未加入。装了 jinsb 本体就已经有它们。
 
 ## 汉化范围与方案
 
@@ -43,14 +49,11 @@ Cask 3 按 App 分的 10 个、不同风格的锁屏时钟/电池插件功能对
 | zyn | 3 | NoIslandActivities、NoTodayView、AppData |
 | xnucade | 3 | Badge Tint、Low Battery Clock、Quiet Bar |
 | rin / hvrizxn / dynamic / arctic | 各 1 | BatteryGIF / Anime Clock / Island Topo / Camera Remap |
+| builtin（内置源） | 7（合集入 6） | LabelFade、NoPageDots、Facebook/TikTok/X/YouTube Lite；ClearDock 去重未入合集 |
 
-## 怎么托管添加（需要你做的一步）
+## 怎么添加
 
-汉化文件目前只在本机，**没有发布到任何公开仓库**。jinsb 加源需要一个能直达 `repo.json` 的 HTTPS 地址，任选其一：
-
-1. **GitHub Pages（推荐，免费）**：你自己的 GitHub 账号建一个公开仓库，把 `combined/` 整个目录放进去，开启 Pages，加源地址填 `https://<你的用户名>.github.io/<仓库名>/combined/repo.json`（或把 combined 内容放仓库根目录，地址去掉 `combined/`）。需要你确认后我再代为推送，不会擅自用你的账号发布。
-2. **任意静态托管**：Cloudflare Pages、Vercel、自己的服务器等，把 `combined/` 传上去，地址指向其中的 `repo.json` 即可。注意包文件路径是相对 `repo.json` 的 `packages/...`，整目录一起传。
-3. 分源添加：同理托管单个 `<源名>/` 目录，地址指向其 `repo.json`。
+合集已发布到 GitHub Pages，加源地址：`https://shiqixiaoyao.github.io/jinsb-zh/repo.json`（仓库 shiqixiaoyao/jinsb-zh，`publish/` 为发布目录）。在 jinsb 的 Sources 里加这一个地址即可。分源需自行托管单个 `<源名>/` 目录，地址指向其 `repo.json`。
 
 ## 风险与提醒
 
