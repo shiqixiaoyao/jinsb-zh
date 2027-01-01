@@ -1,10 +1,10 @@
 # jinsb 插件源汉化合集
 
-11 个 jinsb 插件源 + jinsb 内置插件、共 **56 个插件**（去重后）的简体中文汉化版。2027-01-01 抓取各上游源当日版本汉化（源更新很快，包数比研究报告时已多：Jond_ie 11→15、Mr-P0tat00 14→15、Lober26 1→5）。
+11 个 jinsb 插件源 + jinsb 内置插件、共 **410 个插件**（去重后）的简体中文汉化版。2027-01-01 抓取各上游源当日版本汉化（源更新很快，包数比研究报告时已多：Jond_ie 11→15、Mr-P0tat00 14→15、Lober26 1→5）。
 
 ## 结构
 
-- `combined/` — **合集源（推荐）**：一个 `repo.json` + `packages/` 56 个包文件，加一个源地址即可。已发布：https://shiqixiaoyao.github.io/jinsb-zh/repo.json
+- `combined/` — **合集源（推荐）**：一个 `repo.json` + `packages/` 410 个包文件，加一个源地址即可。已发布：https://shiqixiaoyao.github.io/jinsb-zh/repo.json
 - `<源名>/` — 11 个分源汉化版 + `builtin/` 内置源汉化版，结构与上游一致（文件式源为 `repo.json` + `packages/`；lober26、arctic 上游是内嵌式，汉化版保持内嵌）。
 - `original/` — 抓取的原始文件（未改动）；`translations/` — 逐源翻译表；`fetch.py` / `extract.py` / `build.py` / `verify.py` — 抓取、抽取、构建、校验脚本，上游更新后可重跑（新包需补翻译表）。
 
@@ -65,3 +65,5 @@ Skylo 新增 Shimeji（桌面宠物）0.12，汉化版已加入合集（55 → 5
 - **汉化版会过期**：上游更新后汉化版不会自动跟随，新功能/修复要等重新汉化（脚本可重跑，新字符串需补译）。
 - 已在原版里调好的设置，选项值改名后可能对不上（例如原版选了「Slide」，汉化版存的是「滑动」），切换汉化源后个别选项需重新选一次。
 - exploit 未跑通前加源也用不上；跑通后先备份，再加合集源、单个插件试。
+
+2027-01-01 新增 John Herry 源（minhdepzai11200-hash/John-Herry-Repo，407 个插件）：与合集重复 53 个未加，其余 354 个汉化（名称/描述/设置项/选项）后加入，合集 56 → 410 个。
