@@ -1,0 +1,11 @@
+{
+ "id": "com.mingzi.jinsb.nosplash.xlife",
+ "name": "去广告",
+ "version": "1.0",
+ "author": "mingzi88066",
+ "description": "Xlife 开屏广告页出现后自动点“跳过”（NoSplashAd 拆分）。（目标应用：com.BlackBee.Xlife）",
+ "section": "应用",
+ "app": "com.BlackBee.Xlife",
+ "prefs": [],
+ "script": "// Xlife (com.BlackBee.Xlife) 去开屏广告，移植自 NoSplashAd。\n// Xlife 的启动流程依赖广告页被正常显示，所以不拦截展示，而是在广告页出现后自动触发“跳过”。\nhook(\"PagesPublicitairesViewController\", \"viewDidAppear:\", (self, orig, animated) => {\n  orig(animated);\n  after(0.25, () => {\n    try {\n      if (self.respondsToSelector_(\"skipBtnttonClicked\")) self.skipBtnttonClicked();\n    } catch (e) { log(\"Xlife skip: \" + e); }\n  });\n});\n"
+}

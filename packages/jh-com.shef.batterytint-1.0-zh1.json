@@ -1,0 +1,21 @@
+{
+ "id": "com.shef.batterytint",
+ "name": "电池着色",
+ "version": "1.0-zh1",
+ "author": "Shef · 007over汉化",
+ "description": "给状态栏电池指示器染色（仿 Vivy 2）。（同类「电池变色/样式」11 选 1，勿同时启用）",
+ "section": "状态栏",
+ "prefs": [
+  {
+   "key": "color",
+   "title": "电池颜色",
+   "kind": "text",
+   "default": "#30D158"
+  },
+  {
+   "kind": "note",
+   "title": "十六进制颜色，例如#30D158。根据状态栏电池百分比和填充量工作。"
+  }
+ ],
+ "script": "// BatteryTint — recolours the status bar battery.\n// An idea taken from Vivy 2 (CyPwn repo), rewritten as a jinsb script tweak.\n\nfunction hexColor(hex) {\n  const h = String(hex || \"\").replace(\"#\", \"\");\n  if (h.length !== 6) return null;\n  const r = parseInt(h.slice(0, 2), 16) / 255;\n  const g = parseInt(h.slice(2, 4), 16) / 255;\n  const b = parseInt(h.slice(4, 6), 16) / 255;\n  if (isNaN(r) || isNaN(g) || isNaN(b)) return null;\n  return cls(\"UIColor\").colorWithRed_green_blue_alpha_(r, g, b, 1);\n}\n\nfunction tone(view, c) {\n  try { view.setTintColor_(c); } catch (e) {}\n  try { view.setBackgroundColor_(c); } catch (e) {}\n}\n\nfunction apply() {\n  const c = hexColor(pref(\"color\"));\n  if (!c) return;\n  for (const v of views(\"_UIStatusBarBatteryFillView\")) tone(v, c);\n  for (const v of views(\"_UIStatusBarBatteryView\")) tone(v, c);\n  for (const v of views(\"_UIStatusBarBatteryPercentView\")) {\n    try { v.setTextColor_(c); } catch (e) {}\n  }\n}\n\napply();\nonPrefs(apply);\nonSwitch(apply);\nevery(3, apply);\nlog(\"BatteryTint: ready\");\n"
+}

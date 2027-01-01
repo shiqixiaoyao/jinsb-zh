@@ -1,0 +1,34 @@
+{
+ "id": "com.mingzi.jinsb.dingtalk",
+ "name": "钉钉：去广告 + iPad",
+ "version": "1.0",
+ "author": "mingzi88066",
+ "description": "合并 NoSplashAd 的钉钉开屏拦截与 DingTalkPadSpoof 的 iPad 识别伪装。",
+ "section": "应用",
+ "app": "com.laiwang.DingTalk",
+ "prefs": [
+  {
+   "key": "noads",
+   "title": "拦截开屏广告",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "pad",
+   "title": "伪装成 iPad（手机 + 平板同时在线）",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "model",
+   "title": "上报的型号标识",
+   "kind": "text",
+   "default": "iPad13,4"
+  },
+  {
+   "kind": "note",
+   "title": "iPad 伪装仅更改 UIDevice 的机型/localizedModel/userInterfaceIdiom。无法在 jinsb 脚本中实现针对 sysctl、uname 和 MobileGestalt 的原生 C 层 hook。"
+  }
+ ],
+ "script": "// 钉钉 (com.laiwang.DingTalk) 工具包\n// 1) 去开屏：移植自 NoSplashAd 的钉钉规则。\n// 2) 平板伪装：移植自 DingTalkPadSpoof 的 UIDevice 部分（C 层的 sysctl / uname / MobileGestalt hook 无法用脚本实现）。\n\n// ---- 去开屏广告 ----\nconst adHooks = [\n  [\"DTSplashAdsManager\", \"shouldRequestAds\"],\n  [\"DTSplashAdsManager\", \"shouldShowAds:unavailableReason:\"],\n  [\"DTSplashAdsManager\", \"isSplashAdShowing\"],\n  [\"DTSplashAdsManager\", \"showSplashAdView:\"],\n].map(([cls, sel]) => always(cls, sel, 0));\n\nfunction applyAds() {\n  for (const turn of adHooks) turn(!!pref(\"noads\"));\n}\napplyAds();\nonPrefs(applyAds);\n\n// ---- 伪装为 iPad ----\nhook(\"UIDevice\", \"model\", (self, orig) => {\n  if (!pref(\"pad\")) return orig();\n  return String(pref(\"model\") || \"iPad13,4\");\n});\nhook(\"UIDevice\", \"localizedModel\", (self, orig) => {\n  if (!pref(\"pad\")) return orig();\n  return \"iPad\";\n});\nhook(\"UIDevice\", \"userInterfaceIdiom\", (self, orig) => {\n  if (!pref(\"pad\")) return orig();\n  return 2;                         // UIUserInterfaceIdiomPad\n});\n"
+}

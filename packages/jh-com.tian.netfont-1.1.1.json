@@ -1,0 +1,53 @@
+{
+ "id": "com.tian.netfont",
+ "name": "网速字体",
+ "version": "1.1.1",
+ "author": "田",
+ "description": "给内置 NetHUD 网速换字体：大小、粗细可调。需先打开内置 NetHUD。（同类「网速 NetHUD」4 选 1，勿同时启用）",
+ "section": "状态栏",
+ "prefs": [
+  {
+   "kind": "note",
+   "title": "先打开内置 NetHUD，然后在此调整字体大小和粗细。更改立即生效。"
+  },
+  {
+   "default": 11,
+   "key": "fontSize",
+   "kind": "slider",
+   "max": 16,
+   "min": 8,
+   "step": 0.5,
+   "title": "字号"
+  },
+  {
+   "default": "粗",
+   "key": "fontWeight",
+   "kind": "choice",
+   "options": [
+    "细",
+    "繁体",
+    "中等",
+    "半粗",
+    "粗",
+    "极粗"
+   ],
+   "title": "字体粗细"
+  },
+  {
+   "default": "跟随状态栏",
+   "key": "fontColor",
+   "kind": "choice",
+   "options": [
+    "跟随状态栏",
+    "白色",
+    "黑色",
+    "黄色",
+    "天蓝色",
+    "绿色",
+    "橙色"
+   ],
+   "title": "文字颜色"
+  }
+ ],
+ "script": "// NetFont - customize the built-in NetHUD font size and weight.\n// NetHUD itself stays on (it reads the traffic); this finds its label by\n// the up/down-arrow text and restyles it. Size and weight are adjustable\n// in this plugin's settings and apply immediately.\nlet on = true;\nlet statusColor = null; // latest status-bar text color, for auto contrast\nconst COLORS = { \"白色\": \"whiteColor\", \"黑色\": \"blackColor\", \"黄色\": \"yellowColor\", \"青色\": \"cyanColor\", \"绿色\": \"greenColor\", \"橙色\": \"orangeColor\" };\nfunction chosenColor() {\n  const choice = pref(\"fontColor\") || \"跟随状态栏\";\n  if (choice === \"跟随状态栏\") return statusColor;\n  const sel = COLORS[choice];\n  return sel ? safe(cls(\"UIColor\"), sel) : null;\n}\nconst WEIGHTS = { \"细\": -0.4, \"常规\": 0, \"中等\": 0.23, \"半粗\": 0.3, \"粗\": 0.4, \"特粗\": 0.56 };\n\nfunction responds(obj, sel) { try { return !!obj && !!obj.call(\"respondsToSelector:\", sel); } catch (e) { return false; } }\nfunction safe(obj, sel, ...args) {\n  if (!responds(obj, sel)) return null;\n  try { return obj.call(sel, ...args); } catch (e) { return null; }\n}\n\nfunction apply() {\n  let labels = [];\n  try { labels = views(\"UILabel\") || []; } catch (e) { return; }\n  const size = Number(pref(\"fontSize\")) || 11;\n  const weight = WEIGHTS[pref(\"fontWeight\")] ?? 0.4;\n  for (const label of labels) {\n    const text = safe(label, \"text\");\n    if (!text || !/↑/.test(String(text)) || !/↓/.test(String(text))) continue;\n    const font = on\n      ? (weight >= 0.3 ? safe(cls(\"UIFont\"), \"boldSystemFontOfSize:\", size)\n                        : safe(cls(\"UIFont\"), \"systemFontOfSize:weight:\", size, weight))\n      : safe(cls(\"UIFont\"), \"systemFontOfSize:\", 9);\n    log(\"NetFont: font object\", font ? \"ok\" : \"NULL\");\n    if (font) safe(label, \"setFont:\", font);\n    const color = on ? chosenColor() : null;\n    if (color) safe(label, \"setTextColor:\", color);\n    safe(label, \"sizeToFit\");\n    // Keep it centered at the top after resizing.\n    const frame = safe(label, \"frame\");\n    if (frame && frame.length === 4) {\n      const w = Number(frame[2]);\n      safe(label, \"setFrame:\", [Math.max(0, (device.width - w) / 2), Number(frame[1]), w, Number(frame[3])]);\n    }\n    log(\"NetFont: styled NetHUD label, size\", on ? size : 9, \"weight\", on ? weight : 0);\n  }\n}\n\nhook(\"STUIStatusBarStringView\", \"applyStyleAttributes:\", (self, orig, attrs) => {\n  const r = orig(attrs);\n  try { const c = safe(self, \"textColor\"); if (c) statusColor = c; } catch (e) {}\n  return r;\n});\n\n// NetHUD reapplies its own 9pt font on every update, so intercept setFont:\n// on its label and substitute the chosen font instead.\nhook(\"UILabel\", \"setFont:\", (self, orig, font) => {\n  try {\n    const text = safe(self, \"text\");\n    if (on && text && /↑/.test(String(text)) && /↓/.test(String(text))) {\n      const size = Number(pref(\"fontSize\")) || 11;\n      const weight = WEIGHTS[pref(\"fontWeight\")] ?? 0.4;\n      const custom = weight >= 0.3 ? safe(cls(\"UIFont\"), \"boldSystemFontOfSize:\", size)\n                                   : safe(cls(\"UIFont\"), \"systemFontOfSize:weight:\", size, weight);\n      if (custom) return orig(custom);\n    }\n  } catch (e) {}\n  return orig(font);\n});\n\nhook(\"UILabel\", \"setText:\", (self, orig, text) => {\n  const r = orig(text);\n  try {\n    if (on && text && /↑/.test(String(text)) && /↓/.test(String(text))) {\n      const size = Number(pref(\"fontSize\")) || 11;\n      const weight = WEIGHTS[pref(\"fontWeight\")] ?? 0.4;\n      const custom = weight >= 0.3 ? safe(cls(\"UIFont\"), \"boldSystemFontOfSize:\", size)\n                                   : safe(cls(\"UIFont\"), \"systemFontOfSize:weight:\", size, weight);\n      if (custom) safe(self, \"setFont:\", custom);\n      const color = chosenColor();\n      if (color) safe(self, \"setTextColor:\", color);\n    }\n  } catch (e) {}\n  return r;\n});\n\napply();\nafter(1, apply);\nevery(30, apply); // hooks handle updates; slow poll only as safety net\nonPrefs(apply);\nonSwitch(state => { on = state; apply(); log(\"NetFont: switched\", on ? \"on\" : \"off\"); });\nlog(\"NetFont: loaded on\", device.model, \"iOS\", device.system);\n"
+}

@@ -1,0 +1,27 @@
+{
+ "id": "com.lxr.rainbowbar",
+ "name": "状态彩虹",
+ "version": "1.0-zh1",
+ "author": "lxreeeeeeeeenz · 007over汉化",
+ "description": "状态栏所有元素以平滑的 HSB 色相循环变色。",
+ "section": "状态栏",
+ "prefs": [
+  {
+   "key": "speed",
+   "title": "速度",
+   "kind": "slider",
+   "default": 3,
+   "min": 1,
+   "max": 10
+  },
+  {
+   "key": "saturation",
+   "title": "饱和度",
+   "kind": "slider",
+   "default": 100,
+   "min": 10,
+   "max": 100
+  }
+ ],
+ "script": "var hue = 0;\nvar targetViews = [];\n\nfunction findViews() {\n    targetViews = [];\n    var types = [\n        \"_UIStatusBarStringView\",\n        \"_UIStatusBarWifiSignalView\",\n        \"_UIStatusBarCellularSignalView\",\n        \"_UIBatteryView\",\n        \"STUIStatusBarStaticBatteryView\"\n    ];\n    for (var t = 0; t < types.length; t++) {\n        var vs = views(types[t]);\n        for (var i = 0; i < vs.length; i++) targetViews.push(vs[i]);\n    }\n}\n\nfindViews();\nevery(5, findViews);\n\nevery(0.05, function() {\n    if (targetViews.length === 0) return;\n    var speed = pref(\"speed\");\n    var sat = pref(\"saturation\") / 100.0;\n    hue = (hue + speed) % 360;\n    var color = cls(\"UIColor\").colorWithHue_saturation_brightness_alpha_(\n        hue / 360.0, sat, 1.0, 1.0);\n    for (var i = 0; i < targetViews.length; i++) {\n        targetViews[i].setTintColor_(color);\n    }\n});\n\nonSwitch(function(on) {\n    if (!on) {\n        for (var i = 0; i < targetViews.length; i++)\n            targetViews[i].setTintColor_(null);\n        targetViews = [];\n    }\n});"
+}

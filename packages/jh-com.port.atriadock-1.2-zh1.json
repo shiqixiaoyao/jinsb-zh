@@ -1,0 +1,93 @@
+{
+ "id": "com.port.atriadock",
+ "name": "Atria Dock 设置",
+ "version": "1.2-zh1",
+ "author": "port · 007over汉化",
+ "description": "在此设置 Atria 程序坞的列数、图标大小、间距与边距，替代其易崩溃的编辑器。（同类「Dock 布局扩容」14 选 1，勿同时启用）",
+ "section": "Dock",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Atria 的 Dock",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "columns",
+   "title": "固定列数",
+   "kind": "slider",
+   "default": 5,
+   "min": 4,
+   "max": 6,
+   "step": 1
+  },
+  {
+   "key": "iconScale",
+   "title": "图标大小",
+   "kind": "slider",
+   "default": 1.0,
+   "min": 0.5,
+   "max": 1.5,
+   "step": 0.05
+  },
+  {
+   "key": "spacingX",
+   "title": "水平间距（仅 iOS 13 - iOS 27 请使用内边距）",
+   "kind": "slider",
+   "default": 0,
+   "min": -60,
+   "max": 60,
+   "step": 1
+  },
+  {
+   "key": "spacingY",
+   "title": "纵向间距（仅 iOS 13）",
+   "kind": "slider",
+   "default": 0,
+   "min": -60,
+   "max": 60,
+   "step": 1
+  },
+  {
+   "key": "insetTop",
+   "title": "顶部内边距",
+   "kind": "slider",
+   "default": 0,
+   "min": -60,
+   "max": 60,
+   "step": 1
+  },
+  {
+   "key": "insetBottom",
+   "title": "底部内边距",
+   "kind": "slider",
+   "default": 0,
+   "min": -60,
+   "max": 60,
+   "step": 1
+  },
+  {
+   "key": "insetLeft",
+   "title": "左侧内边距（iOS 27 拉长图标）",
+   "kind": "slider",
+   "default": 0,
+   "min": -60,
+   "max": 60,
+   "step": 1
+  },
+  {
+   "key": "insetRight",
+   "title": "右侧内边距（iOS 27 图标间距）",
+   "kind": "slider",
+   "default": 0,
+   "min": -60,
+   "max": 60,
+   "step": 1
+  },
+  {
+   "kind": "note",
+   "title": "Atria 易崩溃的编辑器无需其 Dock 设置。columns=5 + Dock 容量可显示第 5 个图标；在 iOS 27 上拉伸图标时，请使用左右内边距（负值 = 更宽），不要使用水平间距（Atria 在 iOS 14+ 上忽略间距）。打开“应用”后，重新注入两次并让 Atria 重新读取。范围为 +/- 60。"
+  }
+ ],
+ "script": "// Atria Dock (no editor) - write Atria's dock settings straight into its store,\n// so the dock can be tuned from jinsb instead of Atria's editor (which segfaults on iOS 27).\n// Atria reads me.lau.AtriaPrefs once per inject, so values take effect on the NEXT inject.\n\nfunction num(k) { const v = Number(pref(k)); return isNaN(v) ? 0 : v; }\n\nfunction applyToAtria() {\n  if (!pref(\"enabled\")) return;\n  try {\n    const d = cls(\"NSUserDefaults\").alloc().initWithSuiteName_(\"me.lau.AtriaPrefs\");\n    if (!d) { log(\"AtriaDock: no prefs suite\"); return; }\n    d.setObject_forKey_(num(\"columns\"),     \"dock_columns\");\n    d.setObject_forKey_(num(\"iconScale\"),   \"dock_iconScale\");\n    d.setObject_forKey_(num(\"spacingX\"),    \"dock_spacing_x\");\n    d.setObject_forKey_(num(\"spacingY\"),    \"dock_spacing_y\");\n    d.setObject_forKey_(num(\"insetTop\"),    \"dock_inset_top\");\n    d.setObject_forKey_(num(\"insetBottom\"), \"dock_inset_bottom\");\n    d.setObject_forKey_(num(\"insetLeft\"),   \"dock_inset_left\");\n    d.setObject_forKey_(num(\"insetRight\"),  \"dock_inset_right\");\n    try { d.synchronize(); } catch (e) {}\n    log(\"AtriaDock: wrote dock settings (cols=\" + num(\"columns\") + \", scale=\" + num(\"iconScale\") + \") - re-inject to apply\");\n  } catch (e) {\n    log(\"AtriaDock error: \" + e);\n  }\n}\n\napplyToAtria();\nonPrefs(applyToAtria);\n"
+}

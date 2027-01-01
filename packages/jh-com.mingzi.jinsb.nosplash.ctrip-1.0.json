@@ -1,0 +1,11 @@
+{
+ "id": "com.mingzi.jinsb.nosplash.ctrip",
+ "name": "去广告",
+ "version": "1.0",
+ "author": "mingzi88066",
+ "description": "携程旅行开屏广告拦截（NoSplashAd 拆分）。（目标应用：ctrip.com）",
+ "section": "应用",
+ "app": "ctrip.com",
+ "prefs": [],
+ "script": "// 携程旅行 (ctrip.com) 去开屏广告，移植自 NoSplashAd。\n\n// TripMob 开屏\nalways(\"TripMobAdSplash\", \"tripmob_splshCanShow\", 0);\nalways(\"TripMobAdSplash\", \"showTripMobSplash\", 0);\nalways(\"TripMobAdSplash\", \"loadAndDisplayWithContainer:impId:showCPM:fromVC:delegate:\", 0);\n\n// 携程广告 SDK 开屏\nalways(\"CTAdSdkSplashViewManager\", \"adSplashNeedPreLoad\", 0);\nalways(\"CTAdSdkSplashViewManager\", \"sdkSplashOnShow\", 0);\nalways(\"CTAdSdkSplashViewManager\", \"splashNeedShowAlpha\", 0);\nalways(\"CTAdSdkSplashViewManager\", \"loadSplashIfNeed:\", 0);\nalways(\"CTAdSdkSplashViewManager\", \"loadAndDisplayWithKeyWindow:impId:logoImage:bottomLogoImage:showCPM:fromVC:actionBlock:\", 0);\n"
+}

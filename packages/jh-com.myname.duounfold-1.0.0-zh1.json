@@ -1,0 +1,44 @@
+{
+ "id": "com.myname.duounfold",
+ "name": "Duo 展开效果",
+ "version": "1.0.0-zh1",
+ "author": "baban-bomzh · 007over汉化",
+ "description": "解锁时播放类似 iPhone Duo 的展开动画。",
+ "section": "界面",
+ "prefs": [
+  {
+   "key": "test",
+   "title": "测试（4 秒后）",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "duration",
+   "title": "时长 (ms)",
+   "kind": "slider",
+   "default": 700,
+   "min": 300,
+   "max": 1500,
+   "step": 50
+  },
+  {
+   "key": "blur",
+   "title": "模糊",
+   "kind": "slider",
+   "default": 24,
+   "min": 5,
+   "max": 40,
+   "step": 1
+  },
+  {
+   "key": "zoom",
+   "title": "变形 (%)",
+   "kind": "slider",
+   "default": 12,
+   "min": 0,
+   "max": 25,
+   "step": 1
+  }
+ ],
+ "script": "// Duo Unfold 1.0.0 — «раскрытие» как у iPhone Duo при разблокировке. jinsb, iOS 27.0–27.2.1.\n// своих окон и хуков нет: размытие и масштаб вешаются на слои самого домашнего экрана\nconst TARGETS = ['SBIconListView', 'SBDockView'];\nlet on = true, locked = null, busy = false, wasTest = false;\nconst num = (k, d) => Number(pref(k)) > 0 ? Number(pref(k)) : d;\n\nfunction anim(layer, path, from, to, dur, key) {\n  const a = cls('CABasicAnimation').animationWithKeyPath_(path);\n  a.setFromValue_(from);\n  a.setToValue_(to);\n  a.setDuration_(dur);\n  a.setTimingFunction_(cls('CAMediaTimingFunction').functionWithName_('easeOut'));\n  layer.addAnimation_forKey_(a, key);\n}\n\nfunction play() {\n  if (busy) return;\n  const dur = num('duration', 700) / 1000, radius = num('blur', 24), zoom = num('zoom', 12) / 100;\n  const layers = [];\n  let found = 0;\n  for (const name of TARGETS) {\n    for (const v of views(name)) {\n      found++;\n      try {\n        const layer = v.layer();\n        anim(layer, 'transform.scale.x', 1 - zoom, 1, dur, 'duo.x');\n        anim(layer, 'transform.scale.y', 1 + zoom / 2, 1, dur, 'duo.y');\n        anim(layer, 'opacity', 0.3, 1, dur, 'duo.o');\n        const blur = cls('CAFilter').filterWithType_('gaussianBlur');\n        blur.setName_('duoBlur');\n        blur.setValue_forKey_(0, 'inputRadius');\n        layer.setFilters_([blur]);\n        layers.push(layer);\n        anim(layer, 'filters.duoBlur.inputRadius', radius, 0, dur, 'duo.b');\n      } catch (e) { log('DUO ' + name + ': ' + e); }\n    }\n  }\n  log('DUO play, views: ' + found);\n  if (!layers.length) return;\n  busy = true;\n  after(dur + 0.1, () => {\n    for (const l of layers) { try { l.setFilters_([]); } catch (e) { log('DUO clear: ' + e); } }\n    busy = false;\n  });\n}\n\nfunction poll() {\n  if (!on) return;\n  try {\n    const now = Boolean(cls('SBLockScreenManager').sharedInstance().isUILocked());\n    if (locked === true && !now) play();\n    locked = now;\n  } catch (e) { log('DUO lock: ' + e); on = false; }\n}\n\nonPrefs(() => {\n  const t = Boolean(pref('test'));\n  if (t && !wasTest) after(4, play);       // успей выйти на домашний экран\n  wasTest = t;\n});\nonSwitch(v => { on = Boolean(v); locked = null; });\nlog('DUO loaded');\nevery(0.3, poll);\n"
+}

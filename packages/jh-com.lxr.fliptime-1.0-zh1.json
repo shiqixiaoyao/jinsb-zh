@@ -1,0 +1,10 @@
+{
+ "id": "com.lxr.fliptime",
+ "name": "翻转时钟",
+ "version": "1.0-zh1",
+ "author": "lxreeeeeeeeenz · 007over汉化",
+ "description": "将时钟文字旋转 180 度倒着显示。",
+ "section": "状态栏",
+ "prefs": [],
+ "script": "var flip = [-1, 0, 0, -1, 0, 0];\nvar identity = [1, 0, 0, 1, 0, 0];\n\nfunction apply() {\n    var clocks = views(\"_UIStatusBarStringView\");\n    for (var i = 0; i < clocks.length; i++)\n        clocks[i].setTransform_(flip);\n}\n\napply();\nevery(3, apply);\n\nonSwitch(function(on) {\n    if (!on) {\n        var clocks = views(\"_UIStatusBarStringView\");\n        for (var i = 0; i < clocks.length; i++)\n            clocks[i].setTransform_(identity);\n    }\n});"
+}

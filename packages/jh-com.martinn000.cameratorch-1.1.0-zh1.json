@@ -1,0 +1,19 @@
+{
+ "id": "com.martinn000.cameratorch",
+ "name": "相机键打开手电筒",
+ "version": "1.1.0-zh1",
+ "author": "elixss、martinn000 · 007over汉化",
+ "description": "按相机控制键立即开关原生手电筒，锁屏或解锁均可，无延迟无需先激活。（同类「相机键动作」5 选 1，勿同时启用）",
+ "section": "手势",
+ "prefs": [
+  {
+   "kind": "note",
+   "title": "在“设置 → 相机 → 相机控制”中，将“启动相机”设为“无”，并仅设置点按手电筒。每次按下相机控制按钮都会立即切换原生手电筒。"
+  },
+  {
+   "kind": "note",
+   "title": "适用于带相机控制的 iPhone。在锁屏上也能工作。"
+  }
+ ],
+ "script": "// CameraTorch for jinsb - a port of elixss/CameraTorch (GPL-3.0) to a jinsb script.\n//\n// Original: https://github.com/elixss/CameraTorch\n//\n// The original standalone app uses Terminus (kernel read/write and a\n// SpringBoard RemoteCall) to observe SBCaptureHardwareButtonPressNotification\n// and call -[SBFlashlightActivityManager\n// flashlightActivityElementRequestsTogglingFlashlight:]. SpringBoard posts\n// that notification from -[SBCaptureHardwareButton\n// _handleButtonDownAtTimestamp:isAccessibilityEvent:] once per physical\n// Camera Control press.\n//\n// jinsb already hooks SpringBoard on the main thread, so no kernel exploit or\n// remote call is needed. This port hooks that button-down method directly and\n// toggles the native flashlight immediately on every Camera Control press: no\n// timer, no click-counter wait, no 0.45 s double-click delay. The manager comes\n// from UIApplication's app-intents coordinator (its _flashlightActivityManager\n// ivar), as in the original.\n\nlet manager = null;                   // SBFlashlightActivityManager (SpringBoard object proxy)\n\nfunction uiApplication() {\n  try { return cls(\"UIApplication\").sharedApplication(); } catch (e) { return null; }\n}\n\nfunction flashlightManager() {\n  if (manager) return manager;\n  const app = uiApplication();\n  if (!app) return null;\n  try {\n    if (!app.respondsToSelector_(\"appIntentsCoordinator\")) return null;\n    const coordinator = app.appIntentsCoordinator();\n    if (!coordinator) return null;\n    manager = coordinator.valueForKey_(\"flashlightActivityManager\");\n  } catch (e) { log(\"CameraTorch: flashlight manager: \" + e); }\n  return manager;\n}\n\nfunction toggleFlashlight() {\n  const flashlight = flashlightManager();\n  if (!flashlight) {\n    log(\"CameraTorch: no flashlight manager yet (unlock once after a restart and press again)\");\n    return;\n  }\n  try {\n    if (!flashlight.respondsToSelector_(\"flashlightActivityElementRequestsTogglingFlashlight:\")) {\n      log(\"CameraTorch: SpringBoard flashlight manager has an unexpected layout\");\n      manager = null;\n      return;\n    }\n    flashlight.flashlightActivityElementRequestsTogglingFlashlight_(null);\n  } catch (e) {\n    log(\"CameraTorch: toggle failed: \" + e);\n  }\n}\n\n// Every physical Camera Control press. The original system handling runs\n// first, then the flashlight toggles right away. When jinsb switches the tweak\n// off, the hook only passes the call to the original.\nhook(\"SBCaptureHardwareButton\", \"_handleButtonDownAtTimestamp:isAccessibilityEvent:\", (self, orig) => {\n  orig();\n  try { toggleFlashlight(); } catch (e) { log(\"CameraTorch: \" + e); }\n});\n\nlog(\"CameraTorch ready on iOS \" + device.system + \" (\" + device.model + \")\");\n"
+}

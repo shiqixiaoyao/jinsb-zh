@@ -1,0 +1,11 @@
+{
+ "id": "com.mingzi.jinsb.fliggy",
+ "name": "去广告",
+ "version": "1.0",
+ "author": "mingzi88066",
+ "description": "拦截飞猪旅游的启动开屏广告、启动弹窗和首页广告弹层，不影响正常预订功能。移植自 com.apelin.fliggynostartupads。（目标应用：com.taobao.travel）",
+ "section": "应用",
+ "app": "com.taobao.travel",
+ "prefs": [],
+ "script": "// 飞猪旅游 (com.taobao.travel) 去广告\n// 移植自 FliggyNoStartupAds：启动开屏、缓存开屏页、首页弹层与相关 H5/JSBridge 入口。\n\n// MSSplashAd / MSMSSplash 各平台开屏入口\nalways(\"MSSplashAd\", \"loadSplashAdWithPid:adParam:\", 0);\nalways(\"MSSplashAd\", \"loadAndShowSplashAdWithPid:adParam:inWindow:\", 0);\nalways(\"MSSplashAd\", \"showSplashAd\", 0);\nalways(\"MSSplashAd\", \"showSplashAdInWindow:\", 0);\nalways(\"MSSplashAd\", \"loadPlatformAd\", 0);\nalways(\"MSSplashAd\", \"showPlatformAd\", 0);\nalways(\"MSMSSplash\", \"loadPlatformAd\", 0);\nalways(\"MSMSSplash\", \"showPlatformAdWithBottomView:\", 0);\n\n// 开屏预测与首页弹层\nalways(\"FliggyQuerySplashScreenPredictProcessor\", \"process:\", 0);\nalways(\"FliggyHomeRecommandViewModel\", \"newHomePoplayerConfigDict\", 0);\nalways(\"FliggyPoplayerManager\", \"showNativePoplayer:page:threshold:\", 0);\nalways(\"FliggyPoplayerManager\", \"showFloatViewWithResourceID:config:\", 0);\nalways(\"TRIPFlutterBridgePluginOfOpenH5Poplayer\", \"open_h5_poplayer:withTRIPBridgeContext:\", 0);\nalways(\"TRIPJSBridgePluginOfPoplayer\", \"open_poplayer:withTRIPBridgeContext:\", 0);\n\n// 缓存开屏欢迎页：跳过并直接回首页\nhook(\"FliggyCacheSplashScreenPageController\", \"startWelcome\", (self, orig) => {\n  if (self.respondsToSelector_(\"gotoHomePageWithoutAnimation\")) {\n    self.gotoHomePageWithoutAnimation();\n      } else {\n    orig();\n  }\n});\n"
+}

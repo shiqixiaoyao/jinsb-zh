@@ -1,0 +1,11 @@
+{
+ "id": "com.mingzi.jinsb.youdao",
+ "name": "去广告",
+ "version": "1.0",
+ "author": "mingzi88066",
+ "description": "去除有道翻译官开屏广告（启动期与首屏广告判断）。移植自 com.mingzi88066.youdaonoads。（目标应用：youdao.trans）",
+ "section": "应用",
+ "app": "youdao.trans",
+ "prefs": [],
+ "script": "// 有道翻译官 (youdao.trans) 去广告\n// 移植自 YouDaoNoAds 的核心拦截点：\n//   - YDBootADService -checkAndShowADFromBoot:onClosed: 直接返回 NO（启动广告不展示）\n//   - YDSplashManager -canFirstShotAdShow: 直接返回 NO（首屏广告不展示）\n// 原版还会在 UIViewController / UIView 层面拦截 Splash 视图树并主动清理，那些逻辑依赖 block 回调与\n// 运行时类名扫描，jinsb 脚本无法完整实现，这里只保留两个关键开关。\n\nalways(\"_TtC8YDPlugin15YDBootADService\", \"checkAndShowADFromBoot:onClosed:\", 0);\nalways(\"YDSplashManager\", \"canFirstShotAdShow:\", 0);\n"
+}

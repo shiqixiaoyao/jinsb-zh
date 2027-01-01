@@ -1,0 +1,63 @@
+{
+ "id": "com.mingzi.jinsb.lime-disable",
+ "name": "真灵动岛",
+ "version": "1.0",
+ "author": "mingzi88066",
+ "description": "把系统状态胶囊从灵动岛上隐藏：录屏、定位、热点、蓝牙、面容、麦克风、充电、AirPods。移植自 ZhenLingDongDao 的 LimeDisableEvents（通知上岛部分需要运行时新建类与手势回调，超出 jinsb 能力，未包含）。",
+ "section": "状态栏",
+ "prefs": [
+  {
+   "key": "screenrecord",
+   "title": "隐藏录屏/屏幕共享",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "location",
+   "title": "隐藏背景位置",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "tethering",
+   "title": "隐藏个人热点",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "bluetooth",
+   "title": "隐藏蓝牙/音频配件",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "faceid",
+   "title": "隐藏Face ID",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "charging",
+   "title": "隐藏充电/电源胶囊",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "mic",
+   "title": "隐藏麦克风指示器",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "airpods",
+   "title": "隐藏 AirPods 电量 (BluetoothUIService)",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "更改将在下次灵动岛刷新后生效；若胶囊已在岛上，可锁屏再解锁将其清除。"
+  }
+ ],
+ "script": "// 真灵动岛 · 禁止事件 —— 移植自 mingzi88066/ZhenLingDongDao (LimeDisableEvents.m)\n// 机制：系统状态（录屏/定位/热点/蓝牙/面容/麦克风/充电/AirPods）在灵动岛上表现为\n// SBSystemApertureStatusBarPillElement，identifier 形如\n// com.apple.systemstatus.background-activity.Recording。\n// 三层拦截：provider 的 identifier 集合过滤、_registerElement:/registerElement: 吞掉、\n// pill 布局模式清零 + 元素视图隐藏。\n\n\"use strict\";\n\nvar SYS_PREFIX = \"com.apple.systemstatus.background-activity.\";\n\nfunction on(k) { var v = pref(k); return v === true || v === 1 || v === \"1\"; }\n\nfunction normIdent(s) {\n  s = String(s || \"\").toLowerCase();\n  if (s.indexOf(SYS_PREFIX) === 0) s = s.slice(SYS_PREFIX.length);\n  return s;\n}\n\n// LimeIdentDisabled：按 identifier 过滤（provider 层）\nfunction identDisabled(ident) {\n  if (!ident) return false;\n  var s = normIdent(ident);\n  if (on(\"screenrecord\")) {\n    if (s === \"recording\" || s === \"screenreplayrecording\" ||\n        s.indexOf(\"screenrecord\") >= 0 || s.indexOf(\"screensharing\") >= 0 ||\n        s === \"screensharingserver\") return true;\n  }\n  if (on(\"location\") && s.indexOf(\"backgroundlocation\") >= 0) return true;\n  if (on(\"tethering\") && s === \"tethering\") return true;\n  if (on(\"bluetooth\") && (s.indexOf(\"bluetooth\") >= 0 || s.indexOf(\"audioaccessory\") >= 0)) return true;\n  if (on(\"faceid\") && (s.indexOf(\"faceid\") >= 0 || s.indexOf(\"pearl\") >= 0)) return true;\n  if (on(\"charging\") && (s.indexOf(\"charg\") >= 0 || s.indexOf(\"battery\") >= 0)) return true;\n  if (on(\"mic\") && s === \"recording\") return true;\n  return false;\n}\n\nfunction kv(o, k) {\n  try { var v = o.call(\"valueForKey:\", [k]); return (v === null || v === undefined) ? \"\" : v; }\n  catch (e) { return \"\"; }\n}\n\nfunction str(v) { return v === null || v === undefined ? \"\" : String(v); }\n\n// LimeIdentOfElement：element 可能就是字符串，或带 KVC 键的对象\nfunction identOfElement(el) {\n  if (el === null || el === undefined) return \"\";\n  if (typeof el === \"string\") return el;\n  if (!el.__h) return \"\";\n  var s = kv(el, \"representedBackgroundActivityIdentifier\");\n  if (!s) s = kv(el, \"_representedBackgroundActivityIdentifier\");\n  return str(s);\n}\n\n// LimeElementShouldBlock：按元素类名 / elementIdentifier / clientIdentifier 判断\nfunction elementShouldBlock(el) {\n  if (!el || !el.__h) return false;\n  var cls = str(el.call(\"className\", []));\n  var ident = str(kv(el, \"elementIdentifier\"));\n  var client = str(kv(el, \"clientIdentifier\"));\n  if (on(\"charging\") && (cls.indexOf(\"PowerAlert\") >= 0 || ident.indexOf(\"Charging\") >= 0)) return true;\n  if (on(\"screenrecord\")) {\n    if (client === \"com.apple.replaykitangel\") return true;\n    if (ident.indexOf(\"ScreenRecording\") >= 0) return true;\n  }\n  if (cls === \"SBRecordingIndicatorSystemApertureElement\" && on(\"mic\")) return true;\n  if (on(\"airpods\")) {\n    if (client === \"com.apple.BluetoothUIService\") return true;\n    if (ident.indexOf(\"BluetoothUIService\") >= 0) return true;\n  }\n  return false;\n}\n\n// LimeHideElementViews：把元素的各视图藏起来（invalidate 之外的兜底）\nfunction hideElementViews(el) {\n  if (!el || !el.__h) return;\n  var groups = [\"viewProvider\", \"element\"];\n  var views = [\"minimalView\", \"leadingView\", \"trailingView\", \"secondaryView\", \"compactTrailingView\"];\n  for (var gi = 0; gi < groups.length; gi++) {\n    var vp;\n    try { vp = el.call(\"valueForKey:\", [groups[gi]]); } catch (e) { vp = null; }\n    if (!vp || !vp.__h) continue;\n    for (var vi = 0; vi < views.length; vi++) {\n      var v;\n      try { v = vp.call(\"valueForKey:\", [views[vi]]); } catch (e2) { v = null; }\n      if (v && v.__h) {\n        try { v.call(\"setHidden:\", [true]); } catch (e3) {}\n        try { v.call(\"setAlpha:\", [0]); } catch (e4) {}\n      }\n    }\n  }\n}\n\n// NSSet -> JS 字符串数组（NSSet 是代理；allObjects 两次后得到 NSArray -> JS 数组）\nfunction setToArray(s) {\n  if (!s || !s.__h) return null;\n  var a = s.call(\"allObjects\", []);\n  if (a && a.__h) a = a.call(\"allObjects\", []);\n  if (a === null || a === undefined) return null;\n  if (Array.isArray(a)) return a.map(function (x) { return String(x); });\n  if (a.__h) {\n    var n = a.call(\"count\", []), out = [];\n    for (var i = 0; i < n; i++) out.push(String(a.call(\"objectAtIndex:\", [i])));\n    return out;\n  }\n  return null;\n}\n\n// ---- 1. provider 层：过滤 currentBackgroundActivityIdentifiers ----\nhook(\"SBSystemApertureStatusBarPillElementProvider\", \"currentBackgroundActivityIdentifiers\", function (self, orig) {\n  var s = orig();\n  if (!s || !s.__h) return s;\n  var arr = setToArray(s);\n  if (!arr || !arr.length) return s;\n  var keep = [], removed = false;\n  for (var i = 0; i < arr.length; i++) {\n    if (identDisabled(arr[i])) { removed = true; continue; }\n    keep.push(arr[i]);\n  }\n  if (!removed) return s;\n  var set = local(\"NSMutableSet\");\n  return set ? set.call(\"setWithArray:\", [keep]) : s;\n});\n\n// ---- 2. provider 层：_registerElement: 直接吞掉被禁元素 ----\nhook(\"SBSystemApertureStatusBarPillElementProvider\", \"_registerElement:\", function (self, orig, el) {\n  if (identDisabled(identOfElement(el))) return true;   // void 方法：返回真值即吞掉\n  orig(el);\n  return true;\n});\n\n// ---- 3. manager 层：registerElement: 登记后立即 invalidate + 藏视图 ----\nhook(\"SAUISystemApertureManager\", \"registerElement:\", function (self, orig, el) {\n  var block = elementShouldBlock(el);\n  var r = orig(el);\n  if (block) {\n    if (r && r.__h) {\n      try { r.call(\"invalidateWithReason:layoutModeChangeReason:\", [\"lime-disable\", null]); } catch (e) {}\n    }\n    hideElementViews(el);\n    after(0.35, function () { hideElementViews(el); });\n  }\n  return r;\n});\n\n// ---- 4. manager 层：元素 VC 创建后藏其 view ----\nhook(\"SAUISystemApertureManager\", \"_elementViewControllerForElement:creatingIfNecessary:\", function (self, orig, el, create) {\n  var vc = orig(el, create);\n  if (vc && vc.__h && elementShouldBlock(el)) {\n    try {\n      var v = vc.call(\"view\", []);\n      if (v && v.__h) { v.call(\"setHidden:\", [true]); v.call(\"setAlpha:\", [0]); }\n    } catch (e) {}\n    after(0.2, function () {\n      try {\n        var v2 = vc.call(\"view\", []);\n        if (v2 && v2.__h) { v2.call(\"setHidden:\", [true]); v2.call(\"setAlpha:\", [0]); }\n      } catch (e2) {}\n    });\n  }\n  return vc;\n});\n\n// ---- 5. pill 兜底：被禁 identifier 的布局模式清零（不用关联对象，直接读自身 identifier）----\nfunction pillIdent(self) {\n  var s = kv(self, \"representedBackgroundActivityIdentifier\");\n  if (!s) s = kv(self, \"_representedBackgroundActivityIdentifier\");\n  if (!s) s = kv(self, \"backgroundActivityIdentifier\");\n  return str(s);\n}\nhook(\"SBSystemApertureStatusBarPillElement\", \"preferredLayoutMode\", function (self, orig) {\n  return identDisabled(pillIdent(self)) ? 0 : orig();\n});\nhook(\"SBSystemApertureStatusBarPillElement\", \"maximumSupportedLayoutMode\", function (self, orig) {\n  return identDisabled(pillIdent(self)) ? 0 : orig();\n});\nhook(\"SBSystemApertureStatusBarPillElement\", \"minimumSupportedLayoutMode\", function (self, orig) {\n  return identDisabled(pillIdent(self)) ? 0 : orig();\n});\n\nlog(\"[lime-disable] installed\");\n"
+}

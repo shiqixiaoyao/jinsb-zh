@@ -1,0 +1,24 @@
+{
+ "id": "com.shef.nobadges",
+ "name": "隐藏角标",
+ "version": "1.0-zh1",
+ "author": "Shef · 007over汉化",
+ "description": "⚠️实验性 · 隐藏主屏幕图标上的红色数字角标。（同类「隐藏角标」4 选 1，勿同时启用）",
+ "section": "主屏",
+ "prefs": [
+  {
+   "key": "opacity",
+   "title": "标记点不透明度（%）",
+   "kind": "slider",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "step": 5
+  },
+  {
+   "kind": "note",
+   "title": "0 完全隐藏角标；100 保持原样。"
+  }
+ ],
+ "script": "// NoBadges — hides the red number badges on home screen icons.\n// Port of the classic NoBadges jailbreak tweak to the jinsb script engine.\n\nconst opacity = () => Number(pref(\"opacity\")) / 100;\n\n// SpringBoard sets the badge's alpha when it appears and during animations — scale it.\nhook(\"SBIconBadgeView\", \"setAlpha:\", (self, orig, alpha) => {\n  orig(alpha * opacity());\n});\n\n// Badges already on screen: pass alpha=1 again so the hook above runs on them.\nfunction refresh() {\n  for (const badge of views(\"SBIconBadgeView\")) {\n    whenGone(badge, \"setAlpha:\", 1);\n    badge.setAlpha_(1);\n  }\n}\n\nrefresh();\nonPrefs(refresh);\nonSwitch(refresh);\nevery(5, refresh);\n"
+}

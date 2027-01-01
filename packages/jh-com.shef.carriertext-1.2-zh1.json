@@ -1,0 +1,21 @@
+{
+ "id": "com.shef.carriertext",
+ "name": "自定义运营商名称",
+ "version": "1.2-zh1",
+ "author": "Shef · 007over汉化",
+ "description": "在状态栏用自定义文字替代运营商名称（仿 Zeppelin）。（同类「运营商文字」3 选 1，勿同时启用）",
+ "section": "状态栏",
+ "prefs": [
+  {
+   "key": "text",
+   "title": "运营商文字",
+   "kind": "text",
+   "default": "Shef"
+  },
+  {
+   "kind": "note",
+   "title": "显示替代运营商名称；留空则保留运营商名称。"
+  }
+ ],
+ "script": "// CarrierText — your text instead of the carrier name in the status bar.\nlet orig = null, shown = null;\nconst want = () => { const t = pref(\"text\"); return (typeof t === \"string\" && t.length > 0) ? t : null; };\n\nfunction looksCarrier(t) {\n  return typeof t === \"string\" && t.length > 0 && t.length <= 24 &&\n    t.indexOf(\":\") < 0 && t.indexOf(\"%\") < 0 && !/[0-9]/.test(t) && /[a-z]/.test(t);\n}\n\nfunction paint() {\n  const w = want();\n  for (const cname of [\"_UIStatusBarStringView\", \"STUIStatusBarStringView\"]) {\n    for (const v of views(cname)) {\n      const t = v.text();\n      if (typeof t !== \"string\" || t === \"\") continue;\n      if (t === shown || (orig !== null && t === orig)) {\n        const n = w || orig;\n        if (n && t !== n) v.setText_(n);\n      }\n    }\n  }\n  shown = w;\n}\n\nfor (const n of [\"_UIStatusBarStringView\", \"STUIStatusBarStringView\"]) {\n  if (!cls(n)) continue;\n  hook(n, \"setText:\", (s, o, t) => {\n    const w = want();\n    if (w && typeof t === \"string\" && t.length > 0) {\n      if (orig === null && looksCarrier(t)) orig = t;\n      if (orig !== null && t === orig) { shown = w; o(w); return; }\n    }\n    o(t);\n  });\n  log(\"CarrierText: view \" + n);\n}\n\nonPrefs(paint);\nonSwitch(paint);\nevery(5, paint);\nlog(\"CarrierText: ready 1.2 orig=\" + String(orig));\n"
+}

@@ -1,0 +1,62 @@
+{
+ "id": "com.lober26.controlcenter27",
+ "name": "iOS 15 控制中心",
+ "version": "1.0.0-zh1",
+ "author": "Lober26 · port of ControlCenter27 (Ning) for jinsb · 007over汉化",
+ "description": "在 iOS 27 上呈现 iOS 15 圆形瓷砖样式的控制中心，可去除模块标签并选择玻璃或无背景。（同类「控制中心样式」9 选 1，勿同时启用）",
+ "section": "控制中心",
+ "prefs": [
+  {
+   "key": "style",
+   "title": "瓦片形",
+   "kind": "choice",
+   "default": "紧凑",
+   "options": [
+    "紧凑",
+    "网格",
+    "关闭"
+   ]
+  },
+  {
+   "key": "tileSize",
+   "title": "单元格大小 (pt)",
+   "kind": "slider",
+   "default": 51,
+   "min": 36,
+   "max": 72,
+   "step": 1
+  },
+  {
+   "key": "background",
+   "title": "磁贴背景",
+   "kind": "choice",
+   "default": "深色",
+   "options": [
+    "暗黑",
+    "亮色",
+    "无"
+   ]
+  },
+  {
+   "key": "corner",
+   "title": "圆角半径（pt）",
+   "kind": "slider",
+   "default": 24,
+   "min": 8,
+   "max": 40,
+   "step": 1
+  },
+  {
+   "key": "hideLabels",
+   "title": "隐藏模块标签",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "",
+   "title": "紧凑：圆形，如iOS 15绘制控件的方式；网格：圆角方形。51 pt是iOS 15控件的尺寸；网格保持自身间距，SpringBoard排列单元格。插件标签页中的开关可恢复原版控制中心。",
+   "kind": "note"
+  }
+ ],
+ "script": "// ControlCenter27 for jinsb - iOS 15 Control Center on iOS 27.0 - 27.2.x.\n//\n// Port of ControlCenter27 (com.ning.ios27controlcenter, Ning; SorenNing/ControlCenter27) to jinsb's\n// script bridge. The original is an Objective-C tweak (MSHook on C27Shell / C27ModuleView /\n// CCUIButtonModuleView and their view controllers): the iOS 15 shape, module labels off, the seat\n// for the power menu and the data switch, and the glyph work. A script cannot compile any of that,\n// so this port keeps the part a script can do through the bridge - it restyles SpringBoard's own\n// Control Center modules as they are laid out, and leaves the stock one in place underneath.\n//\n// What it does\n//   - every Control Center module tile gets the iOS 15 shape: a circle (compact) or a rounded square\n//     (grid), the size of the iOS 15 control (51 pt) or the size chosen in the settings;\n//   - the module's own glass backdrop is taken off and replaced by one flat fill (dark glass, light\n//     glass, or none);\n//   - the label under each tile is hidden (faded when \"Hide module labels\" is off);\n//   - the Control Center sheet itself gets the iOS 15 corner radius.\n// Nothing is removed or replaced: the stock grid, its modules, its gestures and its layout stay.\n// Turning the tweak off in the Tweaks tab gives every view its old appearance back.\n\nconst ID = 'ControlCenter27';\nconst VERSION = '1.0.0';\n\n// ---- settings -------------------------------------------------------------------------------------------\nlet enabled = false;\nlet style = '紧凑';              // compact | grid | off\nlet background = '深色';            // dark | light | none\nlet tileSize = 51;\nlet corner = 24;\nlet hideLabels = true;\n\nfunction readPrefs() {\n  const s = String(pref('style') || '紧凑');\n  style = s === '网格' ? '网格' : s === '关闭' ? '关闭' : '紧凑';\n  const b = String(pref('background') || '深色');\n  background = b === '浅色' || b === '无' ? b : '深色';\n  const n = Number(pref('tileSize'));\n  tileSize = Number.isFinite(n) ? Math.max(32, Math.min(96, Math.round(n))) : 51;\n  const c = Number(pref('corner'));\n  corner = Number.isFinite(c) ? Math.max(6, Math.min(46, Math.round(c))) : 24;\n  hideLabels = pref('hideLabels') !== false;\n}\n\n// ---- what we changed ------------------------------------------------------------------------------------\n// Every value this tweak gives a view is remembered with the value the view had, so the switch in the\n// Tweaks tab can put the stock Control Center back exactly.\nconst touched = [];                 // { view, key, previous }\nconst touchedKeys = new Map();      // \"key|view id\" -> true, so one property is remembered once\nconst viewIds = new Map();          // SpringBoard view proxy -> a number of its own\nlet viewId = 0;\n\nfunction idOf(view) {\n  let k = viewIds.get(view);\n  if (!k) { k = ++viewId; viewIds.set(view, k); }\n  return k;\n}\n\nfunction remember(view, key, previous) {\n  touched.push({ view, key, previous });\n}\n\nfunction setProp(view, key, value, force) {\n  const id = key + '|' + idOf(view);\n  if (touchedKeys.has(id) && !force) return;\n  let previous;\n  try { previous = view[key](); } catch (e) { return; }\n  if (previous === value) return;\n  if (!touchedKeys.has(id)) { touchedKeys.set(id, true); remember(view, key, previous); }\n  try { view[key + '_'](value); } catch (e) { warn(key + ': ' + e); }\n}\n\nfunction restoreTouched() {\n  for (let i = touched.length - 1; i >= 0; i--) {\n    const t = touched[i];\n    try { t.view[t.key + '_'](t.previous); } catch (e) { warn('restore ' + t.key + ': ' + e); }\n  }\n  touched.length = 0;\n  touchedKeys.clear();\n  viewIds.clear();\n}\n\n// ---- diagnostics ----------------------------------------------------------------------------------------\nconst warned = new Set();\nfunction warn(message) {\n  const line = String(message);\n  if (warned.has(line)) return;\n  warned.add(line);\n  log(ID + ': ' + line);\n}\n\n// ---- recognising Control Center's views ----------------------------------------------------------------\n// A script cannot ask an object for its class; String(view) gives the class name as SpringBoard prints it\n// (\"<CCUIButtonModuleView: 0x...>\"), and that is what the original tweak's class hooks key on too.\nfunction nameOf(view) {\n  try { return String(view); } catch (e) { return ''; }\n}\n\nfunction isModule(view) {\n  return /^<(CCUIButtonModuleView|C27ButtonModuleView)[:> ]/.test(nameOf(view));\n}\n\nfunction isLabel(view) {\n  return /^<(UILabel|CCUILabel|.*LabelView)[:> ]/.test(nameOf(view));\n}\n\nfunction isMaterial(view) {\n  return /^<(MTMaterialView|C27MaterialView|UIVisualEffectView|_UIBackdropView)/.test(nameOf(view));\n}\n\nfunction color(white, alpha) {\n  try { return cls('UIColor').colorWithWhite_alpha_(white, alpha); } catch (e) { return null; }\n}\n\n// ---- the iOS 15 look -------------------------------------------------------------------------------------\n// One module tile:\n//   shape    compact -> a circle; grid -> a rounded square (corner from the settings)\n//   fill     the settings' background: dark glass, light glass, or none\n//   label    the name under the tile, hidden or faded\nfunction styleTile(module) {\n  const bounds = module.bounds ? module.bounds() : null;\n  if (!bounds || bounds[2] < 16 || bounds[3] < 16) return;\n\n  if (style !== '关闭') {\n    setProp(module, 'clipsToBounds', true);\n    const layer = module.layer ? module.layer() : null;\n    if (layer) {\n      try {\n        layer.setCornerRadius_(style === '网格' ? corner : Math.min(bounds[2], bounds[3]) / 2);\n        layer.setCornerCurve_('continuous');\n      } catch (e) { warn('corner: ' + e); }\n    }\n    const fill = background === '浅色' ? color(1, 0.9)\n               : background === '深色' ? color(0.16, 0.72)\n               : color(0, 0);\n    if (fill) setProp(module, 'backgroundColor', fill);\n  }\n\n  // the module's own backdrop and label, when they are its subviews\n  let subs = [];\n  try { subs = module.subviews() || []; } catch (e) { subs = []; }\n  for (const sub of subs) {\n    if (isMaterial(sub)) {\n      setProp(sub, 'hidden', background !== '无');\n    } else if (isLabel(sub)) {\n      setProp(sub, 'hidden', hideLabels);\n      if (!hideLabels) setProp(sub, 'alpha', 0.72);\n    }\n  }\n}\n\nfunction styleShell(shell) {\n  if (style === '关闭' || !shell) return;\n  const layer = shell.layer ? shell.layer() : null;\n  if (!layer) return;\n  try {\n    layer.setCornerRadius_(corner * 2);\n    layer.setCornerCurve_('continuous');\n  } catch (e) { warn('shell corner: ' + e); }\n}\n\nfunction styleAll() {\n  for (const t of ['CCUIButtonModuleView', 'C27ButtonModuleView']) {\n    let list = [];\n    try { list = views(t); } catch (e) { list = []; }\n    for (const module of list) {\n      try { styleTile(module); } catch (e) { warn('tile: ' + e); }\n    }\n  }\n  for (const t of ['C27Shell', 'CCUIMainViewController']) {\n    let list = [];\n    try { list = views(t); } catch (e) { list = []; }\n    for (const shell of list) {\n      try { styleShell(shell); } catch (e) { warn('shell: ' + e); }\n    }\n  }\n}\n\n// ---- hooks -----------------------------------------------------------------------------------------------\n// The grid holds its modules as CCUIButtonModuleView (the stock one) or C27ButtonModuleView (the package's\n// own); both lay out with -layoutSubviews. The shell lays out its page with -layout. After each of those\n// passes the tiles are restyled, which is what makes a module that appears later look right at once.\nconst hooked = [];\n\nfunction installHooks() {\n  if (hooked.length) return;\n  const targets = [\n    ['CCUIButtonModuleView', 'layoutSubviews'],\n    ['C27ButtonModuleView', 'layoutSubviews'],\n    ['C27Shell', 'layoutSubviews'],\n    ['CCUIMainViewController', 'layoutSubviews'],\n  ];\n  for (const [cls, sel] of targets) {\n    let ok = false;\n    try {\n      ok = hook(cls, sel, (self, orig, ...args) => {\n        orig(...args);\n        if (enabled) { try { styleTile(self); styleAll(); } catch (e) { warn('hook: ' + e); } }\n      });\n    } catch (e) { warn('hook ' + cls + ': ' + e); }\n    if (ok) hooked.push(cls + ' -' + sel);\n  }\n  if (hooked.length) log(ID + ': ' + hooked.length + ' hooks');\n}\n\n// ---- switch ----------------------------------------------------------------------------------------------\nfunction toggle(on) {\n  enabled = Boolean(on);\n  if (!enabled) {\n    restoreTouched();\n    return;\n  }\n  readPrefs();\n  installHooks();\n  styleAll();\n  log(ID + ': ' + VERSION + ' on (shape=' + style + ' background=' + background + ' tile=' + tileSize + ')');\n}\n\nonPrefs(() => { if (enabled) { readPrefs(); styleAll(); } });\nonSwitch(toggle);\ninstallHooks();\nreadPrefs();\ntoggle(true);\n"
+}

@@ -1,0 +1,11 @@
+{
+ "id": "com.mingzi.jinsb.nosplash.gdmobile",
+ "name": "去广告",
+ "version": "1.0",
+ "author": "mingzi88066",
+ "description": "中国移动广东 App 开屏广告拦截（NoSplashAd 拆分）。（目标应用：com.gdmobile.gmcchh）",
+ "section": "应用",
+ "app": "com.gdmobile.gmcchh",
+ "prefs": [],
+ "script": "// 中国移动广东 (com.gdmobile.gmcchh) 去开屏广告，移植自 NoSplashAd。\n\n// 启动页 CMStartViewController\nalways(\"CMStartViewController\", \"isOpenScreenAdvertising\", 0);\nalways(\"CMStartViewController\", \"frequencyADFlag\", 0);\nalways(\"CMStartViewController\", \"loadOpenScreenImgView\", 0);\nalways(\"CMStartViewController\", \"downLoadAndShowImage:\", 0);\nalways(\"CMStartViewController\", \"downLoadAndShowCentreImage:\", 0);\nalways(\"CMStartViewController\", \"addVideoView:\", 0);\n\n// 咪咕广告 SDK 启动屏\nalways(\"MIGUBootScreenAd\", \"isNecessaryToRequestServery\", 0);\nalways(\"MIGUBootScreenAd\", \"loadAd:\", 0);\n"
+}

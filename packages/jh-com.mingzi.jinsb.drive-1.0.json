@@ -1,0 +1,11 @@
+{
+ "id": "com.mingzi.jinsb.drive",
+ "name": "去广告",
+ "version": "1.0",
+ "author": "mingzi88066",
+ "description": "去除驾校一点通的开屏广告（含启动期、热启动与回前台）。合并了 DriveADBlock 与 NoSplashAd 中针对该 App 的规则。（目标应用：com.jiaxiao.driveAPP）",
+ "section": "应用",
+ "app": "com.jiaxiao.driveAPP",
+ "prefs": [],
+ "script": "// 驾校一点通 (com.jiaxiao.driveAPP) 去广告\n// 合并 DriveADBlock 与 NoSplashAd 的驾校一点通规则。\n// 原版还会拦截两个带 completion block 的类方法并在里面调用 completion；jinsb 脚本不能调用 block，\n// 这里只做常量拦截：关掉广告初始化并让展示/热启动判断一律返回 NO。\n\n// JXLaunchPhaseAd 的类方法（+ 表示类方法）\nalways(\"+JXLaunchPhaseAd\", \"initializeAdvert\", 0);\nalways(\"+JXLaunchPhaseAd\", \"launchStartSplashView\", 0);\n\n// JXLaunchADManger：热启动 / 回前台不再展示\nalways(\"JXLaunchADManger\", \"isCanShowSplashAdvert\", 0);\n\n// NoSplashAd：美数聚合层与各平台适配器\nalways(\"MSSplashAdLoaderManager\", \"adLoadQueueNeedLoad\", 0);\nalways(\"MSSplashAdLoaderManager\", \"loadPlatformAd\", 0);\nalways(\"MSSplashAdLoaderManager\", \"msSplashPlatformAdPresent:\", 0);\nalways(\"SplashAdapter\", \"isReadyForShow\", 0);\nalways(\"SplashAdapter\", \"showAdWithController:window:withBottomView:withTopView:skipView:\", 0);\n"
+}

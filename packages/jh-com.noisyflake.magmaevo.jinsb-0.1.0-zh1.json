@@ -1,0 +1,143 @@
+{
+ "id": "com.noisyflake.magmaevo.jinsb",
+ "name": "CC Magma 界面",
+ "version": "0.1.0-zh1",
+ "author": "NoisyFlake、Nnnnnnn274 · 007over汉化",
+ "description": "⚠️实验性 · 为控制中心模块、控件、连接开关和滑杆换主题色，实验性移植，面向 iOS 27.0.1。（同类「控制中心样式」9 选 1，勿同时启用）",
+ "section": "控制中心",
+ "prefs": [
+  {
+   "key": "moduleTint",
+   "title": "模块色调 (#RRGGBB)",
+   "kind": "text",
+   "default": "#DC572D"
+  },
+  {
+   "key": "moduleOpacity",
+   "title": "模块颜色不透明度 (%)",
+   "kind": "slider",
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "default": 32
+  },
+  {
+   "key": "glassMode",
+   "title": "液态玻璃",
+   "kind": "choice",
+   "options": [
+    "跟随系统",
+    "透明玻璃",
+    "仅着色"
+   ],
+   "default": "跟随系统"
+  },
+  {
+   "key": "activeTint",
+   "title": "按钮激活颜色 (#RRGGBB)",
+   "kind": "text",
+   "default": "#FF702E"
+  },
+  {
+   "key": "activeOpacity",
+   "title": "启用按钮色调不透明度（%）",
+   "kind": "slider",
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "default": 65
+  },
+  {
+   "key": "inactiveTint",
+   "title": "非活动按钮颜色 (#RRGGBB)",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "inactiveOpacity",
+   "title": "非活动按钮颜色不透明度（%）",
+   "kind": "slider",
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "default": 30
+  },
+  {
+   "key": "activeGlyph",
+   "title": "激活图标颜色 (#RRGGBB)",
+   "kind": "text",
+   "default": "#FFF6ED"
+  },
+  {
+   "key": "inactiveGlyph",
+   "title": "非活动图标颜色 (#RRGGBB)",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "wifiTint",
+   "title": "Wi-Fi 已启用色调 (#RRGGBB)",
+   "kind": "text",
+   "default": "#419CFF"
+  },
+  {
+   "key": "bluetoothTint",
+   "title": "蓝牙激活颜色（#RRGGBB）",
+   "kind": "text",
+   "default": "#8076FF"
+  },
+  {
+   "key": "cellularTint",
+   "title": "蜂窝激活颜色 (#RRGGBB)",
+   "kind": "text",
+   "default": "#32BA7D"
+  },
+  {
+   "key": "airplaneTint",
+   "title": "飞行模式激活颜色 (#RRGGBB)",
+   "kind": "text",
+   "default": "#FF9B47"
+  },
+  {
+   "key": "brightnessFill",
+   "title": "亮度滑块填充颜色 (#RRGGBB)",
+   "kind": "text",
+   "default": "#FFBE57"
+  },
+  {
+   "key": "volumeFill",
+   "title": "音量滑杆填充颜色 (#RRGGBB)",
+   "kind": "text",
+   "default": "#F77955"
+  },
+  {
+   "key": "sliderGlyph",
+   "title": "滑杆图标颜色（#RRGGBB）",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "mediaTint",
+   "title": "正在播放模块色调（#RRGGBB）",
+   "kind": "text",
+   "default": "#914F76"
+  },
+  {
+   "key": "mediaGlyph",
+   "title": "播放中按钮颜色 (#RRGGBB)",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "rules",
+   "title": "个人控制覆盖 (JSON)",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "kind": "note",
+   "title": "仅用 Tint 为背景着色，不使用原生玻璃。颜色留空则继承模块色调或保留系统颜色。"
+  }
+ ],
+ "script": "// Magma Evo styling for jinsb Sources. Based on Magma Evo by NoisyFlake (copyright 2023). MIT, see LICENSE.\n(() => {\n  \"use strict\";\n\n  const version = \"0.1.0\";\n  const viewClass = cls(\"UIView\");\n  const colorClass = cls(\"UIColor\");\n  const glassClass = cls(\"UIGlassEffect\");\n  const targets = [\n    [\"CCUIContentModuleBackgroundView\", \"module\"],\n    [\"CCUIControlHostView\", \"host\"],\n    [\"CCUIControlTemplateView\", \"button\"],\n    [\"CCUIButtonModuleView\", \"button\"],\n    [\"CCUIRoundButton\", \"round\"],\n    [\"CCUIContinuousSliderView\", \"slider\"],\n    [\"CCUISteppedSliderView\", \"slider\"],\n    [\"MediaControlsTransportButton\", \"media\"]\n  ];\n  const stateHooks = [\n    [\"CCUIControlTemplateView\", \"button\", \"contentStateDidChange\"],\n    [\"CCUIButtonModuleView\", \"button\", \"setSelected:\"],\n    [\"CCUIRoundButton\", \"round\", \"_updateForStateChange\"]\n  ];\n  const aliases = [\n    [\"wifi\", /wi-?fi/], [\"bluetooth\", /bluetooth/], [\"cellular\", /cellular/],\n    [\"airplane\", /airplane/], [\"airdrop\", /airdrop/], [\"hotspot\", /hotspot/], [\"vpn\", /\\bvpn|vpnmodule/],\n    [\"brightness\", /brightness|displaymodule/], [\"volume\", /volume|audiomodule/],\n    [\"media\", /now.?playing|mediacontrol|mediamodule/]\n  ];\n  const colors = [\"moduleTint\", \"activeTint\", \"inactiveTint\", \"activeGlyph\", \"inactiveGlyph\", \"wifiTint\",\n    \"bluetoothTint\", \"cellularTint\", \"airplaneTint\", \"brightnessFill\", \"volumeFill\", \"sliderGlyph\", \"mediaTint\", \"mediaGlyph\"];\n  const opacities = [\"moduleOpacity\", \"activeOpacity\", \"inactiveOpacity\"];\n  const preferenceKeys = [...colors, ...opacities, \"glassMode\"];\n  const records = new Map();\n  const pending = new Map();\n  const logged = new Set();\n  const colorCache = new Map();\n  let active = true;\n  let queued = false;\n  let preferences;\n\n  function reportOnce(key, message) {\n    if (logged.has(key)) return;\n    logged.add(key);\n    log(\"Magma Evo: \" + message);\n  }\n\n  function normalize(values) {\n    const result = {};\n    for (const key of colors) {\n      const value = typeof values[key] === \"string\" ? values[key].trim() : \"\";\n      result[key] = /^#?[0-9a-f]{6}$/i.test(value) ? value.replace(/^#/, \"\").toUpperCase() : \"\";\n    }\n    for (const key of opacities) {\n      const value = Number(values[key]);\n      result[key] = Number.isFinite(value) ? Math.min(100, Math.max(0, value)) / 100 : 0;\n    }\n    result.glassMode = [\"跟随系统\", \"透明玻璃\", \"仅着色\"].includes(values.glassMode) ? values.glassMode : \"跟随系统\";\n    return result;\n  }\n\n  function readPreferences() {\n    colorCache.clear();\n    const defaults = Object.fromEntries(preferenceKeys.map(key => [key, pref(key)]));\n    const rules = new Map();\n    const input = String(pref(\"rules\") || \"\").trim();\n    if (input) {\n      try {\n        const parsed = JSON.parse(input);\n        if (!parsed || typeof parsed !== \"object\" || Array.isArray(parsed)) throw new Error(\"Expected an object\");\n        for (const [name, values] of Object.entries(parsed)) {\n          if (!values || typeof values !== \"object\" || Array.isArray(values)) continue;\n          const known = preferenceKeys.filter(key => Object.prototype.hasOwnProperty.call(values, key));\n          rules.set(name.trim().toLowerCase(), Object.fromEntries(known.map(key => [key, values[key]])));\n        }\n      } catch (_) {\n        reportOnce(\"rules\", \"invalid per-control JSON; using the global settings.\");\n      }\n    }\n    return { defaults, global: normalize(defaults), rules };\n  }\n\n  function has(object, selector) {\n    return !!object && !!object.respondsToSelector_(selector);\n  }\n\n  function read(object, selector) {\n    try { return has(object, selector) ? object.call(selector) : null; }\n    catch (_) { return null; }\n  }\n\n  function isKind(object, name) {\n    return !!object && !!object.isKindOfClass_(name);\n  }\n\n  function same(first, second) {\n    return first === second || (!!first && !!second && typeof first === \"object\" && typeof second === \"object\" && !!first.isEqual_(second));\n  }\n\n  function objcString(value) {\n    return value == null ? \"\" : String(value);\n  }\n\n  function attached(view, root) {\n    return isKind(view, \"UIView\") && !same(view, root) && !!view.isDescendantOfView_(root);\n  }\n\n  function childUnder(view, ancestor) {\n    if (!attached(view, ancestor)) return null;\n    for (let depth = 0; view && depth < 8; depth += 1) {\n      const parent = view.superview();\n      if (same(parent, ancestor)) return view;\n      view = parent;\n    }\n    return null;\n  }\n\n  function visibleUnder(view, root) {\n    for (let depth = 0; view && depth < 8; depth += 1) {\n      if (same(view, root)) return true;\n      if (view.isHidden()) return false;\n      view = view.superview();\n    }\n    return false;\n  }\n\n  function usable(rect) {\n    return Array.isArray(rect) && rect.length === 4 && rect.every(Number.isFinite) && rect[2] > 0 && rect[3] > 0;\n  }\n\n  function findSubview(root, matches) {\n    const queue = root.subviews().slice(0, 40);\n    for (let index = 0; index < queue.length; index += 1) {\n      const child = queue[index];\n      if (matches(child)) return child;\n      if (queue.length < 40) queue.push(...child.subviews().slice(0, 40 - queue.length));\n    }\n    return null;\n  }\n\n  function contextFor(root) {\n    const owner = read(root, \"_viewControllerForAncestor\");\n    const names = [];\n    let identifier = \"\";\n    let controlKind = \"\";\n    let inCenter = false;\n    let controller = owner;\n    for (let depth = 0; controller && depth < 7; depth += 1) {\n      const name = objcString(controller.class());\n      names.push(name);\n      if (/^(CCUI|SBCC)|^CC\\w*Module/.test(name)) inCenter = true;\n      if (!identifier) {\n        identifier = objcString(read(controller, \"moduleIdentifier\") || read(read(controller, \"contentModuleContext\"), \"moduleIdentifier\"));\n      }\n      if (!controlKind && /CCUIControlHostViewController/.test(name)) {\n        const identity = read(controller, \"identity\");\n        controlKind = objcString(read(identity, \"kind\") || read(identity, \"identifier\"));\n      }\n      controller = read(controller, \"parentViewController\");\n    }\n    const matched = aliases.find(([, pattern]) => pattern.test([controlKind, identifier, ...names].join(\" \").toLowerCase()));\n    return { owner, identifier, controlKind, alias: matched?.[0], inCenter: inCenter || !!identifier };\n  }\n\n  function styleFor(context) {\n    const parts = [context.alias, context.identifier, context.controlKind]\n      .filter(Boolean).map(key => preferences.rules.get(key.toLowerCase())).filter(Boolean);\n    if (!parts.length) return preferences.global;\n    const overrides = Object.assign({}, ...parts);\n    const values = { ...preferences.defaults, ...overrides };\n    const connectivityKey = context.alias + \"Tint\";\n    if (Object.hasOwn(overrides, \"activeTint\") && !Object.hasOwn(overrides, connectivityKey) && colors.includes(connectivityKey)) {\n      values[connectivityKey] = \"\";\n    }\n    if (context.alias === \"media\" && Object.hasOwn(overrides, \"moduleTint\") && !Object.hasOwn(overrides, \"mediaTint\")) values.mediaTint = \"\";\n    return normalize(values);\n  }\n\n  function color(hex, alpha = 1) {\n    const key = hex + \":\" + alpha;\n    if (!colorCache.has(key)) {\n      colorCache.set(key, colorClass.colorWithRed_green_blue_alpha_(\n        parseInt(hex.slice(0, 2), 16) / 255, parseInt(hex.slice(2, 4), 16) / 255,\n        parseInt(hex.slice(4, 6), 16) / 255, alpha\n      ));\n    }\n    return colorCache.get(key);\n  }\n\n  function restore(change) {\n    try {\n      if (same(change.object.call(change.getter), change.applied)) change.object.call(change.setter, change.original);\n    } catch (_) {\n      reportOnce(\"restore\", \"a Control Center view was unavailable during cleanup.\");\n    }\n  }\n\n  function change(record, key, object, getter, setter, value) {\n    if (!has(object, getter) || !has(object, setter)) return;\n    let previous = record.changes.get(key);\n    if (previous && !same(previous.object, object)) {\n      restore(previous);\n      record.changes.delete(key);\n      previous = null;\n    }\n    const current = object.call(getter);\n    const original = previous && same(current, previous.applied) ? previous.original : current;\n    let applied = current;\n    if (!same(current, value)) {\n      object.call(setter, value);\n      applied = object.call(getter);\n    }\n    if (previous || !same(original, applied)) {\n      record.changes.set(key, { object, getter, setter, original, applied });\n      record.usedChanges.add(key);\n    }\n  }\n\n  function cleanup(record) {\n    for (const [key, entry] of record.changes) {\n      if (record.usedChanges.has(key)) continue;\n      restore(entry);\n      record.changes.delete(key);\n    }\n    for (const [key, entry] of record.overlays) {\n      if (record.usedOverlays.has(key)) continue;\n      try { entry.view.removeFromSuperview(); } catch (_) {\n        reportOnce(\"overlay-cleanup\", \"a tint view was unavailable during cleanup.\");\n      }\n      record.overlays.delete(key);\n    }\n  }\n\n  function forget(key, record) {\n    record.usedChanges.clear();\n    record.usedOverlays.clear();\n    cleanup(record);\n    records.delete(key);\n  }\n\n  function paint(record, key, position, frame, radius, curve, tint) {\n    if (!position.host || !usable(frame) || !tint) return;\n    let entry = record.overlays.get(key);\n    if (!entry) {\n      const view = viewClass.new();\n      view.setUserInteractionEnabled_(false);\n      view.setIsAccessibilityElement_(false);\n      view.setAccessibilityElementsHidden_(true);\n      whenGone(view, \"removeFromSuperview\", 0);\n      entry = { view };\n      record.overlays.set(key, entry);\n    }\n    const { host, anchor, order } = position;\n    if (!same(entry.view.superview(), host) || !same(entry.anchor, anchor) || entry.order !== order) {\n      if (order === \"above\") host.insertSubview_aboveSubview_(entry.view, anchor);\n      else if (order === \"below\") host.insertSubview_belowSubview_(entry.view, anchor);\n      else if (order === \"back\") host.insertSubview_atIndex_(entry.view, 0);\n      else host.addSubview_(entry.view);\n      entry.anchor = anchor;\n      entry.order = order;\n    }\n    const shape = JSON.stringify([frame, radius, curve]);\n    if (entry.shape !== shape) {\n      entry.view.setFrame_(frame);\n      const layer = entry.view.layer();\n      layer.setCornerRadius_(Math.max(0, Math.min(radius, frame[2] / 2, frame[3] / 2)));\n      if (curve && has(layer, \"setCornerCurve:\")) layer.setCornerCurve_(curve);\n      entry.shape = shape;\n    }\n    if (!same(entry.tint, tint)) {\n      entry.view.setBackgroundColor_(tint);\n      entry.tint = tint;\n    }\n    record.usedOverlays.add(key);\n  }\n\n  function backdropFor(root, state) {\n    const names = state === true\n      ? [\"selectedStateBackgroundView\", \"alternateSelectedStateBackgroundView\", \"backgroundView\", \"backgroundMaterialView\"]\n      : [\"normalStateBackgroundView\", \"backgroundView\", \"backgroundMaterialView\"];\n    for (const name of names) {\n      const view = read(root, name);\n      if (attached(view, root)) return view;\n    }\n    return null;\n  }\n\n  function findGlass(record, root, backdrop, bounds) {\n    if (!glassClass || !usable(bounds)) return null;\n    const previous = record.changes.get(\"glass\");\n    function match(view) {\n      if (!isKind(view, \"UIVisualEffectView\")) return null;\n      const size = view.bounds();\n      if (!usable(size) || size[2] < bounds[2] * 0.72 || size[3] < bounds[3] * 0.60) return null;\n      const effect = view.effect();\n      if (previous && same(previous.object, view) && same(effect, previous.applied)) return { view, effect: previous.original };\n      return isKind(effect, \"UIGlassEffect\") ? { view, effect } : null;\n    }\n    const scope = backdrop || root;\n    const known = record.glassView;\n    if (known && (same(known, scope) || attached(known, scope))) {\n      const glass = match(known);\n      if (glass) return glass;\n    }\n    let glass = match(scope);\n    if (!glass) findSubview(scope, view => (glass = match(view)) !== null);\n    if (!glass && !same(scope, root)) {\n      findSubview(root, view => isKind(view, \"UIVisualEffectView\") && visibleUnder(view, root) && (glass = match(view)) !== null);\n    }\n    record.glassView = glass?.view;\n    return glass;\n  }\n\n  function glassTint(record, glass, mode, tint) {\n    if (!glass || (!tint && mode === \"跟随系统\")) return false;\n    if (mode === \"仅着色\") {\n      change(record, \"glass\", glass.view, \"effect\", \"setEffect:\", null);\n      return false;\n    }\n    let replacement = record.replacement;\n    if (!replacement || replacement.mode !== mode || !same(replacement.tint, tint) || !same(replacement.original, glass.effect)) {\n      const effect = glassClass.effectWithStyle_(mode === \"透明玻璃\" ? 1 : Number(glass.effect.style()));\n      effect.setInteractive_(!!glass.effect.isInteractive());\n      effect.setTintColor_(tint || glass.effect.tintColor());\n      replacement = { mode, tint, original: glass.effect, effect };\n      record.replacement = replacement;\n    } else {\n      const previous = record.changes.get(\"glass\");\n      if (previous && same(previous.object, glass.view) && same(glass.view.effect(), previous.applied)) {\n        record.usedChanges.add(\"glass\");\n        return !!tint;\n      }\n    }\n    change(record, \"glass\", glass.view, \"effect\", \"setEffect:\", replacement.effect);\n    return !!tint && record.usedChanges.has(\"glass\");\n  }\n\n  function surface(record, root, backdrop, hex, opacity, mode) {\n    if ((!hex || !opacity) && mode === \"跟随系统\") return;\n    const tint = hex && opacity ? color(hex, opacity) : null;\n    const bounds = (backdrop || root).bounds();\n    if (!usable(bounds)) return;\n    let glass = null;\n    try {\n      glass = findGlass(record, root, backdrop, bounds);\n      if (glass) {\n        reportOnce(\"glass\", \"matched a native Liquid Glass background.\");\n        if (glassTint(record, glass, mode, tint)) return;\n      }\n    } catch (_) {\n      reportOnce(\"glass-fallback\", \"native glass rejected the change; trying a tint view.\");\n    }\n    const back = glass?.view || backdrop;\n    if (mode === \"仅着色\" && back && !record.usedChanges.has(\"glass\")) {\n      change(record, \"backdropHidden\", back, \"isHidden\", \"setHidden:\", true);\n    }\n    if (!tint) return;\n    const layer = (back || root).layer();\n    const radius = Number(read(layer, \"cornerRadius\")) || Number(read(root, \"continuousCornerRadius\"))\n      || Number(read(root.layer(), \"cornerRadius\")) || Math.min(bounds[2], bounds[3]) / 2;\n    const curve = objcString(read(layer, \"cornerCurve\"));\n    const host = back?.superview();\n    if (host) {\n      paint(record, \"surface\", { host, anchor: back, order: \"above\" }, back.frame(), radius, curve, tint);\n    } else if (!back || !same(back, root)) {\n      paint(record, \"surface\", { host: root, order: \"back\" }, root.bounds(), radius, curve, tint);\n    }\n  }\n\n  function selection(root, context, round) {\n    const { owner, alias } = context;\n    const connectivity = round && [\"wifi\", \"bluetooth\", \"cellular\", \"airplane\", \"airdrop\", \"hotspot\", \"vpn\"].includes(alias)\n      && isKind(owner, \"CCUILabeledRoundButtonViewController\");\n    const value = read(owner, \"appearsSelected\") ?? (connectivity ? read(owner, \"isEnabled\") : read(owner, \"isSelected\")) ?? read(root, \"isSelected\");\n    return value == null ? null : !!value;\n  }\n\n  function styleButton(record, root, context, style, round) {\n    const selected = selection(root, context, round);\n    const connectivity = style[context.alias + \"Tint\"];\n    const tint = selected ? connectivity || style.activeTint : style.inactiveTint || style.moduleTint;\n    const opacity = selected ? style.activeOpacity : style.inactiveTint ? style.inactiveOpacity : style.moduleOpacity;\n    if (round) {\n      const glyph = read(root, selected ? \"selectedGlyphView\" : \"glyphImageView\") || read(root, \"glyphImageView\");\n      const hex = selected ? style.activeGlyph : style.inactiveGlyph;\n      if (hex && attached(glyph, root)) change(record, \"glyph\", glyph, \"tintColor\", \"setTintColor:\", color(hex));\n    } else {\n      if (style.activeGlyph) change(record, \"activeGlyph\", root, \"selectedGlyphColor\", \"setSelectedGlyphColor:\", color(style.activeGlyph));\n      if (style.inactiveGlyph) change(record, \"inactiveGlyph\", root, \"glyphColor\", \"setGlyphColor:\", color(style.inactiveGlyph));\n    }\n    surface(record, root, backdropFor(root, selected), tint, opacity, style.glassMode);\n  }\n\n  function styleSlider(record, root, context, style) {\n    const hex = context.alias === \"brightness\" ? style.brightnessFill : context.alias === \"volume\" ? style.volumeFill : \"\";\n    const fill = read(root, \"backgroundFillView\") || read(root, \"valueIndicatorClippingView\");\n    const backdrop = backdropFor(root);\n    if (!backdrop || !same(backdrop, fill)) surface(record, root, backdrop, style.moduleTint, style.moduleOpacity, style.glassMode);\n    if (style.sliderGlyph) change(record, \"sliderGlyph\", root, \"glyphTintColor\", \"setGlyphTintColor:\", color(style.sliderGlyph));\n    if (hex && attached(fill, root) && usable(fill.bounds())) {\n      const glyph = childUnder(read(root, \"glyphContainerView\"), fill);\n      const position = glyph ? { host: fill, anchor: glyph, order: \"below\" } : { host: fill, order: \"front\" };\n      const layer = fill.layer();\n      paint(record, \"fill\", position, fill.bounds(), Number(read(layer, \"cornerRadius\")) || 0,\n        objcString(read(layer, \"cornerCurve\")), color(hex));\n      reportOnce(\"fill:\" + context.alias, \"styled the \" + context.alias + \" slider fill.\");\n    }\n  }\n\n  function coveredByControl(background) {\n    let parent = background.superview();\n    for (let depth = 0; parent && depth < 6; depth += 1) {\n      if (isKind(parent, \"CCUIButtonModuleView\") || isKind(parent, \"CCUIRoundButton\") || isKind(parent, \"CCUIBaseSliderView\")) return true;\n      parent = parent.superview();\n    }\n    return false;\n  }\n\n  function apply(root, role) {\n    if (!root || !root.window()) return;\n    const context = contextFor(root);\n    const key = root.hash();\n    let record = records.get(key);\n    if ((role === \"slider\" || role === \"media\" || role === \"round\") && !context.inCenter) {\n      if (record) forget(key, record);\n      return;\n    }\n    if (role === \"module\" && coveredByControl(root)) {\n      if (record) forget(key, record);\n      return;\n    }\n    if (record && !same(record.root, root)) {\n      forget(key, record);\n      record = null;\n    }\n    if (!record) {\n      if (records.size >= 96) forget(...records.entries().next().value);\n      record = { root, role, changes: new Map(), overlays: new Map(), usedChanges: new Set(), usedOverlays: new Set() };\n      records.set(key, record);\n    }\n    const style = styleFor(context);\n    record.usedChanges.clear();\n    record.usedOverlays.clear();\n    try {\n      if (role === \"button\" || role === \"round\") styleButton(record, root, context, style, role === \"round\");\n      else if (role === \"slider\") styleSlider(record, root, context, style);\n      else if (role === \"module\") {\n        const tint = context.alias === \"media\" && style.mediaTint ? style.mediaTint : style.moduleTint;\n        surface(record, root, root, tint, style.moduleOpacity, style.glassMode);\n      } else if (role === \"media\" && style.mediaGlyph) {\n        change(record, \"mediaGlyph\", root, \"tintColor\", \"setTintColor:\", color(style.mediaGlyph));\n      }\n      if (record.usedChanges.size || record.usedOverlays.size) reportOnce(\"applied:\" + role, \"styled a Control Center \" + role + \".\");\n    } catch (_) {\n      record.usedChanges.clear();\n      record.usedOverlays.clear();\n      reportOnce(\"apply:\" + role, \"skipped a Control Center \" + role + \" after a view call failed.\");\n    } finally {\n      cleanup(record);\n      if (!record.changes.size && !record.overlays.size) records.delete(key);\n    }\n  }\n\n  function enqueue(target, role) {\n    if (!active) return;\n    pending.set(target.hash(), { target, role });\n    if (queued) return;\n    queued = true;\n    after(0.02, () => {\n      queued = false;\n      const batch = [...pending.values()];\n      pending.clear();\n      for (const { target, role } of batch) {\n        try {\n          if (role === \"host\") apply(read(target, \"templateView\"), \"button\");\n          else apply(target, role);\n        } catch (_) {\n          reportOnce(\"view:\" + role, \"could not read a Control Center \" + role + \" view.\");\n        }\n      }\n    });\n  }\n\n  function observe(name, role, selector) {\n    return hook(name, selector, (view, original) => {\n      original();\n      if (isKind(view, name)) enqueue(view, role);\n    });\n  }\n\n  const registered = new Set();\n  const unobserved = [];\n  function register() {\n    for (const [name, role] of targets) {\n      if (registered.has(name) || !cls(name)) continue;\n      registered.add(name);\n      if (!observe(name, role, \"layoutSubviews\") && !observe(name, role, \"didMoveToWindow\")) unobserved.push([name, role]);\n      for (const [stateName, stateRole, selector] of stateHooks) {\n        if (stateName === name) observe(stateName, stateRole, selector);\n      }\n    }\n  }\n\n  function refresh() {\n    preferences = readPreferences();\n    register();\n    for (const [key, record] of records) {\n      if (record.root.window()) enqueue(record.root, record.role);\n      else forget(key, record);\n    }\n    for (const [name, role] of targets) {\n      if (registered.has(name)) for (const view of views(name)) enqueue(view, role);\n    }\n  }\n\n  if (!viewClass || !colorClass) {\n    log(\"Magma Evo: UIKit views are unavailable.\");\n    return;\n  }\n  log(\"Magma Evo \" + version + \": running on iOS \" + device.system + \".\");\n  onPrefs(refresh);\n  onSwitch(enabled => {\n    active = enabled;\n    if (enabled) refresh();\n    else {\n      queued = false;\n      pending.clear();\n      for (const [key, record] of records) forget(key, record);\n    }\n  });\n  every(5, () => {\n    for (const [key, record] of records) {\n      if (!record.root.window()) forget(key, record);\n    }\n    const before = registered.size;\n    register();\n    if (registered.size !== before) refresh();\n    else for (const [name, role] of unobserved) for (const view of views(name)) enqueue(view, role);\n  });\n  refresh();\n  if (!registered.size) reportOnce(\"targets\", \"Control Center classes have not loaded yet.\");\n})();\n"
+}

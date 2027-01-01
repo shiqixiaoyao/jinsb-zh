@@ -1,0 +1,31 @@
+{
+ "id": "com.port.force120",
+ "name": "强制 120Hz",
+ "version": "1.0-zh1",
+ "author": "port · 007over汉化",
+ "description": "将被限制的动画帧率请求提升至 ProMotion 120Hz。（同类「120Hz 高刷」7 选 1，勿同时启用）",
+ "section": "系统",
+ "only": "bar",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "允许",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "hz",
+   "title": "目标Hz",
+   "kind": "slider",
+   "default": 120,
+   "min": 60,
+   "max": 120,
+   "step": 10
+  },
+  {
+   "kind": "note",
+   "title": "强制将 CADisplayLink 帧率请求设为目标值。适用于要求 <120 的场景（滚动、部分动画）；它不能超过屏幕的实际刷新率上限，也无法修复并非由帧率上限造成的延迟。"
+  }
+ ],
+ "script": "// Force120 — raise capped frame-rate requests toward ProMotion.\n// Uses the PUBLIC CADisplayLink frame-rate APIs (no private selector guessing):\n//   -[CADisplayLink setPreferredFrameRateRange:]  (CAFrameRateRange = {min,max,preferred})\n//   -[CADisplayLink setPreferredFramesPerSecond:]  (legacy int)\n// We intercept both and clamp the request UP to the target. The system still caps at the\n// panel's real max, so this only unlocks headroom; it never overdrives the display.\n\nlet active = true;\nfunction on() { return active && !!pref(\"enabled\"); }\nfunction hz() { const v = Number(pref(\"hz\")); return v >= 60 && v <= 120 ? v : 120; }\n\n// CAFrameRateRange arrives as [minimum, maximum, preferred].\nhook(\"CADisplayLink\", \"setPreferredFrameRateRange:\", (self, orig, range) => {\n  if (!on()) return orig(range);\n  const h = hz();\n  orig([h, h, h]);\n});\n\nhook(\"CADisplayLink\", \"setPreferredFramesPerSecond:\", (self, orig, fps) => {\n  orig(on() ? hz() : fps);\n});\n\nonSwitch(state => { active = state; });\nlog(\"Force120 armed\");\n"
+}

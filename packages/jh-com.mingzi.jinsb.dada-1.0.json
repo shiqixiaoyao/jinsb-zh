@@ -1,0 +1,11 @@
+{
+ "id": "com.mingzi.jinsb.dada",
+ "name": "去广告",
+ "version": "1.0",
+ "author": "mingzi88066",
+ "description": "去除京东秒送骑士的开屏广告与 iMax 推送弹窗广告。移植自 roothide 版 com.apelin.dadastaffnoads。（目标应用：com.dada.staff）",
+ "section": "应用",
+ "app": "com.dada.staff",
+ "prefs": [],
+ "script": "// 京东秒送骑士 (com.dada.staff) 去广告\n// 移植自 DadaStaffAdBlocker：开屏 STLaunchADView 保留原流程，只隐藏视图并提前走关闭逻辑；\n// iMax 弹窗广告的展示、加载与推送入口全部吞掉。\n\nfunction hideLaunchAD(view) {\n  if (!view) return;\n  try {\n    view.setHidden_(true);\n    view.setUserInteractionEnabled_(false);\n  } catch (e) { log(\"hide STLaunchADView: \" + e); }\n}\n\nlet pendingDismiss = false;\n\nhook(\"STLaunchADView\", \"didMoveToSuperview\", (self, orig) => {\n  orig();\n  try {\n    if (!self.superview()) return;\n    hideLaunchAD(self);\n    if (pendingDismiss) return;\n    pendingDismiss = true;\n    after(0.05, () => {\n      pendingDismiss = false;\n      try {\n        if (self.respondsToSelector_(\"pr_handleDismiss\")) self.pr_handleDismiss();\n      } catch (e) { log(\"dismiss STLaunchADView: \" + e); }\n    });\n  } catch (e) { log(\"STLaunchADView didMoveToSuperview: \" + e); }\n});\n\nhook(\"STLaunchADView\", \"bindViewModel:\", (self, orig, viewModel) => {\n  orig(viewModel);\n  hideLaunchAD(self);\n});\n\n// iMax 弹窗广告：展示入口\nalways(\"STiMaxADView\", \"showiMaxADInfo\", 0);\nalways(\"STiMaxADView\", \"showiMaxADInfoView\", 0);\nalways(\"STiMaxADView\", \"showDetailAction\", 0);\n// iMax 弹窗广告：数据与推送入口\nalways(\"STiMaxADViewModel\", \"loadiMaxADPromoteInfo:\", 0);\nalways(\"STMessageManager\", \"acceptiMaxPushMessage:\", 0);\nalways(\"STGCDAsyncSocketManager\", \"processTransporterImaxPush:\", 0);\n"
+}

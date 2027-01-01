@@ -1,0 +1,18 @@
+{
+ "id": "com.smash.leytv.infinite",
+ "name": "LeyTV 无限观看",
+ "version": "1.0-zh1",
+ "author": "smashz · 007over汉化",
+ "description": "⚠️注意 · 保持 LeyTV 播放试用状态常新，播放永不超时。（目标应用：com.keremdemirkol.LeyTV）",
+ "section": "应用",
+ "app": "com.keremdemirkol.LeyTV",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "无限重播",
+   "kind": "switch",
+   "default": true
+  }
+ ],
+ "script": "// LeyTV Infinite Playback (jinsb app tweak, inside com.keremdemirkol.LeyTV)\n// The trial countdown is seeded at launch from \"com.leytv.playback-trial\" (NSUserDefaults suite) and\n// last-playback-trial.json. Hooks below make both read as \"never played\": the file looks missing/empty and the\n// suite answers empty, so every launch (and every read) starts from a full trial = unlimited playback.\nconst TRIAL = \"com.leytv.playback-trial\", FILE = \"last-playback-trial.json\";\nlet on = true;\nfunction active() { return on && !!pref(\"enabled\"); }\nhook(\"NSFileManager\", \"fileExistsAtPath:\", (self, orig, path) => {\n  if (active()) { const s = String(path); if (s.indexOf(FILE) >= 0) { log(\"hide \" + s); return false; } }\n  return orig(path);\n});\nhook(\"NSFileManager\", \"contentsAtPath:\", (self, orig, path) => {\n  if (active()) { const s = String(path); if (s.indexOf(FILE) >= 0) { log(\"empty \" + s); return null; } }\n  return orig(path);\n});\nhook(\"NSFileManager\", \"fileExistsAtPath:isDirectory:\", (self, orig, path, isDir) => {\n  if (active()) { const s = String(path); if (s.indexOf(FILE) >= 0) return false; }\n  return orig(path, isDir);\n});\nhook(\"NSUserDefaults\", \"objectForKey:\", (self, orig, key) => {\n  if (active()) {\n    try { if (self.suiteName && String(self.suiteName()) === TRIAL) return null; } catch (e) {}\n  }\n  return orig(key);\n});\nhook(\"NSUserDefaults\", \"dataForKey:\", (self, orig, key) => {\n  if (active()) { try { if (self.suiteName && String(self.suiteName()) === TRIAL) return null; } catch (e) {} }\n  return orig(key);\n});\nhook(\"NSUserDefaults\", \"persistentDomainForName:\", (self, orig, name) => {\n  if (active() && String(name) === TRIAL) { log(\"empty domain \" + name); const d = cls(\"NSMutableDictionary\").new(); if (d) return d; }\n  return orig(name);\n});\n// keep wiping too: nothing is ever written back\nfunction wipe() {\n  if (!active()) return;\n  try { const d = cls(\"NSUserDefaults\").standardUserDefaults(); if (d) { d.removePersistentDomainForName_(TRIAL); d.synchronize(); } } catch (e) {}\n  try { const fm = cls(\"NSFileManager\").defaultManager();\n    for (const dom of [14, 9]) { const l = fm.URLsForDirectory_inDomains_(dom, 1); const n = l ? Number(l.count()) : 0;\n      for (let i = 0; i < n; i++) fm.removeItemAtURL_error_(l.objectAtIndex_(i).URLByAppendingPathComponent_(FILE), null); } } catch (e) {}\n}\nwipe(); every(1, wipe); onPrefs(wipe); onSwitch(s => { on = s; wipe(); });\nlog(\"LeyTV Infinite Playback installed: \" + active());\n"
+}

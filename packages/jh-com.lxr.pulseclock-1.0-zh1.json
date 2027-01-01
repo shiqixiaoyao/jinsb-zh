@@ -1,0 +1,27 @@
+{
+ "id": "com.lxr.pulseclock",
+ "name": "呼吸状态栏",
+ "version": "1.0-zh1",
+ "author": "lxreeeeeeeeenz · 007over汉化",
+ "description": "让状态栏文字透明度呼吸脉动。（同类「状态栏时钟日期」7 选 1，勿同时启用）",
+ "section": "状态栏",
+ "prefs": [
+  {
+   "key": "floor",
+   "title": "最小不透明度 (%)",
+   "kind": "slider",
+   "default": 20,
+   "min": 0,
+   "max": 80
+  },
+  {
+   "key": "speed",
+   "title": "脉冲速度",
+   "kind": "slider",
+   "default": 5,
+   "min": 1,
+   "max": 20
+  }
+ ],
+ "script": "var phase = 0;\n\nevery(0.03, function() {\n    var floor = pref(\"floor\") / 100.0;\n    var speed = pref(\"speed\") / 100.0;\n    phase += speed;\n    var wave = (Math.sin(phase) + 1) / 2;\n    var alpha = floor + wave * (1 - floor);\n\n    var labels = views(\"_UIStatusBarStringView\");\n    for (var i = 0; i < labels.length; i++) labels[i].setAlpha_(alpha);\n});\n\nonSwitch(function(on) {\n    if (!on) {\n        var labels = views(\"_UIStatusBarStringView\");\n        for (var i = 0; i < labels.length; i++) labels[i].setAlpha_(1.0);\n    }\n});"
+}

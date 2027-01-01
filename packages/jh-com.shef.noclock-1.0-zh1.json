@@ -1,0 +1,15 @@
+{
+ "id": "com.shef.noclock",
+ "name": "隐藏状态栏时间",
+ "version": "1.0-zh1",
+ "author": "Shef · 007over汉化",
+ "description": "去除状态栏的时间显示。（同类「状态栏元素隐藏」8 选 1，勿同时启用）",
+ "section": "状态栏",
+ "prefs": [
+  {
+   "kind": "note",
+   "title": "状态栏时间消失；锁屏时钟不受影响。"
+  }
+ ],
+ "script": "// NoClock — hides the time in the status bar.\n// The status bar draws the time in a string view: the text is HH:MM. Replace it with an empty\n// string, so the view shrinks and nothing is left.\n\nfunction isTime(t) {\n  return typeof t === \"string\" && t.length >= 4 && t.length <= 5 && /^[0-9]{1,2}:[0-9]{2}$/.test(t);\n}\n\nfor (const name of [\"STUIStatusBarStringView\", \"_UIStatusBarStringView\"]) {\n  if (!cls(name)) continue;\n  hook(name, \"setText:\", (self, orig, text) => {\n    orig(isTime(text) ? \"\" : text);\n  });\n  log(\"NoClock: hooked \" + name);\n}\nlog(\"NoClock: ready\");\n"
+}

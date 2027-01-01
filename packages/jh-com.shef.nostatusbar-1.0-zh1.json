@@ -1,0 +1,10 @@
+{
+ "id": "com.shef.nostatusbar",
+ "name": "隐藏状态栏",
+ "version": "1.0-zh1",
+ "author": "Shef · 007over汉化",
+ "description": "在主屏幕和应用中完全隐藏状态栏。（同类「状态栏元素隐藏」8 选 1，勿同时启用）",
+ "section": "状态栏",
+ "prefs": [],
+ "script": "// NoStatusBar — hides the whole status bar.\n// STUIStatusBar lays itself out after every change (battery, signal, time): hide it again there,\n// and keep it hidden with a timer for views that were made later.\n\nlet on = true;\n\nfunction hide() {\n  for (const bar of views(\"STUIStatusBar\")) {\n    try { if (!bar.isHidden()) bar.setHidden_(true); } catch (e) {}\n  }\n}\nfunction show() {\n  for (const bar of views(\"STUIStatusBar\")) {\n    try { if (bar.isHidden()) bar.setHidden_(false); } catch (e) {}\n  }\n}\nfunction apply() { if (on) hide(); else show(); }\n\nif (cls(\"STUIStatusBar\")) {\n  hook(\"STUIStatusBar\", \"layoutSubviews\", (self, orig) => {\n    orig();\n    if (on) { try { self.setHidden_(true); } catch (e) {} }\n  });\n  log(\"NoStatusBar: hooked STUIStatusBar\");\n}\n\napply();\nonSwitch(state => { on = state; apply(); });\nevery(3, apply);\nlog(\"NoStatusBar: ready\");\n"
+}
