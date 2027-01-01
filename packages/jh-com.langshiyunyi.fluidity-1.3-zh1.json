@@ -1,0 +1,195 @@
+{
+ "id": "com.langshiyunyi.fluidity",
+ "name": "调整效果",
+ "version": "1.3-zh1",
+ "author": "RomashkaTea · 007over汉化",
+ "description": "SpringBoard 动画调节：App 开关、回弹、文件夹、锁屏和多任务效果。（同类「动画速度」5 选 1，勿同时启用）",
+ "section": "界面",
+ "prefs": [
+  {
+   "kind": "note",
+   "title": "基于 RomashkaTea/Fluidity 与 Hoangdus/Speedster 的 SpringBoard hook 转换。1.00x 为原始速度；数值越大越快。仅影响 SpringBoard，不包括应用内手势。"
+  },
+  {
+   "kind": "note",
+   "title": "━━━━ 打开与关闭应用 ━━━━"
+  },
+  {
+   "key": "enabled",
+   "title": "启用所有动画调整",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "speedOn",
+   "title": "调整应用关闭/打开速度",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "openSpeed",
+   "title": "打开速度（倍数）",
+   "kind": "slider",
+   "default": 1.4,
+   "min": 0.25,
+   "max": 2,
+   "step": 0.05
+  },
+  {
+   "key": "closeSpeed",
+   "title": "关闭速度（倍数）",
+   "kind": "slider",
+   "default": 1.4,
+   "min": 0.25,
+   "max": 2,
+   "step": 0.05
+  },
+  {
+   "key": "closeDelayOn",
+   "title": "调整返回主屏并等待",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "closeDelay",
+   "title": "关闭等待动画（秒）",
+   "kind": "slider",
+   "default": 0.1,
+   "min": 0,
+   "max": 0.5,
+   "step": 0.01
+  },
+  {
+   "kind": "note",
+   "title": "━━━━ 恢复与文件夹 ━━━━"
+  },
+  {
+   "key": "bounceOn",
+   "title": "应用退回动画",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "bounce",
+   "title": "恢复程度",
+   "kind": "choice",
+   "default": "中",
+   "options": [
+    "光线",
+    "更轻",
+    "居中",
+    "更强",
+    "强劲"
+   ]
+  },
+  {
+   "key": "folderOn",
+   "title": "文件夹动画加速",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "folderMass",
+   "title": "文件夹速度",
+   "kind": "slider",
+   "default": 0.5,
+   "min": 0,
+   "max": 0.9,
+   "step": 0.05
+  },
+  {
+   "key": "folderBounce",
+   "title": "被退回的文件夹",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "folderDamping",
+   "title": "文件夹恢复强度",
+   "kind": "slider",
+   "default": 0,
+   "min": 0,
+   "max": 0.9,
+   "step": 0.05
+  },
+  {
+   "key": "instantFolder",
+   "title": "文件夹立即展开",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "━━━━ 锁屏与亮屏 ━━━━"
+  },
+  {
+   "key": "sleepOn",
+   "title": "加快息屏动画速度",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "sleep",
+   "title": "熄屏速度",
+   "kind": "slider",
+   "default": 0.5,
+   "min": 0.01,
+   "max": 0.9,
+   "step": 0.01
+  },
+  {
+   "key": "wakeOn",
+   "title": "加快屏幕亮度动画速度",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "wake",
+   "title": "亮屏速度倍数",
+   "kind": "slider",
+   "default": 2,
+   "min": 2,
+   "max": 20,
+   "step": 1
+  },
+  {
+   "key": "nofly",
+   "title": "解锁时图标不飞入",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "━━━━ 主屏与多任务 ━━━━"
+  },
+  {
+   "key": "syncHome",
+   "title": "同步 Fluidity 主屏/壁纸动画",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "nozoom",
+   "title": "多任务时图标不展开",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "noWPzoom",
+   "title": "多任务时壁纸不缩放",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "noshake",
+   "title": "编辑主屏时图标不抖动",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "这些设置将在SpringBoard下次写入动画参数时生效；已创建的动画对象不会立即被覆盖。主屏翻页手感和应用内下拉手势不在此插件控制范围内。"
+  }
+ ],
+ "script": "// Fluidity for jinsb\n// Based on RomashkaTea/Fluidity (GPL-3.0) and Hoangdus/Speedster (GPL-3.0).\n// https://github.com/RomashkaTea/Fluidity\n// https://github.com/Hoangdus/Speedster\n// Upstream Fluidity commit: c3a30213cda186c8e98fda0dd51d05ca43ebf819\n// Adapted for jinsb on 2026-12-31. SpringBoard hooks only; no kernel/RemoteCall code.\n\nlet enabled = true;\nlet switcherDismiss = -1;\n\nfunction num(key, fallback) {\n  const value = Number(pref(key));\n  return Number.isFinite(value) ? value : fallback;\n}\n\nfunction flag(key) {\n  return !!pref(key);\n}\n\nfunction bounded(key, fallback, min, max) {\n  return Math.min(max, Math.max(min, num(key, fallback)));\n}\n\nfunction speed(key, fallback) {\n  return bounded(key, fallback, 0.25, 2);\n}\n\nfunction bounceRatio() {\n  switch (String(pref(\"bounce\"))) {\n    case \"较轻\": return 0.8;\n    case \"中\": return 0.6;\n    case \"较强\": return 0.4;\n    case \"强\": return 0.2;\n    default: return 0.9;\n  }\n}\n\nconst openKeys = [\n  \"homeGestureCenterRowZoomUpSettings\", \"homeGestureEdgeRowZoomUpSettings\",\n  \"zoomUpSettings\", \"genieFullScreenCenterRowZoomUpSettings\",\n  \"genieFullScreenEdgeRowZoomUpSettings\", \"genieWindowedZoomUpSettings\",\n  \"centerZoomSettings\", \"launchAppFromSwitcherSettings\", \"iconFadeInSettings\"\n];\nconst closeKeys = [\n  \"homeGestureBottomRowZoomDownLayoutSettings\", \"homeGestureBottomRowZoomDownPositionSettings\",\n  \"homeGestureBottomRowZoomDownScaleSettings\", \"homeGestureTopRowZoomDownLayoutSettings\",\n  \"homeGestureTopRowZoomDownPositionSettings\", \"homeGestureTopRowZoomDownScaleSettings\",\n  \"homeGestureSmallWidgetZoomDownLayoutSettings\", \"homeGestureSmallWidgetZoomDownPositionSettings\",\n  \"homeGestureSmallWidgetZoomDownScaleSettings\", \"homeGestureMediumWidgetZoomDownLayoutSettings\",\n  \"homeGestureMediumWidgetZoomDownPositionSettings\", \"homeGestureMediumWidgetZoomDownScaleSettings\",\n  \"homeGestureLargeWidgetZoomDownLayoutSettings\", \"homeGestureLargeWidgetZoomDownPositionSettings\",\n  \"homeGestureLargeWidgetZoomDownScaleSettings\", \"iconZoomDownSettings\",\n  \"switcherToHomeSettings\", \"switcherZoomDownIconFadeOutSettings\"\n];\nconst homeKeys = [\n  \"homeScreenScaleSettings\", \"homeScreenOpacitySettings\",\n  \"wallpaperScaleSettings\", \"floatingDockIconFadeSettings\"\n];\n\nfunction divisorForKeyPath(keyPath) {\n  if (!flag(\"speedOn\")) return 1;\n  const key = String(keyPath).split(\".\")[0];\n  if (openKeys.indexOf(key) >= 0) return speed(\"openSpeed\", 1.4);\n  if (closeKeys.indexOf(key) >= 0) return speed(\"closeSpeed\", 1.4);\n  if (flag(\"syncHome\") && homeKeys.indexOf(key) >= 0) {\n    return (speed(\"openSpeed\", 1.4) + speed(\"closeSpeed\", 1.4)) * 0.5;\n  }\n  return 1;\n}\n\nfunction hookIf(name, selector, fn) {\n  if (cls(name)) hook(name, selector, fn);\n  else log(\"Fluidity: missing\", name);\n}\n\nhookIf(\"SBFluidSwitcherAnimationSettings\", \"setValue:forKeyPath:\", (self, orig, value, keyPath) => {\n  if (!enabled) return orig(value, keyPath);\n  const divisor = divisorForKeyPath(keyPath);\n  if (divisor === 1) return orig(value, keyPath);\n  const numericValue = Number(value);\n  if (!Number.isFinite(numericValue)) {\n    log(\"Fluidity: unable to convert animation value for\", keyPath);\n    return orig(value, keyPath);\n  }\n  return orig(numericValue / divisor, keyPath);\n});\n\nhookIf(\"SBFFluidBehaviorSettings\", \"setDampingRatio:\", (self, orig, value) => {\n  if (!enabled || !flag(\"bounceOn\")) return orig(value);\n  return orig(bounceRatio());\n});\n\nhookIf(\"SBFAnimationSettings\", \"setMass:\", (self, orig, value) => {\n  if (!enabled) return orig(value);\n  if (flag(\"instantFolder\")) return orig(value * 0.0001);\n  if (flag(\"folderOn\")) return orig(value * (1 - bounded(\"folderMass\", 0.5, 0, 0.9)));\n  return orig(value);\n});\n\nhookIf(\"SBFAnimationSettings\", \"setDamping:\", (self, orig, value) => {\n  if (!enabled || flag(\"instantFolder\")) return orig(value);\n  if (flag(\"folderOn\") && flag(\"folderBounce\")) {\n    return orig(value * (1 - bounded(\"folderDamping\", 0, 0, 0.9)));\n  }\n  return orig(value);\n});\n\nhookIf(\"SBFWakeAnimationSettings\", \"backlightFadeDuration\", (self, orig) => {\n  if (!enabled || !flag(\"sleepOn\")) return orig();\n  return 0.91 - bounded(\"sleep\", 0.5, 0.01, 0.9);\n});\n\nhookIf(\"SBFWakeAnimationSettings\", \"speedMultiplierForWake\", (self, orig) => {\n  if (!enabled || !flag(\"wakeOn\")) return orig();\n  return bounded(\"wake\", 2, 2, 20);\n});\n\nhookIf(\"SBFWakeAnimationSettings\", \"speedMultiplierForLiftToWake\", (self, orig) => {\n  if (!enabled || !flag(\"wakeOn\")) return orig();\n  return bounded(\"wake\", 2, 2, 20);\n});\n\nhookIf(\"SBFluidSwitcherAnimationSettings\", \"emptySwitcherDismissDelay\", (self, orig) => {\n  if (!enabled || !flag(\"closeDelayOn\")) return orig();\n  return bounded(\"closeDelay\", 0.1, 0, 0.5);\n});\n\nhookIf(\"SBFluidSwitcherAnimationSettings\", \"setWallpaperScaleInSwitcher:\", (self, orig, value) => {\n  if (!enabled || !flag(\"noWPzoom\")) return orig(value);\n  return orig(1);\n});\n\nhookIf(\"SBFluidSwitcherAnimationSettings\", \"setHomeScreenScaleInSwitcher:\", (self, orig, value) => {\n  if (!enabled || !flag(\"nozoom\")) return orig(value);\n  return orig(1);\n});\n\nhookIf(\"CSCoverSheetTransitionSettings\", \"iconsFlyIn\", (self, orig) => {\n  if (!enabled || !flag(\"nofly\")) return orig();\n  return false;\n});\n\nhookIf(\"SBIconView\", \"setEditingAnimationStrength:\", (self, orig, value) => {\n  if (!enabled || !flag(\"noshake\")) return orig(value);\n  return orig(0);\n});\n\nonSwitch((state) => {\n  enabled = state;\n  if (!state) switcherDismiss = -1;\n});\n\nlog(\"Fluidity loaded on\", device.model, device.system);\n"
+}

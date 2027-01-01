@@ -1,0 +1,30 @@
+{
+ "id": "com.jbjfnb666.autoalerts",
+ "name": "自动关闭对话框",
+ "version": "1.0-zh1",
+ "author": "jbjfnb666 · 007over汉化",
+ "description": "在可调延时后自动关闭 SpringBoard 弹窗。",
+ "section": "系统",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "自动关闭提示",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "seconds",
+   "title": "自动消失（几秒后）",
+   "kind": "slider",
+   "default": 5,
+   "min": 1,
+   "max": 30,
+   "step": 1
+  },
+  {
+   "kind": "note",
+   "title": "原版AutoAlerts的脚本移植版（Cypwn xyz.cypwn.autoalerts）。"
+  }
+ ],
+ "script": "\nhook(\"UIAlertController\", \"viewDidAppear:\", (self, orig, animated) => {\n  orig(animated);\n  if (!pref(\"enabled\")) return;\n  let sec = Number(pref(\"seconds\")); if (!(sec >= 1)) sec = 5; if (sec > 60) sec = 60;\n  after(sec, () => {\n    try {\n      if (!pref(\"enabled\")) return;\n      const v = self.call(\"view\"); if (!v) return;\n      const w = v.call(\"window\"); if (!w) return;\n      self.call(\"dismissViewControllerAnimated:completion:\", true, null);\n      log(\"dismissed\");\n    } catch (e) { log(\"dismiss: \" + e); }\n  });\n});\nlog(\"started\");\n"
+}

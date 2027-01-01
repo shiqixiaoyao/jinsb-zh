@@ -1,0 +1,21 @@
+{
+ "id": "com.jbjfnb666.vaon",
+ "name": "背景电池胶囊",
+ "version": "1.0-zh1",
+ "author": "jbjfnb666 · 007over汉化",
+ "description": "在 App 切换器卡片上显示电池百分比胶囊。",
+ "section": "Dock",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "应用切换器中的电池胶囊",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "原版 Vaon lite 脚本移植（Cypwn xyz.cypwn.vaon）：设备电池胶囊。"
+  }
+ ],
+ "script": "function responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nfunction subs(v) { try { return v.call(\"subviews\") || []; } catch (e) { return []; } }\n\nconst TAG = 0x56414F4E;\nhook(\"SBFluidSwitcherItemContainer\", \"layoutSubviews\", (self, orig) => {\n  orig();\n  try {\n    let pill = null; for (const sv of subs(self)) if (Number(sv.call(\"tag\")) === TAG) { pill = sv; break; }\n    if (!pref(\"enabled\")) { if (pill) pill.call(\"setHidden:\", true); return; }\n    const b = self.call(\"bounds\"); if (!b || b.length < 4) return;\n    if (!pill) {\n      const U = cls(\"UIView\"), L = cls(\"UILabel\"); if (!U || !L) return;\n      pill = U.call(\"alloc\").call(\"init\"); pill.call(\"setTag:\", TAG); pill.call(\"setUserInteractionEnabled:\", false);\n      pill.call(\"setBackgroundColor:\", cls(\"UIColor\").call(\"colorWithWhite:alpha:\", 0.0, 0.55));\n      const pl = pill.call(\"layer\"); pl.call(\"setCornerRadius:\", 11); pl.call(\"setMasksToBounds:\", true);\n      const lab = L.call(\"alloc\").call(\"init\"); lab.call(\"setTag:\", TAG + 1); lab.call(\"setTextAlignment:\", 1); lab.call(\"setTextColor:\", cls(\"UIColor\").call(\"whiteColor\"));\n      try { const f = cls(\"UIFont\").call(\"systemFontOfSize:weight:\", 11.0, 0.3); if (f) lab.call(\"setFont:\", f); } catch (e) { }\n      pill.call(\"addSubview:\", lab); self.call(\"addSubview:\", pill);\n    }\n    pill.call(\"setHidden:\", false); pill.call(\"setFrame:\", [b[2] - 86, 10, 76, 22]);\n    let pct = 0; try { const dev = cls(\"UIDevice\").call(\"currentDevice\"); const lv = Number(dev.call(\"batteryLevel\")); if (lv > 0) pct = Math.min(100, Math.max(0, Math.round(lv * 100))); } catch (e) { }\n    for (const sv of subs(pill)) if (Number(sv.call(\"tag\")) === TAG + 1) sv.call(\"setText:\", \"BT \" + pct + \"%\");\n  } catch (e) { }\n});\nlog(\"started\");\n"
+}

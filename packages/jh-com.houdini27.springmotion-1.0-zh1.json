@@ -1,0 +1,26 @@
+{
+ "id": "com.houdini27.springmotion",
+ "name": "主效果速度",
+ "version": "1.0-zh1",
+ "author": "Houdini27 · 007over汉化",
+ "description": "⚠️实验性 · 调节主屏幕图标与文件夹动画速度，可减少图标弹跳。（同类「动画速度」5 选 1，勿同时启用）",
+ "section": "界面",
+ "prefs": [
+  {
+   "key": "speed",
+   "title": "动画速度",
+   "kind": "slider",
+   "default": 1,
+   "min": 0.5,
+   "max": 2,
+   "step": 0.1
+  },
+  {
+   "key": "disableBounce",
+   "title": "减少图标弹跳",
+   "kind": "switch",
+   "default": false
+  }
+ ],
+ "script": "// SpringMotion — modifies animation timing only on recognized Home Screen icon views.\nlet enabled=true,saved=[];\nconst targets=[\"SBIconView\",\"SBFolderIconView\"];\nfunction remember(v){for(const x of saved)if(x.view.isEqual_(v))return;let speed=1;try{speed=Number(v.layer().speed())||1;}catch(e){}saved.push({view:v,speed});}\nfunction restore(){for(let i=saved.length-1;i>=0;i--){const x=saved[i];try{x.view.layer().setSpeed_(x.speed);}catch(e){}}saved=[];}\nfunction apply(){if(!enabled)return;const speed=Math.max(.5,Math.min(2,Number(pref(\"speed\"))||1)),reduced=!!pref(\"disableBounce\");for(const n of targets){let list;try{list=views(n);}catch(e){continue;}if(!list)continue;for(let i=0;i<list.length;i++){try{remember(list[i]);list[i].layer().setSpeed_(reduced?Math.min(speed,.8):speed);}catch(e){}}}}\nfor(const n of targets){try{if(cls(n))hook(n,\"layoutSubviews\",(self,orig)=>{const out=orig();after(.03,apply);return out;});}catch(e){}}\napply();every(2,apply);onPrefs(()=>{restore();apply();});onSwitch(s=>{enabled=s;if(s)apply();else restore();});\n"
+}

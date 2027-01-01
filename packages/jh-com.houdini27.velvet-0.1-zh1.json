@@ -1,0 +1,65 @@
+{
+ "id": "com.houdini27.velvet",
+ "name": "液态玻璃通知",
+ "version": "0.1-zh1",
+ "author": "Houdini27 · 007over汉化",
+ "description": "⚠️实验性 · 实验性 Velvet 风格通知样式：横幅圆角、图标色背景、描边与辉光。（同类「通知样式」5 选 1，勿同时启用）",
+ "section": "锁屏",
+ "prefs": [
+  {
+   "key": "cornerRadius",
+   "title": "通知圆角半径",
+   "kind": "slider",
+   "default": 24,
+   "min": 0,
+   "max": 44,
+   "step": 1
+  },
+  {
+   "key": "backgroundOpacity",
+   "title": "背景模糊",
+   "kind": "slider",
+   "default": 0.18,
+   "min": 0.05,
+   "max": 0.6,
+   "step": 0.05
+  },
+  {
+   "key": "tintBackground",
+   "title": "通知背景着色",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "borderEnabled",
+   "title": "图标描边颜色",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "borderWidth",
+   "title": "描边宽度",
+   "kind": "slider",
+   "default": 1,
+   "min": 0.5,
+   "max": 3,
+   "step": 0.5
+  },
+  {
+   "key": "glowEnabled",
+   "title": "彩色发光图标",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "glowRadius",
+   "title": "发光半径",
+   "kind": "slider",
+   "default": 10,
+   "min": 1,
+   "max": 24,
+   "step": 1
+  }
+ ],
+ "script": "// Velvet - Liquid Glass: conservative notification styling for jinsb.\n// This is a JavaScript adaptation, not the full native Velvet preference/UI port.\nlet enabled = true;\nlet saved = [];\n\nconst roots = [\n  \"NCNotificationShortLookView\",\n  \"NCNotificationSummaryPlatterView\",\n  \"NCNotificationSeamlessContentView\"\n];\n\nfunction sameView(a, b) {\n  try { return !!a && !!b && a.isEqual_(b); } catch (e) { return a === b; }\n}\n\nfunction remember(view) {\n  for (const item of saved) if (sameView(item.view, view)) return;\n  let layer = null;\n  try { layer = view.layer(); } catch (e) {}\n  if (!layer) return;\n\n  let background = null, radius = 0, borderWidth = 0, masks = false;\n  let borderColor = null, shadowColor = null, shadowOpacity = 0, shadowRadius = 0;\n  try { background = view.backgroundColor(); } catch (e) {}\n  try { radius = Number(layer.cornerRadius()); } catch (e) {}\n  try { borderWidth = Number(layer.borderWidth()); } catch (e) {}\n  try { borderColor = layer.borderColor(); } catch (e) {}\n  try { masks = !!layer.masksToBounds(); } catch (e) {}\n  try { shadowColor = layer.shadowColor(); } catch (e) {}\n  try { shadowOpacity = Number(layer.shadowOpacity()); } catch (e) {}\n  try { shadowRadius = Number(layer.shadowRadius()); } catch (e) {}\n\n  saved.push({\n    view, background, radius, borderWidth, borderColor, masks,\n    shadowColor, shadowOpacity, shadowRadius\n  });\n}\n\nfunction restore() {\n  for (let i = saved.length - 1; i >= 0; i--) {\n    const item = saved[i];\n    try {\n      const layer = item.view.layer();\n      item.view.setBackgroundColor_(item.background);\n      layer.setCornerRadius_(item.radius);\n      layer.setBorderWidth_(item.borderWidth);\n      layer.setBorderColor_(item.borderColor);\n      layer.setMasksToBounds_(item.masks);\n      layer.setShadowColor_(item.shadowColor);\n      layer.setShadowOpacity_(item.shadowOpacity);\n      layer.setShadowRadius_(item.shadowRadius);\n    } catch (e) {}\n  }\n  saved = [];\n}\n\nfunction iconTint(root) {\n  let icons = [];\n  try { icons = views(\"NCBadgedIconView\") || []; } catch (e) {}\n  for (const icon of icons) {\n    try {\n      if (!icon.isDescendantOfView_(root)) continue;\n      const tint = icon.tintColor();\n      if (tint) return tint;\n    } catch (e) {}\n    try {\n      if (!icon.isDescendantOfView_(root)) continue;\n      const imageView = icon.iconView();\n      const tint = imageView ? imageView.tintColor() : null;\n      if (tint) return tint;\n    } catch (e) {}\n  }\n  try { return root.tintColor(); } catch (e) { return null; }\n}\n\nfunction numberPref(key, fallback, min, max) {\n  let value = Number(pref(key));\n  if (!Number.isFinite(value)) value = fallback;\n  return Math.max(min, Math.min(max, value));\n}\n\nfunction apply() {\n  if (!enabled) return;\n\n  const radius = numberPref(\"cornerRadius\", 24, 0, 44);\n  const opacity = numberPref(\"backgroundOpacity\", 0.18, 0.05, 0.6);\n  const tintBackground = !!pref(\"tintBackground\");\n  const borderEnabled = !!pref(\"borderEnabled\");\n  const borderWidth = numberPref(\"borderWidth\", 1, 0.5, 3);\n  const glowEnabled = !!pref(\"glowEnabled\");\n  const glowRadius = numberPref(\"glowRadius\", 10, 1, 24);\n\n  for (const name of roots) {\n    let list = [];\n    try { list = views(name) || []; } catch (e) {}\n    for (const view of list) {\n      try {\n        const layer = view.layer();\n        if (!layer) continue;\n        remember(view);\n        const tint = iconTint(view);\n        layer.setCornerRadius_(radius);\n        if (tint && tintBackground) {\n          try { view.setBackgroundColor_(tint.colorWithAlphaComponent_(opacity)); } catch (e) {}\n        }\n        if (tint && borderEnabled) {\n          try {\n            layer.setBorderColor_(tint.CGColor());\n            layer.setBorderWidth_(borderWidth);\n          } catch (e) {}\n        } else {\n          try { layer.setBorderWidth_(0); } catch (e) {}\n        }\n        if (tint && glowEnabled) {\n          try {\n            layer.setShadowColor_(tint.CGColor());\n            layer.setShadowOpacity_(0.65);\n            layer.setShadowRadius_(glowRadius);\n            layer.setMasksToBounds_(false);\n          } catch (e) {}\n        } else {\n          try {\n            layer.setShadowOpacity_(0);\n            layer.setShadowRadius_(0);\n          } catch (e) {}\n        }\n      } catch (e) {}\n    }\n  }\n}\n\nfor (const name of roots) {\n  try {\n    if (cls(name)) {\n      hook(name, \"layoutSubviews\", (self, orig) => {\n        const result = orig();\n        after(0.03, apply);\n        return result;\n      });\n    }\n  } catch (e) {}\n}\n\napply();\nonPrefs(() => {\n  restore();\n  apply();\n});\nonSwitch(state => {\n  enabled = state;\n  if (state) apply();\n  else restore();\n});\n"
+}

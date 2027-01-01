@@ -1,0 +1,38 @@
+{
+ "id": "com.houdini27.folderflow",
+ "name": "调整文件夹样式",
+ "version": "1.0-zh1",
+ "author": "Houdini27 · 007over汉化",
+ "description": "⚠️实验性 · 自定义文件夹面板形状、不透明度与图标网格缩放。（同类「文件夹样式」10 选 1，勿同时启用）",
+ "section": "主屏",
+ "prefs": [
+  {
+   "key": "radius",
+   "title": "文件夹圆角半径",
+   "kind": "slider",
+   "default": 26,
+   "min": 0,
+   "max": 50,
+   "step": 1
+  },
+  {
+   "key": "opacity",
+   "title": "文件夹不透明度",
+   "kind": "slider",
+   "default": 0.94,
+   "min": 0.3,
+   "max": 1,
+   "step": 0.05
+  },
+  {
+   "key": "iconScale",
+   "title": "文件夹图标缩放",
+   "kind": "slider",
+   "default": 1,
+   "min": 0.7,
+   "max": 1.2,
+   "step": 0.05
+  }
+ ],
+ "script": "// FolderFlow — folder view appearance.\nlet enabled=true,saved=[];const targets=[\"SBFolderBackgroundView\",\"SBFolderView\",\"SBFolderIconImageView\"];\nfunction apply(){if(!enabled)return;for(const n of targets){let a=[];try{a=views(n)||[]}catch(e){}for(const v of a){try{if(!saved.some(x=>x.v.isEqual_(v)))saved.push({v,alpha:Number(v.alpha()),radius:Number(v.layer().cornerRadius()),transform:v.transform()});if(n.includes(\"Background\")||n===\"SBFolderView\"){v.setAlpha_(Number(pref(\"opacity\"))||.94);v.layer().setCornerRadius_(Number(pref(\"radius\"))||26);v.layer().setMasksToBounds_(true)}else{let z=Number(pref(\"iconScale\"))||1;v.setTransform_([z,0,0,z,0,0])}}catch(e){}}}}\nfunction restore(){for(const x of saved)try{x.v.setAlpha_(x.alpha);x.v.layer().setCornerRadius_(x.radius);x.v.setTransform_(x.transform)}catch(e){}saved=[]}\nfor(const n of targets)try{if(cls(n))hook(n,\"layoutSubviews\",(s,o)=>{let r=o();after(.03,apply);return r})}catch(e){}\napply();onPrefs(()=>{restore();apply()});onSwitch(s=>{enabled=s;if(s)apply();else restore()});\n"
+}

@@ -1,0 +1,29 @@
+{
+ "id": "com.houdini27.notifyx",
+ "name": "新闻横幅装饰",
+ "version": "1.0-zh1",
+ "author": "Houdini27 · 007over汉化",
+ "description": "⚠️实验性 · 调节通知横幅圆角与半透明度。（同类「通知样式」5 选 1，勿同时启用）",
+ "section": "锁屏",
+ "prefs": [
+  {
+   "key": "radius",
+   "title": "横幅圆角半径",
+   "kind": "slider",
+   "default": 20,
+   "min": 0,
+   "max": 44,
+   "step": 1
+  },
+  {
+   "key": "opacity",
+   "title": "横幅不透明度",
+   "kind": "slider",
+   "default": 0.96,
+   "min": 0.55,
+   "max": 1,
+   "step": 0.05
+  }
+ ],
+ "script": "// NotifyX — appearance-only notification banner customization.\nlet enabled=true,saved=[];\nconst targets=[\"NCNotificationShortLookView\",\"SBBannerView\",\"NCNotificationView\"];\nfunction remember(v){for(const x of saved)if(x.view.isEqual_(v))return;let a=1,r=0,m=false;try{a=Number(v.alpha());}catch(e){}try{r=Number(v.layer().cornerRadius());}catch(e){}try{m=!!v.layer().masksToBounds();}catch(e){}saved.push({view:v,a,r,m});}\nfunction restore(){for(let i=saved.length-1;i>=0;i--){const x=saved[i];try{x.view.setAlpha_(x.a);x.view.layer().setCornerRadius_(x.r);x.view.layer().setMasksToBounds_(x.m);}catch(e){}}saved=[];}\nfunction apply(){if(!enabled)return;const a=Math.max(.55,Math.min(1,Number(pref(\"opacity\"))||.96)),r=Math.max(0,Math.min(44,Number(pref(\"radius\"))||20));for(const n of targets){let list;try{list=views(n);}catch(e){continue;}if(!list)continue;for(let i=0;i<list.length;i++){try{remember(list[i]);list[i].setAlpha_(a);list[i].layer().setCornerRadius_(r);list[i].layer().setMasksToBounds_(true);}catch(e){}}}}\nfor(const n of targets){try{if(cls(n))hook(n,\"layoutSubviews\",(self,orig)=>{const out=orig();after(.03,apply);return out;});}catch(e){}}\napply();onPrefs(()=>{restore();apply();});onSwitch(s=>{enabled=s;if(s)apply();else restore();});\n"
+}

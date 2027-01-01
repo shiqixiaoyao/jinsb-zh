@@ -1,0 +1,36 @@
+{
+ "id": "com.jbjfnb666.foldercontroller14",
+ "name": "文件夹界面",
+ "version": "1.0-zh1",
+ "author": "jbjfnb666 · 007over汉化",
+ "description": "自定义文件夹圆角半径并可设置透明文件夹背景。（同类「文件夹样式」10 选 1，勿同时启用）",
+ "section": "主屏",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "文件夹圆角/背景",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "radius",
+   "title": "文件夹圆角半径",
+   "kind": "slider",
+   "default": 30,
+   "min": 0,
+   "max": 60,
+   "step": 2
+  },
+  {
+   "key": "hideBackground",
+   "title": "文件夹背景透明",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "kind": "note",
+   "title": "原版 FolderController14 lite（Cypwn xyz.cypwn.foldercontroller14）的脚本移植版。"
+  }
+ ],
+ "script": "\nhook(\"SBFloatyFolderView\", \"cornerRadius\", (self, orig) => {\n  if (pref(\"enabled\")) { const r = Number(pref(\"radius\")); return (r >= 0 && r <= 60) ? r : 30; }\n  return orig();\n});\nhook(\"SBFolderBackgroundView\", \"didMoveToWindow\", (self, orig) => { orig(); if (pref(\"enabled\") && pref(\"hideBackground\")) self.call(\"setHidden:\", true); });\nhook(\"SBFolderBackgroundView\", \"setHidden:\", (self, orig, h) => orig((pref(\"enabled\") && pref(\"hideBackground\")) ? true : h));\nlog(\"started\");\n"
+}

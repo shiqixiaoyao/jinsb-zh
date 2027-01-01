@@ -1,0 +1,21 @@
+{
+ "id": "com.jbjfnb666.killbackground13",
+ "name": "清除后台应用",
+ "version": "1.0-zh1",
+ "author": "jbjfnb666 · 007over汉化",
+ "description": "多任务切换器出现时自动移除全部应用卡片。（同类「一键关闭全部」4 选 1，勿同时启用）",
+ "section": "Dock",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "App Switcher 出现时结束所有应用",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "原版KillBackground13 lite的脚本移植版（Cypwn xyz.cypwn.killbackground13）；另见KillControl。"
+  }
+ ],
+ "script": "\nfunction responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nhook(\"SBFluidSwitcherViewController\", \"viewDidAppear:\", (self, orig, animated) => {\n  orig(animated);\n  if (!pref(\"enabled\")) return;\n  after(0.6, () => {\n    try {\n      const C = cls(\"SBMainSwitcherControllerCoordinator\"); if (!C || !responds(C, \"sharedInstance\")) return;\n      const coord = C.call(\"sharedInstance\"); if (!coord) return;\n      let layouts = null;\n      if (responds(coord, \"recentAppLayouts\")) layouts = coord.call(\"recentAppLayouts\"); else if (responds(coord, \"_recentAppLayouts\")) layouts = coord.call(\"_recentAppLayouts\");\n      if (!layouts || !layouts.length) return;\n      let n = 0;\n      if (responds(coord, \"_removeAppLayout:forReason:\")) { for (const l of layouts) { try { coord.call(\"_removeAppLayout:forReason:\", l, 0); n++; } catch (e) { } } }\n      log(\"removed \" + n);\n    } catch (e) { log(\"kill: \" + e); }\n  });\n});\nlog(\"started\");\n"
+}

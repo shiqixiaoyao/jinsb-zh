@@ -1,0 +1,29 @@
+{
+ "id": "com.houdini27.iconify",
+ "name": "图标圆角与缩放",
+ "version": "1.0-zh1",
+ "author": "Houdini27 · 007over汉化",
+ "description": "⚠️实验性 · 自定义主屏幕图标圆角与缩放，保留原始图标。（同类「图标形状/圆角」7 选 1，勿同时启用）",
+ "section": "主屏",
+ "prefs": [
+  {
+   "key": "radius",
+   "title": "图标圆角半径",
+   "kind": "slider",
+   "default": 22,
+   "min": 0,
+   "max": 48,
+   "step": 1
+  },
+  {
+   "key": "scale",
+   "title": "图标缩放",
+   "kind": "slider",
+   "default": 1,
+   "min": 0.8,
+   "max": 1.1,
+   "step": 0.05
+  }
+ ],
+ "script": "// Iconify — adjust icon artwork corner radius and scale.\nlet enabled=true,saved=[];\nconst targets=[\"SBIconImageView\",\"SBFolderIconImageView\"];\nfunction remember(v){if(saved.some(x=>x.v.isEqual_(v)))return;let r=0,m=false,t=[1,0,0,1,0,0];try{r=Number(v.layer().cornerRadius())}catch(e){}try{m=!!v.layer().masksToBounds()}catch(e){}try{t=v.transform()}catch(e){}saved.push({v,r,m,t});}\nfunction restore(){for(const x of saved){try{x.v.layer().setCornerRadius_(x.r);x.v.layer().setMasksToBounds_(x.m);x.v.setTransform_(x.t)}catch(e){}}saved=[];}\nfunction apply(){if(!enabled)return;const r=Math.max(0,Math.min(48,Number(pref(\"radius\"))||22)),z=Math.max(.8,Math.min(1.1,Number(pref(\"scale\"))||1));for(const n of targets){let list=[];try{list=views(n)||[]}catch(e){}for(const v of list){try{remember(v);v.layer().setCornerRadius_(r);v.layer().setMasksToBounds_(true);v.setTransform_([z,0,0,z,0,0])}catch(e){}}}}\nfor(const n of targets){try{if(cls(n))hook(n,\"layoutSubviews\",(s,o)=>{const r=o();after(.02,apply);return r})}catch(e){}}\napply();onPrefs(()=>{restore();apply()});onSwitch(s=>{enabled=s;if(s)apply();else restore()});\n"
+}

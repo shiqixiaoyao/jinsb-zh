@@ -1,0 +1,27 @@
+{
+ "id": "com.jbjfnb666.blankicons",
+ "name": "隐藏占位图标",
+ "version": "1.0-zh1",
+ "author": "jbjfnb666 · 007over汉化",
+ "description": "隐藏指定 Bundle ID 的应用图标，但保留其桌面网格位置。",
+ "section": "隐私",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "将列出的图标改为空白",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "bundles",
+   "title": "留空的 ID 组（以逗号分隔）",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "kind": "note",
+   "title": "原版 BlankIcons 的脚本移植版（Cypwn xyz.cypwn.blankicons）。"
+  }
+ ],
+ "script": "\nfunction responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nfunction listed(bid) {\n  const list = String(pref(\"bundles\") || \"\"); if (!list.length || !bid) return false;\n  for (const s of list.split(/[,\\s]+/)) if (s && s === bid) return true;\n  return false;\n}\nfunction apply(v) {\n  if (!v || !responds(v, \"icon\")) return;\n  try {\n    const ic = v.call(\"icon\"); if (!ic || !responds(ic, \"applicationBundleID\")) return;\n    const bid = String(ic.call(\"applicationBundleID\"));\n    const hide = !!pref(\"enabled\") && listed(bid);\n    if (responds(v, \"setAlpha:\")) v.call(\"setAlpha:\", hide ? 0.0 : 1.0);\n  } catch (e) { }\n}\nhook(\"SBIconView\", \"layoutSubviews\", (self, orig) => { orig(); apply(self); });\nhook(\"SBIconView\", \"didMoveToWindow\", (self, orig) => { orig(); apply(self); });\nlog(\"started\");\n"
+}

@@ -1,0 +1,84 @@
+{
+ "id": "com.jbjfnb666.boldersreborn",
+ "name": "大文件夹",
+ "version": "1.0-zh1",
+ "author": "jbjfnb666 · 007over汉化",
+ "description": "更大无边框文件夹：隐藏背景、零圆角、更宽展开视图、可调行列槽位和大标题。（同类「文件夹样式」10 选 1，勿同时启用）",
+ "section": "主屏",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "BoldersReborn文件夹",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "rows",
+   "title": "行数",
+   "kind": "slider",
+   "default": 4,
+   "min": 2,
+   "max": 8,
+   "step": 1
+  },
+  {
+   "key": "columns",
+   "title": "列数",
+   "kind": "slider",
+   "default": 4,
+   "min": 2,
+   "max": 6,
+   "step": 1
+  },
+  {
+   "key": "titleScale",
+   "title": "标题尺寸系数",
+   "kind": "slider",
+   "default": 0.64,
+   "min": 0.3,
+   "max": 1.5,
+   "step": 0.05
+  },
+  {
+   "key": "horizontalIconInset",
+   "title": "图标横向收缩",
+   "kind": "slider",
+   "default": 0,
+   "min": -20,
+   "max": 40,
+   "step": 1
+  },
+  {
+   "key": "horizontalOffset",
+   "title": "水平偏移",
+   "kind": "slider",
+   "default": 0,
+   "min": -40,
+   "max": 40,
+   "step": 1
+  },
+  {
+   "key": "topIconInset",
+   "title": "顶部图标内边距",
+   "kind": "slider",
+   "default": 0,
+   "min": -40,
+   "max": 40,
+   "step": 1
+  },
+  {
+   "key": "verticalIconSpacing",
+   "title": "图标垂直间距",
+   "kind": "slider",
+   "default": 0,
+   "min": -20,
+   "max": 40,
+   "step": 1
+  },
+  {
+   "kind": "note",
+   "title": "原版 BoldersReborn 子集的脚本移植（NightwindDev/BoldersReborn，GPLv3）。"
+  }
+ ],
+ "script": "\nfunction responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nhook(\"SBFolderBackgroundView\", \"didMoveToWindow\", (self, orig) => { orig(); if (pref(\"enabled\")) self.call(\"setHidden:\", true); });\nhook(\"SBFolderController\", \"_homescreenAndDockShouldFade\", (self, orig) => pref(\"enabled\") ? true : orig());\nhook(\"SBFloatyFolderView\", \"cornerRadius\", (self, orig) => pref(\"enabled\") ? 0 : orig());\nhook(\"SBFloatyFolderView\", \"_frameForScalingView\", (self, orig) => {\n  if (!pref(\"enabled\")) return orig();\n  try {\n    const f = orig(); const sw = Number(cls(\"UIScreen\").call(\"mainScreen\").call(\"bounds\")[2]);\n    const pad = Number(pref(\"horizontalIconInset\")) || 0, off = Number(pref(\"horizontalOffset\")) || 0, top = Number(pref(\"topIconInset\")) || 0, vs = Number(pref(\"verticalIconSpacing\")) || 0;\n    return [f[0] - 36 + pad + off, f[1] + top, sw - 18 - pad * 2, f[3] + vs];\n  } catch (e) { return orig(); }\n});\nhook(\"SBIconListFlowLayout\", \"maximumIconCount\", (self, orig) => {\n  if (pref(\"enabled\")) { try { const cfg = self.call(\"layoutConfiguration\"); if (cfg && responds(cfg, \"isOldFolder\") && cfg.call(\"isOldFolder\")) { let r = Number(pref(\"rows\")) || 4, c = Number(pref(\"columns\")) || 4; if (r < 1) r = 4; if (c < 1) c = 4; return Math.round(r * c); } } catch (e) { } }\n  return orig();\n});\nhook(\"SBFolderTitleTextField\", \"setFont:\", (self, orig, font) => {\n  if (pref(\"enabled\")) {\n    try { let s = Number(pref(\"titleScale\")); if (!(s > 0)) s = 0.64; const F = cls(\"UIFont\"); const f = F.call(\"systemFontOfSize:weight:\", 50.0 * s, 0.3); if (f) return orig(f); } catch (e) { }\n  }\n  return orig(font);\n});\nlog(\"started\");\n"
+}

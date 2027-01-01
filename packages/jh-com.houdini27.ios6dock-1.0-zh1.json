@@ -1,0 +1,35 @@
+{
+ "id": "com.houdini27.ios6dock",
+ "name": "经典玻璃 Dock",
+ "version": "1.0-zh1",
+ "author": "Houdini27 · 007over汉化",
+ "description": "⚠️实验性 · iOS 6 风格玻璃面板 Dock。（同类「Dock 布局扩容」14 选 1，勿同时启用）",
+ "section": "Dock",
+ "prefs": [
+  {
+   "key": "opacity",
+   "title": "Dock 玻璃不透明度",
+   "kind": "slider",
+   "default": 0.82,
+   "min": 0.2,
+   "max": 1,
+   "step": 0.05
+  },
+  {
+   "key": "radius",
+   "title": "Dock 圆角半径",
+   "kind": "slider",
+   "default": 8,
+   "min": 0,
+   "max": 30,
+   "step": 1
+  },
+  {
+   "key": "hideModernBlur",
+   "title": "隐藏现代模糊层",
+   "kind": "switch",
+   "default": false
+  }
+ ],
+ "script": "// iOS 6 Dock — classic glass-panel styling for modern SpringBoard.\nlet enabled=true,saved=[];\nconst targets=[\"SBDockBackgroundView\",\"SBDockView\"];\nfunction remember(v){\n  if(saved.some(x=>{try{return x.v.isEqual_(v)}catch(e){return false}}))return;\n  try{saved.push({v,alpha:Number(v.alpha()),radius:Number(v.layer().cornerRadius()),masks:!!v.layer().masksToBounds(),color:v.backgroundColor()})}catch(e){}\n}\nfunction restore(){\n  for(const x of saved){\n    try{x.v.setAlpha_(x.alpha);x.v.layer().setCornerRadius_(x.radius);x.v.layer().setMasksToBounds_(x.masks);if(x.color)x.v.setBackgroundColor_(x.color)}catch(e){}\n  }\n  saved=[];\n}\nfunction apply(){\n  if(!enabled)return;\n  const opacity=Math.max(.2,Math.min(1,Number(pref(\"opacity\"))||.82));\n  const radius=Math.max(0,Math.min(30,Number(pref(\"radius\"))||8));\n  const hide=!!pref(\"hideModernBlur\");\n  let glass=null;\n  try{glass=cls(\"UIColor\").colorWithWhite_alpha_(.72,opacity)}catch(e){}\n  for(const n of targets){\n    for(const v of (views(n)||[])){\n      try{\n        remember(v);\n        v.setAlpha_(hide && n===\"SBDockBackgroundView\" ? 0 : 1);\n        v.layer().setCornerRadius_(radius);\n        v.layer().setMasksToBounds_(true);\n        if(glass && n===\"SBDockBackgroundView\")v.setBackgroundColor_(glass);\n      }catch(e){}\n    }\n  }\n}\nfor(const n of targets){\n  try{if(cls(n))hook(n,\"layoutSubviews\",(s,o)=>{const r=o();after(.03,apply);return r;})}catch(e){}\n}\napply();\nonPrefs(()=>{restore();apply()});\nonSwitch(s=>{enabled=s;if(s)apply();else restore()});\n"
+}

@@ -1,0 +1,27 @@
+{
+ "id": "com.jbjfnb666.legibilly",
+ "name": "锁屏日期颜色",
+ "version": "1.0-zh1",
+ "author": "jbjfnb666 · 007over汉化",
+ "description": "自定义锁屏日期标签的颜色。（同类「锁屏时钟」16 选 1，勿同时启用）",
+ "section": "锁屏",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "为锁屏日期标签着色",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "labelColor",
+   "title": "日期标签颜色（#RRGGBB）",
+   "kind": "text",
+   "default": "#FFFFFF"
+  },
+  {
+   "kind": "note",
+   "title": "原版 LegiBilly14 lite 的脚本移植（Cypwn xyz.cypwn.legibilly14）。"
+  }
+ ],
+ "script": "\nfunction hexColor(hex, alpha) {\n  if (!hex || typeof hex !== \"string\") return null;\n  let s = String(hex).trim().replace(\"#\", \"\"); if (s.length !== 6) return null;\n  const v = parseInt(s, 16); if (!isFinite(v)) return null;\n  const C = cls(\"UIColor\"); if (!C) return null;\n  const a = alpha == null ? 1 : Math.max(0, Math.min(1, alpha));\n  try { return C.call(\"colorWithRed:green:blue:alpha:\", ((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255, a); } catch (e) { return null; }\n}\nfunction responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nfunction subs(v) { try { return v.call(\"subviews\") || []; } catch (e) { return []; } }\n\nfunction walk(v, c, depth, n) {\n  if (!v || depth > 6 || n.count > 30) return;\n  if (responds(v, \"setTextColor:\") && responds(v, \"text\") && responds(v, \"setText:\")) { try { v.call(\"setTextColor:\", c); n.count++; } catch (e) { } return; }\n  for (const sv of subs(v)) walk(sv, c, depth + 1, n);\n}\nfunction apply(root) {\n  if (!root || !pref(\"enabled\")) return;\n  const hex = String(pref(\"labelColor\") || \"\").trim(); if (!hex.length) return;\n  const c = hexColor(hex, 1); if (c) walk(root, c, 0, { count: 0 });\n}\nhook(\"SBFLockScreenDateView\", \"layoutSubviews\", (self, orig) => { orig(); apply(self); });\nhook(\"CSProminentSubtitleDateView\", \"layoutSubviews\", (self, orig) => { orig(); apply(self); });\nlog(\"started\");\n"
+}

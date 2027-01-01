@@ -1,0 +1,29 @@
+{
+ "id": "com.houdini27.volumex",
+ "name": "音量 HUD",
+ "version": "1.0-zh1",
+ "author": "Houdini27 · 007over汉化",
+ "description": "⚠️实验性 · 紧凑化系统音量 HUD 的缩放与不透明度。",
+ "section": "系统",
+ "prefs": [
+  {
+   "key": "scale",
+   "title": "HUD 缩放",
+   "kind": "slider",
+   "default": 0.82,
+   "min": 0.5,
+   "max": 1.2,
+   "step": 0.05
+  },
+  {
+   "key": "opacity",
+   "title": "HUD 不透明度",
+   "kind": "slider",
+   "default": 0.9,
+   "min": 0.2,
+   "max": 1,
+   "step": 0.05
+  }
+ ],
+ "script": "// VolumeX — volume HUD appearance.\nlet enabled=true,saved=[];const targets=[\"VolumeControl\",\"VolumeHUDView\",\"SBVolumeHUDView\",\"MPVolumeSlider\"];function apply(){if(!enabled)return;for(const n of targets){let a=[];try{a=views(n)||[]}catch(e){}for(const v of a){try{if(!saved.some(x=>x.v.isEqual_(v)))saved.push({v,alpha:Number(v.alpha()),transform:v.transform()});let z=Number(pref(\"scale\"))||.82;v.setTransform_([z,0,0,z,0,0]);v.setAlpha_(Number(pref(\"opacity\"))||.9)}catch(e){}}}}\nfunction restore(){for(const x of saved)try{x.v.setAlpha_(x.alpha);x.v.setTransform_(x.transform)}catch(e){}saved=[]}\nfor(const n of targets)try{if(cls(n))hook(n,\"layoutSubviews\",(s,o)=>{let r=o();after(.03,apply);return r})}catch(e){}\napply();onPrefs(()=>{restore();apply()});onSwitch(s=>{enabled=s;if(s)apply();else restore()});\n"
+}

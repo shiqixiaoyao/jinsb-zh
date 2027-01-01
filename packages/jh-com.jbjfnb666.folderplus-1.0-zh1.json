@@ -1,0 +1,36 @@
+{
+ "id": "com.jbjfnb666.folderplus",
+ "name": "文件夹增强",
+ "version": "1.0-zh1",
+ "author": "jbjfnb666 · 007over汉化",
+ "description": "文件夹图标多行显示（4 列），可选择隐藏文件夹标题。（同类「文件夹样式」10 选 1，勿同时启用）",
+ "section": "主屏",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "FolderPlus（行数 + 隐藏标题）",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "rows",
+   "title": "文件夹图标行数（4 列）",
+   "kind": "slider",
+   "default": 5,
+   "min": 2,
+   "max": 8,
+   "step": 1
+  },
+  {
+   "key": "hideTitle",
+   "title": "隐藏文件夹标题",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "原版FolderPlus lite的脚本移植版（Cypwn xyz.cypwn.folderplus）。"
+  }
+ ],
+ "script": "\nfunction responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nhook(\"SBIconListFlowLayout\", \"maximumIconCount\", (self, orig) => {\n  if (pref(\"enabled\")) {\n    try {\n      const cfg = self.call(\"layoutConfiguration\");\n      if (cfg && responds(cfg, \"isOldFolder\") && cfg.call(\"isOldFolder\")) { let r = Number(pref(\"rows\")); if (!(r >= 2)) r = 5; if (r > 8) r = 8; return r * 4; }\n    } catch (e) { }\n  }\n  return orig();\n});\nhook(\"SBFolderTitleTextField\", \"setHidden:\", (self, orig, h) => orig((pref(\"enabled\") && pref(\"hideTitle\")) ? true : h));\nlog(\"started\");\n"
+}

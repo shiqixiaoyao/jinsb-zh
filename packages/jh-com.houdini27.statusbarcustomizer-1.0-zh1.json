@@ -1,0 +1,41 @@
+{
+ "id": "com.houdini27.statusbarcustomizer",
+ "name": "隐藏状态项",
+ "version": "1.0-zh1",
+ "author": "Houdini27 · 007over汉化",
+ "description": "⚠️实验性 · 隐藏选定的主屏幕状态栏项目（电池/运营商/Wi-Fi/信号/时间）。（同类「状态栏元素隐藏」8 选 1，勿同时启用）",
+ "section": "状态栏",
+ "prefs": [
+  {
+   "key": "battery",
+   "title": "隐藏电池",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "carrier",
+   "title": "隐藏运营商",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "wifi",
+   "title": "隐藏 Wi-Fi",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "signal",
+   "title": "隐藏蜂窝信号",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "time",
+   "title": "隐藏时间",
+   "kind": "switch",
+   "default": false
+  }
+ ],
+ "script": "// StatusBarCustomizer - hide selected status-bar item views in SpringBoard.\nlet on = true;\nconst targets = {\n  battery: [\"UIStatusBarBatteryItemView\", \"UIStatusBarBatteryPercentItemView\"],\n  carrier: [\"UIStatusBarCellularOperatorNameItemView\", \"UIStatusBarServiceItemView\"],\n  wifi: [\"UIStatusBarWifiItemView\", \"UIStatusBarWiFiItemView\"],\n  signal: [\"UIStatusBarSignalStrengthItemView\", \"UIStatusBarCellularSignalStrengthItemView\"],\n  time: [\"UIStatusBarTimeItemView\"]\n};\n\nfunction hidden(key) {\n  return !!pref(key);\n}\n\nfunction apply() {\n  for (const key of Object.keys(targets)) {\n    const hide = on && hidden(key);\n    for (const name of targets[key]) {\n      let list;\n      try { list = views(name); } catch (e) { continue; }\n      if (!list) continue;\n      for (let i = 0; i < list.length; i++) {\n        try {\n          whenGone(list[i], \"setHidden:\", 0);\n          list[i].setHidden_(hide);\n        } catch (e) {}\n      }\n    }\n  }\n}\n\napply();\nevery(1.5, apply);\nonPrefs(apply);\nonSwitch(state => { on = state; apply(); });\n"
+}

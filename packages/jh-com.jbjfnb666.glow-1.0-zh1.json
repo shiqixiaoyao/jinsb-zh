@@ -1,0 +1,27 @@
+{
+ "id": "com.jbjfnb666.glow",
+ "name": "时钟光晕",
+ "version": "1.0-zh1",
+ "author": "jbjfnb666 · 007over汉化",
+ "description": "为锁屏时钟添加柔和的彩色光晕。（同类「锁屏时钟」16 选 1，勿同时启用）",
+ "section": "锁屏",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "锁屏时钟发光",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "glowColor",
+   "title": "发光颜色（#RRGGBB）",
+   "kind": "text",
+   "default": "#FFFFFF"
+  },
+  {
+   "kind": "note",
+   "title": "原版 Glow 脚本移植版（Cypwn xyz.cypwn.glow）。"
+  }
+ ],
+ "script": "\nfunction hexColor(hex, alpha) {\n  if (!hex || typeof hex !== \"string\") return null;\n  let s = String(hex).trim().replace(\"#\", \"\"); if (s.length !== 6) return null;\n  const v = parseInt(s, 16); if (!isFinite(v)) return null;\n  const C = cls(\"UIColor\"); if (!C) return null;\n  const a = alpha == null ? 1 : Math.max(0, Math.min(1, alpha));\n  try { return C.call(\"colorWithRed:green:blue:alpha:\", ((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255, a); } catch (e) { return null; }\n}\nfunction responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nfunction subs(v) { try { return v.call(\"subviews\") || []; } catch (e) { return []; } }\n\nfunction apply(clock) {\n  if (!clock) return;\n  try {\n    const sup = clock.call(\"superview\"); if (!sup) return;\n    for (const sv of subs(sup)) { const t = Number(sv.call(\"tag\")); if (t === 0x474C4F57 || t === 0x474C4F58) sv.call(\"removeFromSuperview\"); }\n    if (!pref(\"enabled\")) return;\n    let f = null; try { f = clock.call(\"frame\"); } catch (e) { }\n    if (!f || f.length < 4) { const sb = sup.call(\"bounds\"); f = [0, (sb[3] - 156) / 2, sb[2], 156]; }\n    for (let k = 0; k < 2; k++) {\n      const ex = k === 0 ? 14 : 30;\n      const c = hexColor(String(pref(\"glowColor\") || \"#FFFFFF\"), k === 0 ? 0.30 : 0.14); if (!c) continue;\n      const U = cls(\"UIView\"); if (!U) return;\n      const h = U.call(\"alloc\").call(\"init\");\n      h.call(\"setFrame:\", [f[0] - ex, f[1] - ex, f[2] + 2 * ex, f[3] + 2 * ex]);\n      h.call(\"setTag:\", 0x474C4F57 + k); h.call(\"setUserInteractionEnabled:\", false); h.call(\"setBackgroundColor:\", c);\n      const l = h.call(\"layer\"); l.call(\"setCornerRadius:\", (f[3] + 2 * ex) / 2); try { if (responds(l,\"setCornerCurve:\")) l.call(\"setCornerCurve:\", \"continuous\"); } catch (e) { } l.call(\"setMasksToBounds:\", true);\n      sup.call(\"insertSubview:atIndex:\", h, 0);\n    }\n  } catch (e) { log(\"apply: \" + e); }\n}\nhook(\"CSProminentTimeView\", \"layoutSubviews\", (self, orig) => { orig(); apply(self); });\nonPrefs(() => { for (const c of views(\"CSProminentTimeView\")) apply(c); });\nlog(\"started\");\n"
+}

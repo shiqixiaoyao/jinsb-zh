@@ -1,0 +1,32 @@
+{
+ "id": "com.jbjfnb666.hapticalert",
+ "name": "有通知时振动",
+ "version": "1.0-zh1",
+ "author": "jbjfnb666 · 007over汉化",
+ "description": "SpringBoard 弹出系统警告框时触发一次触感震动。",
+ "section": "系统",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "提示出现时触感反馈",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "style",
+   "title": "触感强度",
+   "kind": "choice",
+   "default": "中等",
+   "options": [
+    "亮色",
+    "中等",
+    "重"
+   ]
+  },
+  {
+   "kind": "note",
+   "title": "原版 HapticAlert 的脚本移植版（Cypwn xyz.cypwn.hapticalert）。"
+  }
+ ],
+ "script": "\nfunction responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nconst STYLES = [\"浅色\", \"中等\", \"重\"];\nhook(\"UIAlertController\", \"viewWillAppear:\", (self, orig, animated) => {\n  orig(animated);\n  if (!pref(\"enabled\")) return;\n  try {\n    let st = STYLES.indexOf(String(pref(\"style\"))); if (st < 0) st = 1;\n    const G = cls(\"UIImpactFeedbackGenerator\"); if (!G) return;\n    const gen = G.call(\"alloc\").call(\"initWithStyle:\", st);\n    if (gen && responds(gen, \"impactOccurred\")) gen.call(\"impactOccurred\");\n  } catch (e) { log(\"haptic: \" + e); }\n});\nlog(\"started\");\n"
+}

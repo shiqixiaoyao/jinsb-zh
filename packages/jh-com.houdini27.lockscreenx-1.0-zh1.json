@@ -1,0 +1,32 @@
+{
+ "id": "com.houdini27.lockscreenx",
+ "name": "调整锁屏时钟",
+ "version": "1.0-zh1",
+ "author": "Houdini27 · 007over汉化",
+ "description": "⚠️实验性 · 自定义锁屏时钟与日期视图：缩放时钟、隐藏日期/时间。（同类「锁屏时钟」16 选 1，勿同时启用）",
+ "section": "锁屏",
+ "prefs": [
+  {
+   "key": "clockScale",
+   "title": "时钟缩放",
+   "kind": "slider",
+   "default": 1,
+   "min": 0.7,
+   "max": 1.3,
+   "step": 0.05
+  },
+  {
+   "key": "hideDate",
+   "title": "隐藏日期",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "hideTime",
+   "title": "隐藏时钟",
+   "kind": "switch",
+   "default": false
+  }
+ ],
+ "script": "// LockScreenX — guarded Lock Screen view customization.\nconst targets=[\"SBFLockScreenDateView\",\"SBFLockScreenDateSubtitleView\",\"SBFLockScreenTimeView\",\"SBUILegibilityLabel\"];\nlet enabled=true, saved=[];\nfunction apply(){if(!enabled)return;for(const n of targets){let a=[];try{a=views(n)||[]}catch(e){}for(const v of a){try{if(!saved.some(x=>x.v.isEqual_(v)))saved.push({v:v,hidden:!!v.isHidden(),transform:v.transform()});if(n.includes(\"Date\")&&pref(\"hideDate\"))v.setHidden_(true);if(n.includes(\"Time\")&&pref(\"hideTime\"))v.setHidden_(true);if(n.includes(\"Time\")){let s=Number(pref(\"clockScale\"))||1;v.setTransform_([s,0,0,s,0,0]);}}catch(e){}}}}\nfunction restore(){for(const x of saved){try{x.v.setHidden_(x.hidden);x.v.setTransform_(x.transform)}catch(e){}}saved=[]}\nfor(const n of targets){try{if(cls(n))hook(n,\"layoutSubviews\",(s,o)=>{let r=o();after(.05,apply);return r})}catch(e){}}\napply();onPrefs(()=>{restore();apply()});onSwitch(s=>{enabled=s;if(s)apply();else restore()});\n"
+}

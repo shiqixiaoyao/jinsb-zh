@@ -1,0 +1,27 @@
+{
+ "id": "com.houdini27.settingsx",
+ "name": "设置列表",
+ "version": "1.0-zh1",
+ "author": "Houdini27 · 007over汉化",
+ "description": "⚠️实验性 · 「设置」列表外观：单元格圆角、隐藏分隔线。",
+ "section": "应用",
+ "app": "com.apple.Preferences",
+ "prefs": [
+  {
+   "key": "radius",
+   "title": "单元格圆角半径",
+   "kind": "slider",
+   "default": 12,
+   "min": 0,
+   "max": 28,
+   "step": 1
+  },
+  {
+   "key": "hideSeparators",
+   "title": "隐藏分隔条",
+   "kind": "switch",
+   "default": false
+  }
+ ],
+ "script": "// SettingsX — cell styling inside the Settings app.\nlet enabled=true,saved=[];const targets=[\"PSTableCell\",\"UITableViewCell\"];const separators=[\"UITableViewCellSeparatorView\"];\nfunction remember(v){if(saved.some(x=>x.v.isEqual_(v)))return;let r=0,m=false,h=false;try{r=Number(v.layer().cornerRadius())}catch(e){}try{m=!!v.layer().masksToBounds()}catch(e){}try{h=!!v.isHidden()}catch(e){}saved.push({v,r,m,h});}\nfunction restore(){for(const x of saved){try{x.v.layer().setCornerRadius_(x.r);x.v.layer().setMasksToBounds_(x.m);x.v.setHidden_(x.h)}catch(e){}}saved=[];}\nfunction apply(){if(!enabled)return;const r=Math.max(0,Math.min(28,Number(pref(\"radius\"))||12));for(const n of targets.concat(separators)){let list=[];try{list=views(n)||[]}catch(e){}for(const v of list){try{remember(v);if(separators.includes(n))v.setHidden_(!!pref(\"hideSeparators\"));else{v.layer().setCornerRadius_(r);v.layer().setMasksToBounds_(true)}}catch(e){}}}}\nfor(const n of targets.concat(separators)){try{if(cls(n))hook(n,\"layoutSubviews\",(s,o)=>{const r=o();after(.02,apply);return r})}catch(e){}}\napply();onPrefs(()=>{restore();apply()});onSwitch(s=>{enabled=s;if(s)apply();else restore()});\n"
+}

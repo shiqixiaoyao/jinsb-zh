@@ -1,0 +1,129 @@
+{
+ "id": "com.jzmxl.badgewords",
+ "name": "角标特征",
+ "version": "1.0-zh1",
+ "author": "jzmxl · 007over汉化",
+ "description": "把红色数字角标换成文字：图标下方名称变成「3 封邮件」这类说法，可按 App 自定义量词。",
+ "section": "主屏",
+ "prefs": [
+  {
+   "key": "style",
+   "title": "风格",
+   "kind": "choice",
+   "default": "胶囊",
+   "options": [
+    "胶囊",
+    "彩色文本",
+    "纯文本"
+   ]
+  },
+  {
+   "key": "colour",
+   "title": "颜色",
+   "kind": "choice",
+   "default": "跟随图标",
+   "options": [
+    "跟随图标",
+    "红色",
+    "橙色",
+    "黄色",
+    "绿色",
+    "天蓝色",
+    "天蓝色",
+    "紫色",
+    "粉色",
+    "白色",
+    "黑色",
+    "自定义颜色代码"
+   ]
+  },
+  {
+   "key": "colourCode",
+   "title": "自定义颜色代码",
+   "kind": "text",
+   "default": "#FF3B30"
+  },
+  {
+   "key": "textColour",
+   "title": "胶囊上的文字颜色",
+   "kind": "choice",
+   "default": "自动",
+   "options": [
+    "自动",
+    "红色",
+    "橙色",
+    "黄色",
+    "绿色",
+    "天蓝色",
+    "天蓝色",
+    "紫色",
+    "粉色",
+    "白色",
+    "黑色",
+    "自定义文本颜色代码"
+   ]
+  },
+  {
+   "key": "textCode",
+   "title": "自定义文本颜色代码",
+   "kind": "text",
+   "default": "#FFFFFF"
+  },
+  {
+   "key": "word",
+   "title": "通用量化",
+   "kind": "text",
+   "default": "条通知"
+  },
+  {
+   "key": "own",
+   "title": "单个应用的量化器",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "kind": "note",
+   "title": "例如：Mail = 信件；WhatsApp = 聊天；购物 = {n} 件新商品。英文量词会自动变为复数；否则可以写两个形式：Post = 配送/配送们。"
+  },
+  {
+   "key": "builtin",
+   "title": "常用应用使用合适的量化器",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "capital",
+   "title": "首字母大写（英文）",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "badges",
+   "title": "红色角标",
+   "kind": "choice",
+   "default": "显示文字处隐藏",
+   "options": [
+    "隐藏文本显示位置",
+    "隐藏全部",
+    "储备"
+   ]
+  },
+  {
+   "key": "quiet",
+   "title": "无新通知时隐藏名称",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "dock",
+   "title": "文字也出现在 Dock 中",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "关闭时，Dock 中的应用仍保留红色角标。"
+  }
+ ],
+ "script": "// BadgeWords - the name under an icon turns into \"3 emails\", and the red badge goes. An idea of GoodGes, written anew.\n//\n// The words are a label of our own inside SpringBoard's label view, whose own content is hidden meanwhile. So iOS\n// moves, fades and hides them together with the name, and nothing of the icon or of the layout is changed.\nconst TAG = 741002;                                      // marks our label, also one that an earlier run left behind\nlet on = true;\n\n// ---- words ----\nconst WORDS = {\n  \"com.apple.MobileSMS\": \"条短信\", \"com.apple.mobilemail\": \"封邮件\", \"com.apple.mobilephone\": \"个未接来电\", \"com.apple.facetime\": \"个未接来电\",\n  \"com.apple.mobilecal\": \"个日程\", \"com.apple.reminders\": \"条提醒\", \"com.apple.AppStore\": \"个更新\", \"com.apple.Preferences\": \"项提醒\",\n  \"net.whatsapp.WhatsApp\": \"条消息\", \"net.whatsapp.WhatsAppSMB\": \"条消息\", \"ph.telegra.Telegraph\": \"条消息\", \"com.facebook.Messenger\": \"条消息\",\n  \"org.whispersystems.signal\": \"条消息\", \"com.hammerandchisel.discord\": \"条消息\", \"com.tinyspeck.chatlyio\": \"条消息\", \"com.toyopagroup.picaboo\": \"条快照\",\n  \"com.google.Gmail\": \"封邮件\", \"com.microsoft.Office.Outlook\": \"封邮件\", \"com.yahoo.Aerogram\": \"封邮件\",\n};\nfunction plural(word) {\n  if (/[\\u4e00-\\u9fff]/.test(word)) return word;\n  if (/[^aeiou]y$/i.test(word)) return word.slice(0, -1) + \"ies\";\n  return word + (/(s|x|z|ch|sh)$/i.test(word) ? \"es\" : \"s\");\n}\nlet own = {};\nfunction readOwn() {\n  own = {};\n  for (const part of String(pref(\"own\") || \"\").split(/[;\\n]/)) {\n    const at = part.indexOf(\"=\");\n    if (at > 0 && part.slice(at + 1).trim()) own[part.slice(0, at).trim().toLowerCase()] = part.slice(at + 1).trim();\n  }\n}\n// What is written under an icon with this badge; null: its name.\nfunction wordsFor(icon, badge) {\n  if (badge === null || badge === undefined || badge === \"\" || badge === 0 || badge === \"0\") return null;\n  const id = String(icon.uniqueIdentifier() || \"\"), name = String(icon.displayName() || \"\").trim();\n  let word = own[name.toLowerCase()] || own[id.toLowerCase()] || (pref(\"builtin\") && WORDS[id]) || String(pref(\"word\") || \"\").trim() || \"条通知\";\n  const text = String(badge).trim(), n = Number(text.replace(/[^0-9]/g, \"\")), counted = /^[0-9.,\\s]+$/.test(text);\n  let words;\n  if (word.includes(\"{n}\")) words = word.replace(/\\{n\\}/g, text);\n  else {\n    const [one, many] = word.split(\"/\").map(s => s.trim());\n    words = counted ? text + \" \" + (n === 1 ? one : many || plural(one)) : text;      // a badge can be a text too (\"!\", \"NEW\")\n  }\n  return pref(\"capital\") ? words.replace(/[a-z\\u00e0-\\u00ff]/i, c => c.toUpperCase()) : words;\n}\n\n// ---- colours, as [red, green, blue] from 0 to 1 ----\nconst NAMED = { \"红色\": \"#FF3B30\", \"橙色\": \"#FF9500\", \"黄色\": \"#FFCC00\", \"绿色\": \"#34C759\", \"青色\": \"#30B0C7\", \"蓝色\": \"#007AFF\", \"紫色\": \"#AF52DE\", \"粉色\": \"#FF2D55\", \"白色\": \"#FFFFFF\", \"黑色\": \"#000000\", Red: \"#FF3B30\", Orange: \"#FF9500\", Yellow: \"#FFCC00\", Green: \"#34C759\", Teal: \"#30B0C7\", Blue: \"#007AFF\", Purple: \"#AF52DE\", Pink: \"#FF2D55\", White: \"#FFFFFF\", Black: \"#000000\" };\nfunction hex(code) {\n  let h = String(code || \"\").trim().replace(/^#/, \"\");\n  if (/^[0-9a-f]{3}$/i.test(h)) h = h.replace(/./g, \"$&$&\");\n  return /^[0-9a-f]{6}$/i.test(h) ? [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255) : null;\n}\nfunction shade(hue, saturation, lightness) {             // HSL\n  const a = saturation * Math.min(lightness, 1 - lightness);\n  return [0, 8, 4].map(n => { const k = (n + hue * 12) % 12; return lightness - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); });\n}\nconst light = c => { const [r, g, b] = c.map(v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };\nconst readable = c => light(c) > 0.3 ? [0, 0, 0] : [1, 1, 1];\nconst ui = c => cls(\"UIColor\").colorWithRed_green_blue_alpha_(c[0], c[1], c[2], 1);\n\nconst parts = colour => { const c = cls(\"CIColor\").alloc().initWithColor_(colour); return [c.red(), c.green(), c.blue()]; };\nconst spread = c => Math.max(...c) - Math.min(...c);\nfunction hueFrom(c) {\n  const max = Math.max(...c), d = spread(c), [r, g, b] = c;\n  return ((max === r ? (g - b) / d + 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4) % 6) / 6;\n}\nconst hues = {};                                         // icon -> its hue, -1 for a grey one\nfunction hueOf(view, icon) {\n  const key = String(icon.uniqueIdentifier());\n  if (key in hues) return hues[key];\n  try {\n    // the size that is on the screen: iOS has that image already\n    const image = icon.iconImageWithInfo_(view.iconImageInfo()) || icon.iconImageWithInfo_([60, 60, 2, 13]);\n    if (!image) return -1;                               // not kept: the image may not have been there yet\n    const average = image.respondsToSelector_(\"pui_averageColor\") ? image.pui_averageColor() : null;\n    let colour = average ? parts(average) : null;\n    if ((!colour || spread(colour) < 0.08) && image.respondsToSelector_(\"_lp_dominantColors\")) {\n      // a white icon with a red heart: on average nearly grey, so the first strong one of its main colours counts\n      const main = (image._lp_dominantColors() || []).map(parts).find(c => spread(c) > 0.3);\n      if (main) colour = main;\n    }\n    if (!colour) return -1;\n    return hues[key] = spread(colour) < 0.03 ? -1 : hueFrom(colour);\n  } catch (e) { log(\"no colour for\", key, String(e)); return hues[key] = -1; }\n}\n// { fill, text }; fill is null for a look without a pill\nfunction coloursFor(view, icon) {\n  const style = pref(\"style\"), choice = pref(\"colour\");\n  const fixed = (choice === \"My colour code\" || choice === \"自定义颜色代码\") ? hex(pref(\"colourCode\")) : NAMED[choice] ? hex(NAMED[choice]) : null;\n  const settings = view.legibilitySettings(), darkText = !!settings && settings.style() === 2;      // iOS writes dark names on this wallpaper\n  if (style === \"Plain text\") return { fill: null, text: darkText ? [0, 0, 0] : [1, 1, 1] };\n  const hue = fixed ? 0 : hueOf(view, icon), s = hue < 0 ? 0 : 1;\n  if (style === \"Coloured text\") return { fill: null, text: fixed || shade(Math.max(hue, 0), 0.85 * s, darkText ? 0.3 : 0.8) };\n  const picked = pref(\"textColour\"), text = (picked === \"My text code\" || picked === \"自定义文字颜色代码\") ? hex(pref(\"textCode\")) : NAMED[picked] ? hex(NAMED[picked]) : null;\n  if (fixed) return { fill: fixed, text: text || readable(fixed) };\n  return { fill: shade(Math.max(hue, 0), 0.75 * s, 0.82), text: text || shade(Math.max(hue, 0), 0.8 * s, 0.15) };\n}\n\n// ---- the label ----\nconst DOCK = TAG + 1;                                    // in the dock there is no name: our label hangs on the icon itself\nfunction ourLabel(host, tag) {\n  const old = host.viewWithTag_(tag);\n  if (old) return old;\n  const label = cls(\"UILabel\").alloc().initWithFrame_([0, 0, 10, 10]);\n  label.setTag_(tag);\n  label.setTextAlignment_(1);\n  label.setOpaque_(false);\n  label.setUserInteractionEnabled_(false);\n  label.setAutoresizingMask_(45);                        // stays in the middle when iOS gives the name another size\n  label.layer().setMasksToBounds_(true);\n  host.addSubview_(label);\n  return label;\n}\nfunction hideOurs(host, tag) { const old = host.viewWithTag_(tag); if (old && !old.isHidden()) old.setHidden_(true); }\nfunction showContent(holder, show) {                     // the name that iOS drew\n  for (const v of holder.subviews()) if (v.tag() !== TAG) {\n    if (v.isHidden() === show) v.setHidden_(!show);\n    if (!show) whenGone(v, \"setHidden:\", 0);\n  }\n}\n// A page or folder that is just being shown has label views without a size yet: then iOS is asked where the name will be,\n// and it is checked again a moment later.\nfunction centre(view, host, label, tag) {\n  const icons = view.iconImageSize()[0];\n  let to = [icons / 2, icons + 3 + label.bounds()[3] / 2];\n  if (tag !== DOCK) {\n    let box = host.bounds().slice(2);\n    if (!(box[0] > 1)) { box = view._frameForLabel().slice(2); later.set(String(view.hash()), view); if (later.size === 1) after(0.2, recheck); }\n    if (box[0] > 1) to = [box[0] / 2, box[1] / 2];\n  }\n  const at = label.center();\n  if (Math.abs(at[0] - to[0]) > 0.3 || Math.abs(at[1] - to[1]) > 0.3) label.setCenter_(to);\n}\nconst later = new Map();\nfunction recheck() { const all = [...later.values()]; later.clear(); for (const view of all) dress(view); }\nfunction write(view, icon, host, tag, words) {\n  const label = ourLabel(host, tag), { fill, text } = coloursFor(view, icon), icons = view.iconImageSize()[0];\n  let font = view.displayedLabelFont() || cls(\"UIFont\").systemFontOfSize_weight_(12, 0.23);      // none in the dock; medium\n  if (tag === DOCK && font.pointSize() > 12) font = font.fontWithSize_(12);      // what fits between icon and glass\n  label.setFont_(font);\n  label.setText_(words);\n  const pad = fill ? 14 : 0, room = icons + 30 - pad;\n  let size = label.sizeThatFits_([1000, 40]);\n  const h = Math.ceil(size[1]) + (fill ? 3 : 0);\n  if (size[0] > room) {                                  // too long: smaller, and below 8.5 points iOS cuts it\n    label.setFont_(font.fontWithSize_(Math.max(8.5, Math.floor(font.pointSize() * room / size[0] * 10) / 10)));\n    size = label.sizeThatFits_([1000, 40]);\n  }\n  label.setTextColor_(ui(text));\n  label.setBackgroundColor_(fill ? ui(fill) : cls(\"UIColor\").clearColor());\n  label.setShadowColor_(fill ? null : cls(\"UIColor\").colorWithWhite_alpha_(light(text) > 0.3 ? 0 : 1, 0.45));\n  label.setShadowOffset_([0, 0.5]);\n  label.setBounds_([0, 0, Math.min(Math.ceil(size[0]), room) + pad, h]);\n  centre(view, host, label, tag);\n  label.layer().setCornerRadius_(fill ? h / 2 : 0);\n  if (label.isHidden()) label.setHidden_(false);\n  whenGone(label, \"setHidden:\", 1);\n}\n\nconst HOME = /Root|Dock|Folder/;\nconst touched = new Map();                               // icon views we changed -> { view, sign }; also those on pages that are not shown\nlet edition = 0;                                         // goes up with every change of a setting\nlet busy = false;\nfunction dress(view, all) {\n  if (busy) return;\n  busy = true;\n  try {\n    const icon = view.icon(), key = String(view.hash()), before = touched.get(key);\n    const badge = on && icon ? icon.badgeNumberOrString() : null, quiet = on && !!pref(\"quiet\");\n    if ((badge === null || badge === undefined) && !before && !quiet && !all) return;         // most icons, most of the time\n    let words = icon && on ? wordsFor(icon, badge) : null;\n    const place = words !== null || quiet || all ? String(view.location()) : \"\", dock = /Dock/.test(place);\n    if (dock && !pref(\"dock\")) words = null;\n    const holder = dock ? null : view.labelView(), host = dock ? view : holder, tag = dock ? DOCK : TAG;\n    const shown = words !== null && !!host, still = quiet && !shown && HOME.test(place);      // still: no name either\n    const sign = shown ? [edition, tag, words, icon.uniqueIdentifier(), (pref(\"style\") === \"Pill\" || pref(\"style\") === \"胶囊\") ? \"\" : view.legibilitySettings().style()].join(\"|\") : \"\";\n    const now = shown && before && before.sign === sign ? host.viewWithTag_(tag) : null;\n    if (shown) { if (now && !now.isHidden()) centre(view, host, now, tag); else write(view, icon, host, tag, words); }\n    if (holder) { if (!shown) hideOurs(holder, TAG); showContent(holder, !shown && !still); }\n    if (!(shown && dock) && (all || before)) hideOurs(view, DOCK);\n\n    const red = view.accessoryView();\n    if (red && red.respondsToSelector_(\"isIconBadgeView\") && red.isIconBadgeView()) {\n      const how = pref(\"badges\"), hide = on && ((how === \"Hide all\" || how === \"全部隐藏\") || ((how !== \"Keep\" && how !== \"保留\") && shown));\n      if (red.isHidden() !== hide) red.setHidden_(hide);\n      if (hide) whenGone(red, \"setHidden:\", 0);\n    }\n    if (shown || still || (on && (pref(\"badges\") === \"Hide all\" || pref(\"badges\") === \"全部隐藏\"))) touched.set(key, { view, sign }); else touched.delete(key);\n  } finally { busy = false; }\n}\n\nfunction dressAll() {\n  edition++; readOwn();\n  const seen = new Set();\n  for (const view of views(\"SBIconView\")) { seen.add(String(view.hash())); dress(view, true); }\n  for (const [key, { view }] of [...touched]) if (!seen.has(key)) dress(view, true);\n}\n\n// iOS made or changed a name; iOS made, changed or removed a badge.\nhook(\"SBIconView\", \"_updateLabelAnimated:\", (self, orig, animated) => { orig(animated); dress(self); });\nhook(\"SBIconView\", \"_updateAccessoryViewAnimated:\", (self, orig, animated) => { orig(animated); dress(self); });\n\ndressAll();\nonPrefs(dressAll);\nonSwitch(now => { on = now; dressAll(); });\n"
+}

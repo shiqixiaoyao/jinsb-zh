@@ -1,0 +1,42 @@
+{
+ "id": "com.laoda.wechathelper",
+ "name": "WeChat 实用工具",
+ "version": "1.3",
+ "author": "神话",
+ "description": "微信密友隐藏、消息防撤回与发现页净化。",
+ "section": "应用",
+ "app": "com.tencent.xin",
+ "prefs": [
+  {
+   "key": "miYou",
+   "title": "打开亲密好友",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "miYouList",
+   "title": "亲密好友列表（昵称，以逗号分隔）",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "miYouPassword",
+   "title": "密码解锁（在主页搜索框输入）",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "antiRevoke",
+   "title": "防撤回",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "cleanDiscover",
+   "title": "清理发现页",
+   "kind": "switch",
+   "default": true
+  }
+ ],
+ "script": "// 微信常用功能 jinsb JS 版 v0.2（试验版：类名需真机日志验证后修正）\nlog(\"WeChatHelper loaded\", device.model, device.system);\nlet unlocked = false;\nconst miYouNames = () => String(pref(\"miYouList\") || \"\").split(/[,，]/).map(s => s.trim()).filter(Boolean);\n\n// 密友：会话/通讯录列表里隐藏名单内昵称的行；首页搜索框输入解锁密码临时显示\nif (pref(\"miYou\")) {\n  hook(\"UITableViewCell\", \"layoutSubviews\", (self, orig) => {\n    orig();\n    if (unlocked) return;\n    try {\n      const label = self.textLabel && self.textLabel();\n      const text = label && label.text && String(label.text());\n      if (text && miYouNames().indexOf(text) >= 0) self.setHidden_(1);\n    } catch (e) {}\n  });\n  hook(\"UISearchBar\", \"setText:\", (self, orig, text) => {\n    const pw = String(pref(\"miYouPassword\") || \"\");\n    if (pw && String(text) === pw) { unlocked = true; log(\"密友已解锁\"); }\n    orig(text);\n  });\n}\n\n// 防撤回\nif (pref(\"antiRevoke\")) {\n  [\"InsertRevokeMessage:\",\"reloadRevokeMsgNode:\",\"AsyncOnDelMsg:MsgWrap:\",\"AsyncOnDelMsg:DelAll:\",\"DelMsg:MsgList:\",\"DelMsg:MsgWrap:\",\"DelMsg:MsgList:DelAll:\"].forEach(sel => {\n    try { hook(\"CMessageMgr\", sel, (self, orig, a, b) => { log(\"blocked\", sel, b && b.description && b.description()); return 0; }); } catch (e) { log(\"hook fail\", sel, e); }\n  });\n  try { hook(\"CMessageMgr\", \"AddMsg:MsgWrap:\", (self, orig, a, b) => { try { log(\"AddMsg content:\", b && b.m_nsContent && b.m_nsContent(), \"type:\", b && b.m_uiMessageType && b.m_uiMessageType()); } catch(e){} orig(a,b); }); } catch(e){}\n  try { log(\"CMessageWrap methods:\", cls(\"CMessageWrap\")._shortMethodDescription()); } catch(e){}\n}\n\n// 发现页净化\nif (pref(\"cleanDiscover\")) {\n  const hide = [\"视频号\",\"直播\",\"看一看\",\"搜一搜\",\"附近\",\"购物\",\"游戏\"];\n  hook(\"UITableViewCell\", \"layoutSubviews\", (self, orig) => {\n    orig();\n    try {\n      const label = self.textLabel && self.textLabel();\n      const text = label && label.text && String(label.text());\n      if (text && hide.indexOf(text) >= 0) self.setHidden_(1);\n    } catch (e) {}\n  });\n}\n"
+}

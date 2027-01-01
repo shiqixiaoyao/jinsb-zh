@@ -1,0 +1,136 @@
+{
+ "id": "com.lebang.douyinclean",
+ "name": "过滤抖音界面",
+ "version": "2.3.2",
+ "author": "聪明的乐邦",
+ "description": "按 DYYY 的类名复刻的界面净化 + 底部液态玻璃胶囊底栏。",
+ "section": "应用",
+ "app": "com.ss.iphone.ugc.Aweme",
+ "prefs": [
+  {
+   "key": "liquidGlass",
+   "title": "底部液态玻璃",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "fullScreen",
+   "title": "全屏覆盖视频",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "default": true,
+   "key": "diversion",
+   "kind": "switch",
+   "title": "隐藏导航栏"
+  },
+  {
+   "default": true,
+   "key": "searchAnchor",
+   "kind": "switch",
+   "title": "隐藏底部搜索锚点"
+  },
+  {
+   "default": true,
+   "key": "followPrompt",
+   "kind": "switch",
+   "title": "隐藏关注提示"
+  },
+  {
+   "default": true,
+   "key": "templateBtn",
+   "kind": "switch",
+   "title": "隐藏模板按钮"
+  },
+  {
+   "default": true,
+   "key": "adAvatar",
+   "kind": "switch",
+   "title": "隐藏广告头像"
+  },
+  {
+   "default": true,
+   "key": "tabBarBg",
+   "kind": "switch",
+   "title": "隐藏底栏色带/皮肤（开启 Liquid Glass 时不隐藏模糊）"
+  },
+  {
+   "default": false,
+   "key": "topBarCta",
+   "kind": "switch",
+   "title": "隐藏顶栏右侧入口"
+  },
+  {
+   "default": false,
+   "key": "musicDisc",
+   "kind": "switch",
+   "title": "隐藏音乐拨盘"
+  },
+  {
+   "default": false,
+   "key": "descLabel",
+   "kind": "switch",
+   "title": "隐藏复制描述"
+  },
+  {
+   "default": false,
+   "key": "progress",
+   "kind": "switch",
+   "title": "隐藏进度条"
+  },
+  {
+   "key": "hideFriends",
+   "title": "从底部栏移除朋友",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "hidePlus",
+   "title": "删除最底列加号",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "kind": "note",
+   "title": "类名源自DYYY_Re 3.0.0-5。Douyin修改后类名可能变化。如失效，请通知LeBang更新。"
+  },
+  {
+   "key": "keepHotspot",
+   "title": "顶栏保留热点",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "keepFollow",
+   "title": "在顶栏保留关注",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "keepGroupBuy",
+   "title": "顶部栏专属团购",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "keepLive",
+   "title": "在顶栏保留直播",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "keepMall",
+   "title": "顶栏专属商城",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "keepCity",
+   "title": "顶栏保持同一城市",
+   "kind": "switch",
+   "default": true
+  }
+ ],
+ "script": "// 抖音界面净化 2.3.2 - runs in Douyin (com.ss.iphone.ugc.Aweme).\n// Top channels: filtered in the data source, same as DYYY_Re (MIT) AWEFeedChannelManager hook.\n// Bottom capsule: own UIGlassEffect floating capsule mirroring Douyin's tab bar,\n// same approach as DYKiller (MIT) DKGlassTabBar; taps forwarded to Douyin's own buttons.\n\nconst GROUPS = {\n  diversion:    [\"AWEPlayInteractionDiversionBar\", \"AWEPlayInteractionNewDiversionBarBottomElement\"],\n  searchAnchor: [\"AWEPlayInteractionSearchAnchorView\"],\n  followPrompt: [\"AWEPlayInteractionFollowPromptView\"],\n  templateBtn:  [\"AWEPlayInteractionTemplateButton\"],\n  adAvatar:     [\"AWEAdAvatarView\"],\n  tabBarBg:     [\"AWENormalModeTabBarGradientView\", \"AWETabBarSkinContainerView\"],\n  topBarCta:    [\"AWEHPTopBarCTAContainer\"],\n  musicDisc:    [\"AWEMusicCoverButton\"],\n  descLabel:    [\"AWEPlayInteractionDescriptionLabel\", \"AWEPlayInteractionDescriptionScrollView\"],\n  progress:     [\"AWEPlayInteractionProgressContainerView\"]\n};\n\nlet active = true;\n\n\n// ---------- top channels (DYYY_Re AWEFeedChannelManager filter) ----------\n// DYYY loads at app launch; jinsb injects into a running app, so also find the\n// live manager and re-run its reload once with filtered models.\nconst CHANNELS = {\n  homepage_hot_container: \"keepHotspot\", homepage_follow: \"keepFollow\",\n  homepage_groupon: \"keepGroupBuy\", homepage_tablive: \"keepLive\",\n  homepage_mall: \"keepMall\", homepage_nearby: \"keepCity\"\n};\nconst toArr = x => {\n  if (!x) return [];\n  if (Array.isArray(x)) return x.slice();\n  const out = [], n = x.count();\n  for (let i = 0; i < n; i++) out.push(x.objectAtIndex_(i));\n  return out;\n};\nfunction filterChannels(models, ids) {\n  const kept = [], keptIds = toArr(ids);\n  for (const m of toArr(models)) {\n    let id = null;\n    try { id = m.channelID(); } catch (e) {}\n    const key = id && CHANNELS[id];\n    if (key && !pref(key)) {\n      const i = keptIds.indexOf(id);\n      if (i >= 0) keptIds.splice(i, 1);\n    } else kept.push(m);\n  }\n  return [kept, keptIds];\n}\nlet channelMgr = null, channelArgs = null;\ntry {\n  hook(\"AWEFeedChannelManager\", \"reloadChannelWithChannelModels:currentChannelIDList:reloadType:selectedChannelID:\",\n    (self, orig, models, ids, type, selected) => {\n      channelMgr = self; channelArgs = [models, ids, type, selected];\n      try {\n        log(\"频道IDs \" + toArr(models).map(m => { try { return m.channelID(); } catch (e) { return \"?\"; } }).join(\",\"));\n        if (active) { const [k, ki] = filterChannels(models, ids); orig(k, ki, type, selected); return; }\n      } catch (e) { log(\"频道过滤 err: \" + e); }\n      orig(models, ids, type, selected);\n    });\n} catch (e) { log(\"频道 hook err: \" + e); }\nfunction retriggerChannels() {\n  try {\n    if (!channelMgr) {\n      const c = cls(\"AWEFeedChannelManager\");\n      for (const sel of [\"sharedInstance\", \"sharedManager\", \"defaultManager\", \"shared\"]) {\n        try { channelMgr = c.call(sel); if (channelMgr) { log(\"频道manager via \" + sel); break; } } catch (e) {}\n      }\n    }\n    if (!channelMgr) {\n      for (const box of views(\"AWEFeedTopBarContainer\")) {\n        for (const key of [\"channelManager\", \"manager\", \"dataSource\", \"viewModel\"]) {\n          try { const v = box.valueForKey_(key); if (v) { channelMgr = v; log(\"频道manager via topbar.\" + key); break; } } catch (e) {}\n        }\n        if (channelMgr) break;\n      }\n    }\n    if (!channelMgr) { log(\"频道manager 没找到\"); return; }\n    let models = null, ids = null;\n    for (const key of [\"channelModels\", \"models\", \"currentChannelModels\", \"tabModels\", \"channels\"]) {\n      try { const v = channelMgr.valueForKey_(key); if (v && toArr(v).length) { models = v; log(\"频道models via \" + key + \" n=\" + toArr(v).length); break; } } catch (e) {}\n    }\n    for (const key of [\"currentChannelIDList\", \"channelIDList\", \"currentChannelIDs\"]) {\n      try { const v = channelMgr.valueForKey_(key); if (v && toArr(v).length) { ids = v; break; } } catch (e) {}\n    }\n    if (models && ids) {\n      const [k, ki] = filterChannels(models, ids);\n      channelMgr.call(\"reloadChannelWithChannelModels:currentChannelIDList:reloadType:selectedChannelID:\", k, ki, 0, null);\n      log(\"频道已重触发 \" + toArr(models).length + \" -> \" + k.length);\n    } else log(\"频道models/ids 没拿到 models=\" + !!models + \" ids=\" + !!ids);\n  } catch (e) { log(\"频道重触发 err: \" + e); }\n}\nafter(2, retriggerChannels);\nafter(6, retriggerChannels);\n\n// ---------- bottom bar ----------\nconst TAB_ORDER = [\"首页\", \"朋友\", \"+\", \"消息\", \"我\"];\nfunction tabButtons(bar) {\n  // Direct subviews only, identified by accessibilityLabel / class, same as DYYY_Re.\n  const out = [];\n  const plusCls = cls(\"AWENormalModeTabBarGeneralPlusButton\");\n  const btnCls = cls(\"AWENormalModeTabBarGeneralButton\");\n  for (const sub of bar.subviews()) {\n    try {\n      const isPlus = plusCls && sub.isKindOfClass_(plusCls);\n      const isBtn = btnCls && sub.isKindOfClass_(btnCls);\n      if (!isPlus && !isBtn) continue;\n      let label = null;\n      try { label = sub.accessibilityLabel(); } catch (e) {}\n      let name = null;\n      if (isPlus) name = \"+\";\n      else if (label === \"我\") name = \"我\";\n      else if (label) for (const n of [\"首页\", \"朋友\", \"消息\", \"商城\"]) if (label.includes(n)) { name = n; break; }\n      if (name) out.push({ name, btn: sub });\n    } catch (e) {}\n  }\n  out.sort((a, b) => TAB_ORDER.indexOf(a.name) - TAB_ORDER.indexOf(b.name));\n  return out;\n}\nfunction visibleTabs(bar) {\n  return tabButtons(bar).filter(t =>\n    !(t.name === \"朋友\" && pref(\"hideFriends\")) &&\n    !(t.name === \"+\" && pref(\"hidePlus\")));\n}\n\n// Non-capsule mode: hide + disable, remaining centers evenly spaced (DYYY_Re layoutSubviews).\nfunction applyBottomItems(bar) {\n  const vis = [];\n  for (const t of tabButtons(bar)) {\n    const hide = (t.name === \"朋友\" && pref(\"hideFriends\")) || (t.name === \"+\" && pref(\"hidePlus\"));\n    t.btn.setHidden_(hide);\n    t.btn.setUserInteractionEnabled_(!hide);\n    if (!hide) vis.push(t);\n  }\n  const w = bar.bounds()[2], slot = vis.length ? w / vis.length : 0;\n  vis.forEach((t, i) => {\n    try {\n      const c = t.btn.center();\n      t.btn.setCenter_([(i + 0.5) * slot, c[1]]);\n    } catch (e) {}\n  });\n}\n\n// Capsule mode: own glass capsule, original bar hidden, taps forwarded.\nlet capsule = null, capsuleLabels = [], capsuleTabs = [], capsuleEffect = null;\nconst CAP = () => [(device.width - 240) / 2, device.height - 66, 240, 48];\n\nfunction ensureCapsule(win) {\n  if (capsule) return;\n  let effect = null;\n  try {\n    const glass = cls(\"UIGlassEffect\");\n    if (glass) { effect = glass.effectWithStyle_(0); effect.setInteractive_(true); capsuleEffect = effect; }\n  } catch (e) { log(\"UIGlassEffect err: \" + e); }\n  if (!effect) effect = cls(\"UIBlurEffect\").effectWithStyle_(4); // systemThinMaterialDark fallback\n  capsule = cls(\"UIVisualEffectView\").alloc().initWithEffect_(effect);\n  capsule.setFrame_(CAP());\n  try { capsule.setCornerConfiguration_(cls(\"UICornerConfiguration\").capsuleConfiguration()); }\n  catch (e) {\n    capsule.layer().setCornerRadius_(24);\n    capsule.layer().setMasksToBounds_(true);\n  }\n  capsule.setUserInteractionEnabled_(false); // taps handled in sendEvent hook\n  for (let i = 0; i < 5; i++) {\n    const l = cls(\"UILabel\").alloc().initWithFrame_([0, 0, 60, 48]);\n    l.setTextAlignment_(1);\n    l.setTextColor_(cls(\"UIColor\").whiteColor());\n    capsule.contentView().addSubview_(l);\n    capsuleLabels.push(l);\n  }\n  win.addSubview_(capsule);\n  log(\"胶囊 created glass=\" + !!cls(\"UIGlassEffect\"));\n}\n\nfunction syncCapsule() {\n  const on = active && !!pref(\"liquidGlass\");\n  let bar = null;\n  try { bar = views(\"AWENormalModeTabBar\")[0] || null; } catch (e) {}\n  if (!on) {\n    if (capsule) capsule.setHidden_(true);\n    if (bar) { bar.setHidden_(false); applyBottomItems(bar); }\n    return;\n  }\n  try {\n    const win = views(\"UIWindow\")[0];\n    if (!win || !bar) return;\n    ensureCapsule(win);\n    if (!capsule.superview()) win.addSubview_(capsule);\n    const cf = capsule.frame(), want = CAP();\n    if (Math.abs(cf[0] - want[0]) > 1 || Math.abs(cf[1] - want[1]) > 1) capsule.setFrame_(want);\n    if (capsule.isHidden()) capsule.setHidden_(false);\n    if (!bar.isHidden()) bar.setHidden_(true);\n    capsuleTabs = visibleTabs(bar);\n    let selectedName = null;\n    for (const t of tabButtons(bar)) { try { if (t.btn.status() === 2) selectedName = t.name; } catch (e) {} }\n    const lightPage = selectedName && selectedName !== \"首页\";\n    const ink = lightPage ? cls(\"UIColor\").blackColor() : cls(\"UIColor\").whiteColor();\n    try { if (capsuleEffect) capsuleEffect.setTintColor_(lightPage\n      ? cls(\"UIColor\").colorWithWhite_alpha_(0, 0.18)\n      : cls(\"UIColor\").colorWithWhite_alpha_(0, 0.25)); } catch (e) {}\n    const w = CAP()[2], slot = capsuleTabs.length ? w / capsuleTabs.length : 0;\n    capsuleLabels.forEach((l, i) => {\n      const t = capsuleTabs[i];\n      if (!t) { l.setHidden_(true); return; }\n      l.setHidden_(false);\n      l.setFrame_([i * slot, 0, slot, 48]);\n      l.setText_(t.name === \"+\" ? \"＋\" : t.name);\n      let selected = false;\n      try { selected = t.btn.status() === 2; } catch (e) {}\n      l.setTextColor_(ink);\n      l.setAlpha_(selected ? 1 : 0.55);\n      l.setFont_(selected ? cls(\"UIFont\").boldSystemFontOfSize_(16)\n                          : cls(\"UIFont\").systemFontOfSize_(15));\n    });\n  } catch (e) { log(\"胶囊 err: \" + e); }\n}\n\nfunction forwardTap(tab) {\n  // Walk the responder chain to Douyin's tab controller, same selectors as DYKiller.\n  try {\n    let r = tab.btn;\n    for (let i = 0; i < 12 && r; i++) {\n      try {\n        if (tab.name === \"+\") { r.call(\"plusTabBarButtonDidClick:\", tab.btn); log(\"胶囊 tap +\"); return; }\n        let ges = null;\n        try { ges = tab.btn.call(\"singleTapGes\"); } catch (e) {}\n        r.call(\"tabBarButtonDidTouchUpInside:gestureRecognizer:\", tab.btn, ges);\n        log(\"胶囊 tap \" + tab.name);\n        return;\n      } catch (e) {}\n      try { r = r.nextResponder(); } catch (e) { break; }\n    }\n  } catch (e) {}\n  try { tab.btn.sendActionsForControlEvents_(64); log(\"胶囊 tap(fallback) \" + tab.name); } catch (e) {}\n}\n\ntry {\n  hook(\"UIWindow\", \"sendEvent:\", (self, orig, event) => {\n    orig(event);\n    try {\n      if (!active || !pref(\"liquidGlass\") || !capsule || capsule.isHidden()) return;\n      const t = event.allTouches().anyObject();\n      if (!t || t.phase() !== 0) return;\n      const p = t.locationInView_(self), f = CAP();\n      if (p[0] < f[0] || p[0] > f[0] + f[2] || p[1] < f[1] || p[1] > f[1] + f[3]) return;\n      const idx = Math.min(capsuleTabs.length - 1,\n        Math.floor((p[0] - f[0]) / (f[2] / Math.max(1, capsuleTabs.length))));\n      if (capsuleTabs[idx]) { forwardTap(capsuleTabs[idx]); after(0.3, syncCapsule); }\n    } catch (e) {}\n  });\n} catch (e) { log(\"胶囊 tap hook err: \" + e); }\n\n// Douyin resets the tab bar in layout; re-apply right after its own layout, no polling flash.\nlet inLayout = false;\ntry {\n  hook(\"AWENormalModeTabBar\", \"layoutSubviews\", (self, orig) => {\n    orig();\n    if (!active || inLayout) return;\n    inLayout = true;\n    try {\n      if (pref(\"liquidGlass\")) { if (!self.isHidden()) self.setHidden_(true); }\n      else applyBottomItems(self);\n    } catch (e) {}\n    inLayout = false;\n  });\n} catch (e) { log(\"底栏 layout hook err: \" + e); }\n\n// ---------- feed cleanup groups ----------\nfunction apply() {\n  if (!active) return;\n  for (const key of Object.keys(GROUPS)) {\n    const hide = !!pref(key);\n    for (const name of GROUPS[key]) {\n      try { for (const v of views(name)) { v.setHidden_(hide); v.setAlpha_(hide ? 0 : 1); } }\n      catch (e) { /* class gone in this Douyin version */ }\n    }\n  }\n  syncCapsule();\n}\nfor (const key of Object.keys(GROUPS)) {\n  for (const name of GROUPS[key]) {\n    try {\n      hook(name, \"layoutSubviews\", (self, orig) => {\n        orig();\n        if (active && pref(key)) { self.setHidden_(true); self.setAlpha_(0); }\n      });\n    } catch (e) {}\n  }\n}\n\nfunction restore() {\n  for (const key of Object.keys(GROUPS)) {\n    for (const name of GROUPS[key]) {\n      try { for (const v of views(name)) { v.setHidden_(false); v.setAlpha_(1); } } catch (e) {}\n    }\n  }\n  if (capsule) capsule.setHidden_(true);\n  try { const bar = views(\"AWENormalModeTabBar\")[0]; if (bar) bar.setHidden_(false); } catch (e) {}\n}\n\nfunction diag(tag) {\n  let tabs = \"?\";\n  try {\n    const bar = views(\"AWENormalModeTabBar\")[0];\n    if (bar) tabs = tabButtons(bar).map(t => t.name).join(\"/\");\n  } catch (e) {}\n  log(\"净化诊断 \" + tag + \" glass=\" + pref(\"liquidGlass\") + \" tabs=\" + tabs);\n}\n\nlog(\"抖音界面净化 2.3.2 loaded on iOS\", device.system);\napply();\ndiag(\"start\");\nafter(3, () => diag(\"3s\"));\nevery(1, apply);\nonPrefs(() => { apply(); diag(\"prefs\"); });\nonSwitch(on => { active = on; if (on) apply(); else restore(); });\n\n// ---------- fullscreen video (DYYY_Re DYYYEnableFullScreen) ----------\n// Stretch the feed table + interaction view to full screen height so video runs\n// under the translucent capsule; kill the black progress underlay + gradient.\ntry {\n  hook(\"AWEFeedTableView\", \"layoutSubviews\", (self, orig) => {\n    orig();\n    try {\n      if (!active || !pref(\"fullScreen\")) return;\n      const f = self.frame();\n      if (Math.abs(f[1]) <= 1 && f[3] > 0 && f[3] < device.height - 0.5 && f[3] >= device.height - 160)\n        self.setFrame_([f[0], f[1], f[2], device.height]);\n    } catch (e) {}\n  });\n} catch (e) { log(\"全屏 feed hook err: \" + e); }\ntry {\n  hook(\"AWEPlayInteractionViewController\", \"viewDidLayoutSubviews\", (self, orig) => {\n    orig();\n    try {\n      if (!active || !pref(\"fullScreen\")) return;\n      const v = self.view();\n      if (!v || !v.window() || !v.superview()) return;\n      const f = v.frame(), supH = v.superview().frame()[3];\n      if (supH < device.height - 20) return;\n      if (Math.abs(f[3] - supH) > 0.5) v.setFrame_([f[0], f[1], f[2], supH]);\n    } catch (e) {}\n  });\n} catch (e) { log(\"全屏 interaction hook err: \" + e); }\nfor (const name of [\"AWEPlayInteractionProgressController\", \"AWEDProgressFeedContainer\",\n                    \"AWEDProgressStateChangeContainer\", \"AWEDProgressUIContainer\", \"AWEDProgressCoreContainer\"]) {\n  for (const sel of [\"progressV4NeedUnderViewBackgroundColorBlack\", \"isNeedHiddenProgressSliderUnderView\"]) {\n    try {\n      hook(name, sel, (self, orig) => {\n        if (active && pref(\"fullScreen\"))\n          return sel === \"isNeedHiddenProgressSliderUnderView\";\n        return orig();\n      });\n    } catch (e) {}\n  }\n  try {\n    hook(name, \"transparentBottomBarOverlayHeight\", (self, orig) =>\n      (active && pref(\"fullScreen\")) ? 0 : orig());\n  } catch (e) {}\n}\n"
+}

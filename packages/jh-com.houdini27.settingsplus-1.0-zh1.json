@@ -1,0 +1,36 @@
+{
+ "id": "com.houdini27.settingsplus",
+ "name": "隐藏设置行",
+ "version": "1.0-zh1",
+ "author": "Houdini27 · 007over汉化",
+ "description": "⚠️实验性 · 隐藏选定的「设置」列表行（Apple 账户/通知/通用/隐私与安全性）。",
+ "section": "应用",
+ "app": "com.apple.Preferences",
+ "prefs": [
+  {
+   "key": "hideAppleAccount",
+   "title": "隐藏 Apple 账户行",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "hideNotifications",
+   "title": "隐藏“通知”行",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "hideGeneral",
+   "title": "隐藏“通用”行",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "hidePrivacy",
+   "title": "隐藏“隐私与安全”行",
+   "kind": "switch",
+   "default": false
+  }
+ ],
+ "script": "// SettingsPlus — hide selected Settings rows by their displayed title.\nlet enabled=true,saved=[];const rules=[[\"Apple Account\",\"hideAppleAccount\"],[\"Apple 账户\",\"hideAppleAccount\"],[\"Notifications\",\"hideNotifications\"],[\"通知\",\"hideNotifications\"],[\"General\",\"hideGeneral\"],[\"通用\",\"hideGeneral\"],[\"Privacy & Security\",\"hidePrivacy\"],[\"隐私与安全性\",\"hidePrivacy\"]];\nfunction apply(){if(!enabled)return;let cells=[];for(const n of [\"PSTableCell\",\"UITableViewCell\"]){try{cells=cells.concat(views(n)||[])}catch(e){}}for(const v of cells){try{let label=v.textLabel(),title=label?String(label.text()||\"\"):\"\";for(const [word,key] of rules){if(title===word&&pref(key)){if(!saved.some(x=>x.v.isEqual_(v)))saved.push({v,hidden:!!v.isHidden()});v.setHidden_(true)}}}catch(e){}}}\nfunction restore(){for(const x of saved){try{x.v.setHidden_(x.hidden)}catch(e){}}saved=[];}\ntry{if(cls(\"PSListController\"))hook(\"PSListController\",\"viewDidAppear:\",(s,o,animated)=>{const r=o(animated);after(.1,apply);return r})}catch(e){}\napply();onPrefs(()=>{restore();apply()});onSwitch(s=>{enabled=s;if(s)apply();else restore()});\n"
+}

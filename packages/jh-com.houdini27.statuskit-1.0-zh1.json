@@ -1,0 +1,29 @@
+{
+ "id": "com.houdini27.statuskit",
+ "name": "状态隐藏工具",
+ "version": "1.0-zh1",
+ "author": "Houdini27 · 007over汉化",
+ "description": "⚠️实验性 · 隐藏状态栏常见项目组（运营商/时间/电池）。（同类「状态栏元素隐藏」8 选 1，勿同时启用）",
+ "section": "状态栏",
+ "prefs": [
+  {
+   "key": "hideCarrier",
+   "title": "隐藏运营商",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "hideTime",
+   "title": "隐藏时间",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "hideBattery",
+   "title": "隐藏电池",
+   "kind": "switch",
+   "default": false
+  }
+ ],
+ "script": "// StatusKit — hide individual status-bar item views and restore them when disabled.\nlet enabled=true,saved=[];\nconst groups={battery:[\"UIStatusBarBatteryItemView\",\"UIStatusBarBatteryPercentItemView\"],carrier:[\"UIStatusBarCellularOperatorNameItemView\",\"UIStatusBarServiceItemView\"],time:[\"UIStatusBarTimeItemView\"]};\nfunction remember(v){if(saved.some(x=>x.v.isEqual_(v)))return;let h=false;try{h=!!v.isHidden()}catch(e){}saved.push({v,h});}\nfunction restore(){for(const x of saved){try{x.v.setHidden_(x.h)}catch(e){}}saved=[];}\nfunction apply(){if(!enabled)return;for(const key of Object.keys(groups)){const hide=!!pref(\"hide\"+key[0].toUpperCase()+key.slice(1));for(const n of groups[key]){let list=[];try{list=views(n)||[]}catch(e){}for(const v of list){try{remember(v);v.setHidden_(hide)}catch(e){}}}}}\nfor(const key of Object.keys(groups))for(const n of groups[key]){try{if(cls(n))hook(n,\"layoutSubviews\",(s,o)=>{const r=o();after(.02,apply);return r})}catch(e){}}\napply();onPrefs(()=>{restore();apply()});onSwitch(s=>{enabled=s;if(s)apply();else restore()});\n"
+}

@@ -1,0 +1,27 @@
+{
+ "id": "com.jinsb.perf120app",
+ "name": "应用 120fps",
+ "version": "1.0-zh1",
+ "author": "jinsb、ZDJDZDA · 007over汉化",
+ "description": "在应用内锁定 120 fps、开启 ProMotion 并将温度状态报告为正常，关闭应用后失效。（目标应用：com.yhhy.neon）（同类「120Hz 高刷」7 选 1，勿同时启用）",
+ "section": "应用",
+ "app": "com.yhhy.neon",
+ "prefs": [
+  {
+   "key": "fps",
+   "title": "目标 FPS",
+   "kind": "slider",
+   "default": 120,
+   "min": 60,
+   "max": 120,
+   "step": 1
+  },
+  {
+   "key": "fakeThermal",
+   "title": "将温度状态报告为正常",
+   "kind": "switch",
+   "default": true
+  }
+ ],
+ "script": "const F=(function(){const v=Number(pref('fps'));return v>=30&&v<=120?v:120})();function H(c,s,f){try{if(cls(c))hook(c,s,f);else log('skip '+c)}catch(e){log('hook fail '+c+' '+e)}}H('CADisplayLink','setPreferredFramesPerSecond:',(s,o,v)=>o(F));H('CADisplayLink','setPreferredFrameRateRange:',(s,o,r)=>o([F,F,F]));H('CADisplayLink','addToRunLoop:forMode:',(s,o,a,b)=>{o(a,b);try{s.setPreferredFrameRateRange_([F,F,F])}catch(e){}});H('UIScreen','maximumFramesPerSecond',(s,o)=>F);H('NSBundle','objectForInfoDictionaryKey:',(s,o,k)=>k==='CADisableMinimumFrameDurationOnPhone'?1:o(k));H('MTKView','setPreferredFramesPerSecond:',(s,o,v)=>o(F));H('MTKView','preferredFramesPerSecond',(s,o)=>F);H('UnityAppController','callbackFramerateChange:',(s,o,v)=>o(F));if(pref('fakeThermal'))H('NSProcessInfo','thermalState',(s,o)=>0);log('jinsbperf120 on '+device.model);"
+}

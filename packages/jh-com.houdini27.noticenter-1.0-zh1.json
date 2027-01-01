@@ -1,0 +1,29 @@
+{
+ "id": "com.houdini27.noticenter",
+ "name": "新闻卡片装饰",
+ "version": "1.0-zh1",
+ "author": "Houdini27 · 007over汉化",
+ "description": "⚠️实验性 · 自定义通知卡片不透明度与圆角。（同类「通知样式」5 选 1，勿同时启用）",
+ "section": "锁屏",
+ "prefs": [
+  {
+   "key": "opacity",
+   "title": "卡片不透明度",
+   "kind": "slider",
+   "default": 0.94,
+   "min": 0.2,
+   "max": 1,
+   "step": 0.05
+  },
+  {
+   "key": "radius",
+   "title": "卡片圆角半径",
+   "kind": "slider",
+   "default": 20,
+   "min": 0,
+   "max": 48,
+   "step": 1
+  }
+ ],
+ "script": "// NotiCenter: conservative styling for recognized iOS views only.\nlet enabled=true,saved=[];const targets=[\"NCNotificationView\",\"NCNotificationListView\"];\nfunction apply(){if(!enabled)return;for(const n of targets){let a;try{a=views(n);}catch(e){continue;}if(!a)continue;for(let i=0;i<a.length;i++){const v=a[i];try{if(!saved.some(x=>x.v.isEqual_(v)))saved.push({v,a:Number(v.alpha()),r:Number(v.layer().cornerRadius())});v.setAlpha_(Math.max(.2,Math.min(1,Number(pref(\"opacity\"))||1)));v.layer().setCornerRadius_(Math.max(0,Math.min(50,Number(pref(\"radius\"))||20)));v.layer().setMasksToBounds_(true);}catch(e){}}}}\nfunction restore(){for(const x of saved){try{x.v.setAlpha_(x.a);x.v.layer().setCornerRadius_(x.r);}catch(e){}}saved=[];}\nfor(const n of targets){try{if(cls(n))hook(n,\"layoutSubviews\",(s,o)=>{const r=o();after(.03,apply);return r;});}catch(e){}}\ntry{apply();onPrefs(()=>{restore();apply();});onSwitch(s=>{enabled=s;if(s)apply();else restore();});}catch(e){}\n// Unverified battery and keyboard APIs are not called.\n"
+}

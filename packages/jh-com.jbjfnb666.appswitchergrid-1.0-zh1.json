@@ -1,0 +1,21 @@
+{
+ "id": "com.jbjfnb666.appswitchergrid",
+ "name": "多任务网格布局",
+ "version": "1.0-zh1",
+ "author": "jbjfnb666 · 007over汉化",
+ "description": "让多任务切换器使用 SpringBoard 的网格/卡组样式。（同类「多任务卡片」7 选 1，勿同时启用）",
+ "section": "Dock",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "iPad 风格网格应用切换器",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "原版 AppSwitcherGrid 脚本移植版。"
+  }
+ ],
+ "script": "\nhook(\"SBAppSwitcherSettings\", \"switcherStyle\", (self, orig) => pref(\"enabled\") ? 2 : orig());\nlog(\"started\");\n"
+}

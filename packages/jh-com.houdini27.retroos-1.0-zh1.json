@@ -1,0 +1,38 @@
+{
+ "id": "com.houdini27.retroos",
+ "name": "经典界面",
+ "version": "1.0-zh1",
+ "author": "Houdini27 · 007over汉化",
+ "description": "⚠️实验性 · 经典 iOS 风格的面板圆角与图标阴影。",
+ "section": "界面",
+ "prefs": [
+  {
+   "key": "gloss",
+   "title": "图标阴影强度",
+   "kind": "slider",
+   "default": 0.25,
+   "min": 0,
+   "max": 1,
+   "step": 0.05
+  },
+  {
+   "key": "shadow",
+   "title": "图标阴影强度",
+   "kind": "slider",
+   "default": 0.35,
+   "min": 0,
+   "max": 1,
+   "step": 0.05
+  },
+  {
+   "key": "radius",
+   "title": "控制面板圆角半径",
+   "kind": "slider",
+   "default": 12,
+   "min": 0,
+   "max": 30,
+   "step": 1
+  }
+ ],
+ "script": "// RetroOS: guarded classic-style surface treatment.\nlet enabled=true,saved=[];const targets=[\"SBIconView\",\"SBDockView\"];\nfunction apply(){if(!enabled)return;for(const n of targets){let a;try{a=views(n);}catch(e){continue;}if(!a)continue;for(let i=0;i<a.length;i++){const v=a[i];try{if(!saved.some(x=>x.v.isEqual_(v)))saved.push({v,a:Number(v.alpha()),r:Number(v.layer().cornerRadius())});v.layer().setCornerRadius_(Math.max(0,Math.min(30,Number(pref(\"radius\"))||12)));v.layer().setShadowOpacity_(Math.max(0,Math.min(1,Number(pref(\"shadow\"))||.35)));}catch(e){}}}}\nfunction restore(){for(const x of saved){try{x.v.setAlpha_(x.a);x.v.layer().setCornerRadius_(x.r);}catch(e){}}saved=[];}\nfor(const n of targets){try{if(cls(n))hook(n,\"layoutSubviews\",(s,o)=>{const r=o();after(.03,apply);return r;});}catch(e){}}\ntry{apply();every(2,apply);onPrefs(()=>{restore();apply();});onSwitch(s=>{enabled=s;if(s)apply();else restore();});}catch(e){}\n"
+}

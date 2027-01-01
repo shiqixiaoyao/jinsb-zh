@@ -1,0 +1,21 @@
+{
+ "id": "com.jbjfnb666.lower",
+ "name": "小写标签",
+ "version": "1.0-zh1",
+ "author": "jbjfnb666 · 007over汉化",
+ "description": "将主屏幕标签与按钮标题的文字显示为小写。（同类「图标名称显隐」5 选 1，勿同时启用）",
+ "section": "主屏",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "SpringBoard 文本小写",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "原版 Low 的脚本移植版（Cypwn xyz.cypwn.low）。"
+  }
+ ],
+ "script": "\nhook(\"UILabel\", \"setText:\", (self, orig, text) => {\n  try { if (pref(\"enabled\") && typeof text === \"string\") text = text.toLowerCase(); } catch (e) { }\n  return orig(text);\n});\nhook(\"UIButton\", \"setTitle:forState:\", (self, orig, title, state) => {\n  try { if (pref(\"enabled\") && typeof title === \"string\") title = title.toLowerCase(); } catch (e) { }\n  return orig(title, state);\n});\nlog(\"started\");\n"
+}

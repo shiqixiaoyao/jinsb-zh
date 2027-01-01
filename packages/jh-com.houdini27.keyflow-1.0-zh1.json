@@ -1,0 +1,29 @@
+{
+ "id": "com.houdini27.keyflow",
+ "name": "键盘界面",
+ "version": "1.0-zh1",
+ "author": "Houdini27 · 007over汉化",
+ "description": "⚠️实验性 · 实验性键盘外观：调节按键不透明度与圆角。",
+ "section": "手势",
+ "prefs": [
+  {
+   "key": "keyOpacity",
+   "title": "按键不透明度",
+   "kind": "slider",
+   "default": 1,
+   "min": 0.4,
+   "max": 1,
+   "step": 0.05
+  },
+  {
+   "key": "roundness",
+   "title": "圆角按钮",
+   "kind": "slider",
+   "default": 8,
+   "min": 0,
+   "max": 24,
+   "step": 1
+  }
+ ],
+ "script": "// KeyFlow: conservative styling for recognized iOS views only.\nlet enabled=true,saved=[];const targets=[\"UIKBKeyView\",\"UIKeyboard\"];\nfunction apply(){if(!enabled)return;for(const n of targets){let a;try{a=views(n);}catch(e){continue;}if(!a)continue;for(let i=0;i<a.length;i++){const v=a[i];try{if(!saved.some(x=>x.v.isEqual_(v)))saved.push({v,a:Number(v.alpha()),r:Number(v.layer().cornerRadius())});v.setAlpha_(Math.max(.2,Math.min(1,Number(pref(\"keyOpacity\"))||1)));v.layer().setCornerRadius_(Math.max(0,Math.min(50,Number(pref(\"roundness\"))||20)));v.layer().setMasksToBounds_(true);}catch(e){}}}}\nfunction restore(){for(const x of saved){try{x.v.setAlpha_(x.a);x.v.layer().setCornerRadius_(x.r);}catch(e){}}saved=[];}\nfor(const n of targets){try{if(cls(n))hook(n,\"layoutSubviews\",(s,o)=>{const r=o();after(.03,apply);return r;});}catch(e){}}\ntry{apply();onPrefs(()=>{restore();apply();});onSwitch(s=>{enabled=s;if(s)apply();else restore();});}catch(e){}\n// Unverified battery and keyboard APIs are not called.\n"
+}

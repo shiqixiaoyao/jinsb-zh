@@ -1,0 +1,74 @@
+{
+ "id": "com.houdini27.jadecc",
+ "name": "玉石风格控制中心",
+ "version": "0.2-zh1",
+ "author": "Houdini27 · 007over汉化",
+ "description": "⚠️实验性 · iOS 27 上 Jade 风格的控制中心界面（原生视图）。（同类「控制中心样式」11 选 1，勿同时启用）",
+ "section": "控制中心",
+ "prefs": [
+  {
+   "key": "cornerRadius",
+   "title": "圆角控制面板",
+   "kind": "slider",
+   "default": 30,
+   "min": 8,
+   "max": 48,
+   "step": 1
+  },
+  {
+   "key": "moduleRadius",
+   "title": "圆角模块",
+   "kind": "slider",
+   "default": 22,
+   "min": 8,
+   "max": 36,
+   "step": 1
+  },
+  {
+   "key": "backgroundOpacity",
+   "title": "面板不透明度",
+   "kind": "slider",
+   "default": 0.88,
+   "min": 0.35,
+   "max": 1,
+   "step": 0.05
+  },
+  {
+   "key": "showClock",
+   "title": "显示时间和日期",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "showConnectivity",
+   "title": "显示连接模块",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "showSliders",
+   "title": "显示亮度和音量",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "showMedia",
+   "title": "媒体显示模块",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "showUtilities",
+   "title": "显示小组件模块",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "hideGrabber",
+   "title": "隐藏的系统收集器",
+   "kind": "switch",
+   "default": true
+  }
+ ],
+ "script": "// Jade Control Center 0.2 — custom UIKit presentation built through jinsb's Objective-C bridge.\n// This replaces the visible content of the recognized Control Center content host with a Jade-inspired\n// native view hierarchy. It does not call privileged power/connectivity APIs; module tiles are UI shells.\nlet enabled = true;\nconst installed = [];\nconst hostClasses = [\n  \"CCUIContentView\",\n  \"CCUIControlCenterView\",\n  \"CCUIControlCenterContainerView\",\n  \"CCUIMainViewController\"\n];\nconst UIColor = cls(\"UIColor\");\nconst UIView = cls(\"UIView\");\nconst UILabel = cls(\"UILabel\");\nconst UISlider = cls(\"UISlider\");\nconst UIFont = cls(\"UIFont\");\nconst NSDate = cls(\"NSDate\");\nconst NSDateFormatter = cls(\"NSDateFormatter\");\n\nfunction color(r,g,b,a){try{return UIColor.colorWithRed_green_blue_alpha_(r,g,b,a)}catch(e){return UIColor.colorWithWhite_alpha_(.12,a)}}\nconst clear=color(0,0,0,0), white=color(1,1,1,.96), muted=color(1,1,1,.58);\nfunction rect(x,y,w,h){return [x,y,w,h]}\nfunction makeView(frame,bg,radius,parent){\n  const v=UIView.alloc().initWithFrame_(frame);\n  v.setBackgroundColor_(bg);\n  v.layer().setCornerRadius_(radius);\n  v.layer().setMasksToBounds_(true);\n  if(parent)parent.addSubview_(v);\n  return v;\n}\nfunction makeLabel(parent,text,x,y,w,h,size,bold,fg){\n  const l=UILabel.alloc().initWithFrame_(rect(x,y,w,h));\n  l.setText_(String(text));\n  l.setTextColor_(fg||white);\n  l.setFont_(bold?UIFont.boldSystemFontOfSize_(size):UIFont.systemFontOfSize_(size));\n  l.setBackgroundColor_(clear);\n  parent.addSubview_(l);\n  return l;\n}\nfunction addTile(parent,title,subtitle,x,y,w,h,radius,accent){\n  const tile=makeView(rect(x,y,w,h),color(.20,.22,.27,.92),radius,parent);\n  if(accent)tile.setBackgroundColor_(color(.18,.38,.82,.94));\n  makeLabel(tile,title,14,10,w-28,24,15,true,white);\n  if(subtitle)makeLabel(tile,subtitle,14,34,w-28,18,11,false,muted);\n  return tile;\n}\nfunction addSlider(parent,title,symbol,x,y,w){\n  makeLabel(parent,symbol,x,y,30,28,20,true,white);\n  makeLabel(parent,title,x+36,y+1,w-36,22,13,true,white);\n  const slider=UISlider.alloc().initWithFrame_(rect(x+34,y+29,w-46,22));\n  slider.setMinimumValue_(0);\n  slider.setMaximumValue_(1);\n  slider.setValue_(.55);\n  slider.setMinimumTrackTintColor_(color(.28,.58,1,1));\n  slider.setMaximumTrackTintColor_(color(1,1,1,.22));\n  parent.addSubview_(slider);\n}\nfunction addModuleTitle(parent,title,x,y,w){\n  makeLabel(parent,title.toUpperCase(),x,y,w,16,10,true,muted);\n}\nfunction formatTime(){\n  try{\n    const f=NSDateFormatter.alloc().init();\n    f.setDateFormat_(\"EEEE, MMM d\");\n    const d=f.stringFromDate_(NSDate.date());\n    const t=NSDateFormatter.alloc().init();\n    t.setDateFormat_(\"h:mm\");\n    return [t.stringFromDate_(NSDate.date()),d];\n  }catch(e){return [\"控制中心\",\"\"];}\n}\nfunction clearHost(host){\n  try{\n    const subs=host.subviews()||[];\n    for(const v of subs){\n      try{if(v.jadeOwned&&v.jadeOwned())v.removeFromSuperview()}catch(e){}\n    }\n  }catch(e){}\n}\nfunction build(host){\n  if(!enabled||!host)return;\n  try{\n    const existing=installed.find(x=>{try{return x.host.isEqual_(host)}catch(e){return x.host===host}});\n    if(existing){try{existing.root.setFrame_(host.bounds());host.bringSubviewToFront_(existing.root)}catch(e){}return;}\n    const bounds=host.bounds(), width=Number(bounds[2]), height=Number(bounds[3]);\n    if(width<200||height<300)return;\n    try{\n      const subs=host.subviews()||[];\n      for(const v of subs){try{if(v.accessibilityIdentifier&&v.accessibilityIdentifier()===\"H27JadeRoot\")v.removeFromSuperview()}catch(e){}}\n    }catch(e){}\n    const root=makeView(rect(0,0,width,height),color(.035,.045,.075,Number(pref(\"backgroundOpacity\"))||.88),Number(pref(\"cornerRadius\"))||30,host);\n    root.setAccessibilityIdentifier_(\"H27JadeRoot\");\n    root.setClipsToBounds_(true);\n    const pad=18, gap=12, col=(width-pad*2-gap)/2;\n    let y=16;\n    if(pref(\"showClock\")!==false){\n      const time=formatTime();\n      makeLabel(root,time[0],pad,y,col,42,32,true,white);\n      makeLabel(root,time[1],pad,y+39,col,18,12,false,muted);\n      y+=72;\n    }\n    if(pref(\"showConnectivity\")!==false){\n      addModuleTitle(root,\"连接\",pad,y,width-pad*2);\n      y+=22;\n      const tileW=(width-pad*2-18)/3;\n      addTile(root,\"Wi-Fi\",\"已连接\",pad,y,tileW,68,pref(\"moduleRadius\")||22,true);\n      addTile(root,\"蓝牙\",\"设备\",pad+tileW+9,y,tileW,68,pref(\"moduleRadius\")||22,false);\n      addTile(root,\"飞行\",\"模式\",pad+(tileW+9)*2,y,tileW,68,pref(\"moduleRadius\")||22,false);\n      y+=80;\n    }\n    if(pref(\"showSliders\")!==false){\n      addModuleTitle(root,\"亮度与音量\",pad,y,width-pad*2);\n      y+=20;\n      const card=makeView(rect(pad,y,width-pad*2,112),color(.14,.16,.21,.94),pref(\"moduleRadius\")||22,root);\n      addSlider(card,\"亮度\",\"☼\",14,10,width-pad*2-28);\n      addSlider(card,\"音量\",\"♫\",14,58,width-pad*2-28);\n      y+=124;\n    }\n    if(pref(\"showMedia\")!==false){\n      addModuleTitle(root,\"正在播放\",pad,y,width-pad*2);\n      y+=20;\n      const card=makeView(rect(pad,y,width-pad*2,82),color(.14,.16,.21,.94),pref(\"moduleRadius\")||22,root);\n      makeView(rect(12,12,56,56),color(.28,.30,.37,1),14,card);\n      makeLabel(card,\"♫\",23,17,36,42,28,true,white);\n      makeLabel(card,\"未在播放\",80,12,width-pad*2-98,24,15,true,white);\n      makeLabel(card,\"选点什么来播放\",80,39,width-pad*2-98,18,11,false,muted);\n      makeLabel(card,\"‹‹      ▶      ››\",80,58,width-pad*2-98,18,13,true,white);\n      y+=94;\n    }\n    if(pref(\"showUtilities\")!==false){\n      addModuleTitle(root,\"实用工具\",pad,y,width-pad*2);\n      y+=20;\n      const tileW=(width-pad*2-12)/2;\n      addTile(root,\"运行时间\",\"设备状态\",pad,y,tileW,60,pref(\"moduleRadius\")||22,false);\n      addTile(root,\"电源\",\"系统操作\",pad+tileW+12,y,tileW,60,pref(\"moduleRadius\")||22,false);\n      y+=72;\n      addTile(root,\"蓝牙设备\",\"管理附近设备\",pad,y,width-pad*2,54,pref(\"moduleRadius\")||22,false);\n      y+=66;\n      addTile(root,\"天气\",\"当前天气\",pad,y,width-pad*2,54,pref(\"moduleRadius\")||22,false);\n    }\n    if(pref(\"hideGrabber\")!==false){\n      for(const grabberName of [\"CCUIGrabberView\",\"CCUIControlCenterGrabberView\"]){\n        let grabbers=[];try{grabbers=views(grabberName)||[]}catch(e){}\n        for(const g of grabbers){try{g.setAlpha_(0)}catch(e){}}\n      }\n    }\n    installed.push({host,root});\n  }catch(e){log(\"build UI failed\",String(e))}\n}\nfunction apply(){\n  if(!enabled)return;\n  for(const name of hostClasses){\n    let found=[];try{found=views(name)||[]}catch(e){}\n    for(const host of found)build(host);\n  }\n}\nfor(const name of hostClasses){\n  try{\n    if(cls(name))hook(name,\"layoutSubviews\",(self,orig)=>{\n      const result=orig();\n      after(.04,()=>build(self));\n      return result;\n    });\n  }catch(e){}\n}\napply();\nonPrefs(()=>{for(const x of installed){try{x.root.removeFromSuperview()}catch(e){}}installed.length=0;apply()});\nonSwitch(state=>{\n  enabled=state;\n  if(!state){for(const x of installed){try{x.root.removeFromSuperview()}catch(e){}}installed.length=0}\n  else apply();\n});\n"
+}

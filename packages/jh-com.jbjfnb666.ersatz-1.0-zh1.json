@@ -1,0 +1,27 @@
+{
+ "id": "com.jbjfnb666.ersatz",
+ "name": "替换文字",
+ "version": "1.0-zh1",
+ "author": "jbjfnb666 · 007over汉化",
+ "description": "按“旧文字=>新文字”规则替换 SpringBoard 标签和按钮标题中的文字。",
+ "section": "系统",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "替换文本",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "rules",
+   "title": "规则（旧=>新，每行一条）",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "kind": "note",
+   "title": "原版 Ersatz 脚本移植版（Cypwn xyz.cypwn.ersatz）。"
+  }
+ ],
+ "script": "\nfunction applyRules(s) {\n  if (typeof s !== \"string\" || !pref(\"enabled\")) return s;\n  const rules = String(pref(\"rules\") || \"\"); if (!rules.length) return s;\n  for (const line of rules.split(/\\r?\\n/)) {\n    const i = line.indexOf(\"=>\"); if (i < 0) continue;\n    const a = line.slice(0, i), b = line.slice(i + 2);\n    if (a.length && s.indexOf(a) >= 0) s = s.split(a).join(b);\n  }\n  return s;\n}\nhook(\"UILabel\", \"setText:\", (self, orig, text) => orig(applyRules(text)));\nhook(\"UIButton\", \"setTitle:forState:\", (self, orig, title, state) => orig(applyRules(title), state));\nlog(\"started\");\n"
+}

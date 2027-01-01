@@ -1,0 +1,44 @@
+{
+ "id": "com.houdini27.solo",
+ "name": "Solo 样式 Dock",
+ "version": "0.1-zh1",
+ "author": "Houdini27 · 007over汉化",
+ "description": "⚠️实验性 · 保守的 Solo 风格主屏幕 Dock 与状态样式移植，未验证的布局功能已剔除。（同类「Dock 布局扩容」14 选 1，勿同时启用）",
+ "section": "Dock",
+ "prefs": [
+  {
+   "key": "dockScale",
+   "title": "Dock 图标缩放",
+   "kind": "slider",
+   "default": 1,
+   "min": 0.8,
+   "max": 1.15,
+   "step": 0.05
+  },
+  {
+   "key": "dockOpacity",
+   "title": "Dock 背景不透明度",
+   "kind": "slider",
+   "default": 0.45,
+   "min": 0,
+   "max": 1,
+   "step": 0.05
+  },
+  {
+   "key": "dockRadius",
+   "title": "Dock 圆角半径",
+   "kind": "slider",
+   "default": 24,
+   "min": 0,
+   "max": 50,
+   "step": 1
+  },
+  {
+   "key": "hideDockBackground",
+   "title": "隐藏 Dock 背景",
+   "kind": "switch",
+   "default": false
+  }
+ ],
+ "script": "// Solo — conservative Solo-inspired Home Screen styling.\n// This is not a binary port of the closed-source Solo tweak. It deliberately\n// avoids re-parenting icons, custom windows, widget controllers and gestures.\nlet enabled = true;\nconst saved = [];\nconst targets = [\"SBDockBackgroundView\", \"SBDockIconListView\"];\nfunction remember(v, kind) {\n  if (saved.some(x => x.v.isEqual_(v) && x.kind === kind)) return;\n  try {\n    if (kind === \"background\") saved.push({v, kind, alpha:Number(v.alpha()), radius:Number(v.layer().cornerRadius()), masks:!!v.layer().masksToBounds()});\n    else saved.push({v, kind, transform:v.transform()});\n  } catch (e) {}\n}\nfunction restore() {\n  for (const x of saved) {\n    try {\n      if (x.kind === \"background\") {\n        x.v.setAlpha_(x.alpha);\n        x.v.layer().setCornerRadius_(x.radius);\n        x.v.layer().setMasksToBounds_(x.masks);\n      } else x.v.setTransform_(x.transform);\n    } catch (e) {}\n  }\n  saved.length = 0;\n}\nfunction apply() {\n  if (!enabled) return;\n  const scale = Math.max(.8, Math.min(1.15, Number(pref(\"dockScale\")) || 1));\n  const opacity = Math.max(0, Math.min(1, Number(pref(\"dockOpacity\"))));\n  const radius = Math.max(0, Math.min(50, Number(pref(\"dockRadius\")) || 24));\n  for (const v of (views(\"SBDockBackgroundView\") || [])) {\n    try {\n      remember(v, \"background\");\n      v.setAlpha_(pref(\"hideDockBackground\") ? 0 : opacity);\n      v.layer().setCornerRadius_(radius);\n      v.layer().setMasksToBounds_(true);\n    } catch (e) {}\n  }\n  for (const v of (views(\"SBDockIconListView\") || [])) {\n    try {\n      remember(v, \"icons\");\n      v.setTransform_([scale,0,0,scale,0,0]);\n    } catch (e) {}\n  }\n}\nfor (const n of targets) {\n  try {\n    if (cls(n)) hook(n, \"layoutSubviews\", (self, orig) => {\n      const result = orig();\n      after(.05, apply);\n      return result;\n    });\n  } catch (e) {}\n}\napply();\nonPrefs(() => { restore(); apply(); });\nonSwitch(state => { enabled = state; if (enabled) apply(); else restore(); });\n"
+}

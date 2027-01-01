@@ -1,0 +1,30 @@
+{
+ "id": "com.jbjfnb666.dualclock",
+ "name": "双时区时钟",
+ "version": "1.0-zh1",
+ "author": "jbjfnb666 · 007over汉化",
+ "description": "在锁屏时钟下方显示一个小巧的第二时区胶囊。（同类「锁屏时钟」16 选 1，勿同时启用）",
+ "section": "锁屏",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "锁屏时钟下方的第二时区",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "offset",
+   "title": "第二时钟 UTC 偏移（小时）",
+   "kind": "slider",
+   "default": 0,
+   "min": -12,
+   "max": 14,
+   "step": 1
+  },
+  {
+   "kind": "note",
+   "title": "原版 DualClock 的脚本移植版（Cypwn xyz.cypwn.dualclock）。"
+  }
+ ],
+ "script": "\nconst TAG = 0x4455414C;\nfunction responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nfunction subs(v) { try { return v.call(\"subviews\") || []; } catch (e) { return []; } }\nfunction fmt() {\n  let off = Number(pref(\"offset\")); if (!(off >= -12)) off = off < -12 ? -12 : 0; if (off > 14) off = 14; off = Math.round(off);\n  const d = new Date(Date.now() + off * 3600000);\n  const p = n => (n < 10 ? \"0\" + n : \"\" + n);\n  return p(d.getUTCHours()) + \":\" + p(d.getUTCMinutes()) + \" UTC\" + (off >= 0 ? \"+\" : \"\") + off;\n}\nfunction apply(clock) {\n  if (!clock) return;\n  try {\n    const sup = clock.call(\"superview\"); if (!sup) return;\n    let lab = null; for (const sv of subs(sup)) { if (Number(sv.call(\"tag\")) === TAG) { lab = sv; break; } }\n    if (!pref(\"enabled\")) { if (lab) lab.call(\"removeFromSuperview\"); return; }\n    const sf = sup.call(\"bounds\"); if (!sf || sf.length < 4) return;\n    if (!lab) {\n      const U = cls(\"UILabel\"); if (!U) return;\n      lab = U.call(\"alloc\").call(\"init\");\n      lab.call(\"setTag:\", TAG); lab.call(\"setTextAlignment:\", 1); lab.call(\"setTextColor:\", cls(\"UIColor\").call(\"colorWithWhite:alpha:\", 1.0, 0.92));\n      const bgc = cls(\"UIColor\").call(\"colorWithWhite:alpha:\", 0.0, 0.32); lab.call(\"setBackgroundColor:\", bgc);\n      try { const f = cls(\"UIFont\").call(\"systemFontOfSize:weight:\", 13.0, 0.3); if (f) lab.call(\"setFont:\", f); } catch (e) { }\n      try { const l = lab.call(\"layer\"); l.call(\"setCornerRadius:\", 9); l.call(\"setMasksToBounds:\", true); } catch (e) { }\n      sup.call(\"addSubview:\", lab);\n    }\n    const w = 156, sw = sf[2];\n    lab.call(\"setFrame:\", [(sw - w) / 2, sf[3] - 24, w, 20]);\n    lab.call(\"setText:\", fmt());\n  } catch (e) { log(\"apply: \" + e); }\n}\nhook(\"CSProminentTimeView\", \"layoutSubviews\", (self, orig) => { orig(); apply(self); });\nhook(\"CSProminentTimeView\", \"setDate:\", (self, orig, d) => { orig(d); apply(self); });\nevery(1, () => { if (pref(\"enabled\")) for (const c of views(\"CSProminentTimeView\")) apply(c); });\nonPrefs(() => { for (const c of views(\"CSProminentTimeView\")) apply(c); });\nlog(\"started\");\n"
+}

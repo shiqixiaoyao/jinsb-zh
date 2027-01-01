@@ -1,0 +1,20 @@
+{
+ "id": "com.houdini27.gridmaster",
+ "name": "主图标缩放",
+ "version": "1.0-zh1",
+ "author": "Houdini27 · 007over汉化",
+ "description": "⚠️实验性 · 缩放主屏幕图标列表（间距控制因无已验证的 iOS 27 接口已移除）。",
+ "section": "主屏",
+ "prefs": [
+  {
+   "key": "scale",
+   "title": "图标缩放",
+   "kind": "slider",
+   "default": 1,
+   "min": 0.7,
+   "max": 1.2,
+   "step": 0.05
+  }
+ ],
+ "script": "// GridMaster — conservative Home Screen icon-list scaling.\nlet enabled=true,saved=[];\nconst target=\"SBIconListView\";\nfunction remember(v){if(saved.some(x=>x.v.isEqual_(v)))return;let t=[1,0,0,1,0,0];try{t=v.transform()}catch(e){}saved.push({v,t});}\nfunction restore(){for(const x of saved){try{x.v.setTransform_(x.t)}catch(e){}}saved=[];}\nfunction apply(){if(!enabled)return;const z=Math.max(.7,Math.min(1.2,Number(pref(\"scale\"))||1));let list=[];try{list=views(target)||[]}catch(e){}for(const v of list){try{remember(v);v.setTransform_([z,0,0,z,0,0])}catch(e){}}}\ntry{if(cls(target))hook(target,\"layoutSubviews\",(s,o)=>{const r=o();after(.02,apply);return r})}catch(e){}\napply();onPrefs(()=>{restore();apply()});onSwitch(s=>{enabled=s;if(s)apply();else restore()});\n"
+}

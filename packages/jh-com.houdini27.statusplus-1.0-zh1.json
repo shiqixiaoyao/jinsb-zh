@@ -1,0 +1,35 @@
+{
+ "id": "com.houdini27.statusplus",
+ "name": "状态控制",
+ "version": "1.0-zh1",
+ "author": "Houdini27 · 007over汉化",
+ "description": "⚠️实验性 · 状态栏元素可见性控制（时间/电池/信号与 Wi-Fi）。（同类「状态栏元素隐藏」8 选 1，勿同时启用）",
+ "section": "状态栏",
+ "prefs": [
+  {
+   "key": "hideTime",
+   "title": "隐藏时间",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "hideBattery",
+   "title": "隐藏电池",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "hideSignal",
+   "title": "隐藏信号和 Wi-Fi",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "carrier",
+   "title": "自定义运营商文本",
+   "kind": "text",
+   "default": ""
+  }
+ ],
+ "script": "// StatusPlus — visibility controls for recognized status bar elements.\nconst names=[\"_UIStatusBarStringView\",\"_UIStatusBarTimeItemView\",\"_UIStatusBarBatteryItemView\",\"_UIStatusBarCellularItemView\",\"_UIStatusBarWifiItemView\"];\nlet enabled=true,saved=[];\nfunction apply(){if(!enabled)return;for(const n of names){let a=[];try{a=views(n)||[]}catch(e){}for(const v of a){try{if(!saved.some(x=>x.v.isEqual_(v)))saved.push({v,hidden:!!v.isHidden()});let hide=(n.toLowerCase().includes(\"time\")&&pref(\"hideTime\"))||(n.toLowerCase().includes(\"battery\")&&pref(\"hideBattery\"))||((n.toLowerCase().includes(\"cellular\")||n.toLowerCase().includes(\"wifi\"))&&pref(\"hideSignal\"));v.setHidden_(!!hide)}catch(e){}}}}\nfunction restore(){for(const x of saved)try{x.v.setHidden_(x.hidden)}catch(e){}saved=[]}\nfor(const n of names)try{if(cls(n))hook(n,\"layoutSubviews\",(s,o)=>{let r=o();after(.05,apply);return r})}catch(e){}\napply();onPrefs(()=>{restore();apply()});onSwitch(s=>{enabled=s;if(s)apply();else restore()});\n"
+}

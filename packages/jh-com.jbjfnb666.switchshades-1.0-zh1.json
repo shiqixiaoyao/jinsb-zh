@@ -1,0 +1,30 @@
+{
+ "id": "com.jbjfnb666.switchshades",
+ "name": "多任务卡片染色",
+ "version": "1.0-zh1",
+ "author": "jbjfnb666 · 007over汉化",
+ "description": "为多任务切换器卡片添加半透明彩色覆层，色调由卡片哈希决定。（同类「多任务卡片」7 选 1，勿同时启用）",
+ "section": "Dock",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "为应用切换器卡片着色",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "opacity",
+   "title": "遮罩不透明度",
+   "kind": "slider",
+   "default": 0.22,
+   "min": 0.05,
+   "max": 0.6,
+   "step": 0.01
+  },
+  {
+   "kind": "note",
+   "title": "原版 SwitchShades lite 脚本移植版（Cypwn xyz.cypwn.switchshades）。"
+  }
+ ],
+ "script": "\nfunction responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nfunction subs(v) { try { return v.call(\"subviews\") || []; } catch (e) { return []; } }\nconst TAG = 0x53574844;\nhook(\"SBFluidSwitcherItemContainer\", \"layoutSubviews\", (self, orig) => {\n  orig();\n  try {\n    let ov = null; for (const sv of subs(self)) { if (Number(sv.call(\"tag\")) === TAG) { ov = sv; break; } }\n    if (!pref(\"enabled\")) { if (ov) ov.call(\"setHidden:\", true); return; }\n    let alpha = Number(pref(\"opacity\")); if (!(alpha > 0 && alpha <= 0.6)) alpha = 0.22;\n    const b = self.call(\"bounds\"); if (!b || b.length < 4) return;\n    const h = ((Number(self.call(\"hash\")) % 360) + 360) % 360;\n    const U = cls(\"UIView\"), C = cls(\"UIColor\"); if (!U || !C) return;\n    const col = C.call(\"colorWithHue:saturation:brightness:alpha:\", h / 360, 0.55, 0.95, alpha);\n    if (!ov) {\n      ov = U.call(\"alloc\").call(\"init\"); ov.call(\"setTag:\", TAG); ov.call(\"setUserInteractionEnabled:\", false);\n      self.call(\"insertSubview:atIndex:\", ov, 0);\n      const l = ov.call(\"layer\"); l.call(\"setCornerRadius:\", 22); try { if (responds(l,\"setCornerCurve:\")) l.call(\"setCornerCurve:\", \"continuous\"); } catch (e) { } l.call(\"setMasksToBounds:\", true);\n    }\n    ov.call(\"setHidden:\", false); ov.call(\"setFrame:\", [0, 0, b[2], b[3]]); ov.call(\"setBackgroundColor:\", col);\n  } catch (e) { }\n});\nlog(\"started\");\n"
+}

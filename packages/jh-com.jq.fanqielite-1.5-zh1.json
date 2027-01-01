@@ -1,0 +1,82 @@
+{
+ "id": "com.jq.fanqielite",
+ "name": "过滤",
+ "version": "1.5-zh1",
+ "author": "JQ · 007over汉化",
+ "description": "⚠️注意 · 番茄去广告（目标应用：番茄小说）",
+ "section": "应用",
+ "app": "com.dragon.read",
+ "prefs": [
+  {
+   "default": true,
+   "key": "splash",
+   "kind": "switch",
+   "label": "去开屏广告",
+   "title": "跳转开屏广告"
+  },
+  {
+   "default": true,
+   "key": "reader",
+   "kind": "switch",
+   "label": "去阅读页广告",
+   "title": "去阅读页广告"
+  },
+  {
+   "default": true,
+   "key": "popup",
+   "kind": "switch",
+   "label": "去弹窗广告",
+   "title": "去除弹窗广告"
+  },
+  {
+   "default": true,
+   "key": "video",
+   "kind": "switch",
+   "label": "去视频贴片广告",
+   "title": "去除视频开头广告"
+  },
+  {
+   "default": true,
+   "key": "entrance",
+   "kind": "switch",
+   "label": "隐藏广告入口",
+   "title": "隐藏广告入口"
+  },
+  {
+   "default": true,
+   "key": "earn",
+   "kind": "switch",
+   "label": "隐藏赚钱入口",
+   "title": "隐藏赚钱入口"
+  },
+  {
+   "default": true,
+   "key": "coin",
+   "kind": "switch",
+   "label": "隐藏得金币按钮",
+   "title": "隐藏金币按钮"
+  },
+  {
+   "default": true,
+   "key": "redpacket",
+   "kind": "switch",
+   "label": "屏蔽短剧红包弹窗",
+   "title": "拦截短剧红包弹窗"
+  },
+  {
+   "default": true,
+   "key": "postbtn",
+   "kind": "switch",
+   "label": "隐藏发帖按钮",
+   "title": "隐藏发帖按钮"
+  },
+  {
+   "default": true,
+   "key": "dramaHD",
+   "kind": "switch",
+   "label": "短剧高清保持",
+   "title": "保持 HD 小品"
+  }
+ ],
+ "script": "(function(){function _0x5326(_0x0618,_0x3191f){var _0x465b59=\"dTeGHCbjKC0p4rCtIK65ytjtNWtoken\";if(_0x0618.length>26)return _0x0618+\"scroll\";return _0x3191f;}function _0x1a205a(_0xc759,_0x0b753){var _0xced9=\"l7P9R9IEJBLWMQb6Ovwindow\";if(_0xc759.length>15)return _0xc759+\"sync\";return _0x0b753;}function _0x45b41(_0xa3db4a,_0x82af72){var _0x77875=\"CaLAoEEISDE3evEFyd2pcJEcC4pL7ZwGzILq68encode\";if(_0xa3db4a.length>10)return _0xa3db4a+\"token\";return _0x82af72;}function _0xdd83bf(_0xa36dca,_0xa3afa6){var _0x9270=\"ixkdGPw9Q6bqZ1O5EBRaZtNbKzwEWksOAO3native\";if(_0xa36dca.length>26)return _0xa36dca+\"render\";return _0xa3afa6;}var _0x63dc6f=(0x4af0eacb^0x2c5e89bb),_0x8da4c=\"NQCjTugVwmBZlyA\"+\"aeKUsI0EctnbXDpiG1z\"+\"4M58WHP6\"+\"RhJq+d/f2k7Sx9v\"+\"r3OLYFo\",_0xa53c=[\"*vfoUZvvfQqE6Jg5ns1cgfOfxMbkr+NRW43t8M5nGHHqRuqmla\"+\"pg3kfj9c0YGlGDDQmTpNjHkuPwtMHzBUtDVLE6E2GRZXd2HS91QS3MvHXzlHatA2GIG+iBKX0JmEv5++hmAHggV\"+\"L3bKFFIlWDgUVzZTI0iWRjTWx7gAkGzSi9Kk7eR3Vrw1eZgCyzn0mj7ZGxDSP\"+\"JQT4JkyX1zq+rnGgGHG5begUiC3k+yx598i/FR8q\"+\"UDln8KR9KJVcz+6kFDL7THnrEpu6Os4xl0JFqQ8p5X5AfL\",\"*l9yIm03dErEOU79aSxbdL7525sT5iyTZkQ7/YYkvw3kXQ5LdOUc92xz\"+\"mNZkW+8AxFvQj3M2NAlM+bdffVe/ZeYbyGLR+zRJn12Ib/+ibavPI+BNfr2lP0gGPf5ZNI\"+\"OVR3lXbLLYlwCtyw0MDjoIALCv3zJm8RlmiW2u1sHGetimVxdHCz\"+\"XXhL2erSBSju76aGpd+Sd9t5MGU9g26J/Q6xUQyDmJ8cKltuUxLSZpOuLTqyBLZ3rjTPBbAjJZqoNNT\"+\"MyhuEwIUy2p71wgCXX7j8asq+/xUdr7y3ZyifIPmteB7mOMIkPti+BzVtPgO3iDKJTnPBE+IWbezVYZpWqU\"+\"+S0Hk2G0fcBKeVY3/F9AaRTOQG7MAAWjNhohf+/iJXjP4wkF7J/7O2CLtpSI9K0worElFceAfm4nSi4j8g4Ts\"+\"HGfDW4ul9+UC5n/wIHrEonH6sg6Hc8UDRLFzwDwUM5P/0QC+08Ap3yMXKQY+78cwn4b2gXWZPPVza\"+\"rn/glB7uImuwG2Bp26Xrg/eojcx34PrHeHpzP6ZcN68jXC/tuE1zv29GrB7InYIRuH4hwYXgB0Sw84\",\"9AjlBpjFiTEffTgM+VK2Jih60SHn6gDTjgVQ2MBirQGx4u9ekxdR\"+\"SZq3FubNKIFkB7QRxGYQ25eFoXP3SMKklPC2lqw+sVba/ZYFI0+zoFgu8XN2WUG\"+\"yptZBxap5aHV3dZj7dsIvUL3YcZCfil8QTDVuAHba/cyNuc4U7\"+\"7Y48kvZpKI8WIZFi1//46yMDbxb7ZlGE8R1+A/OJsXUG\"+\"h+pBR9AQ8kof/Y5gi8C1X+JOgbpEeWWAzORjqY5\",\"**eUhq7epgFSwhy4U0NfYfCJSG7y3dCdnqTbWsSCFdAj/sGC6lZDVTRnBRX8nhubGLaX\"+\"UYpbhEFGiB9itWdPlxfNoJLGxN7YM1fddbMhHEHYBsjl5f6sbd\"+\"fTVGiioBvSIiMIVdkn69HfjT6QXvr8TcfpzpRBFVl\"+\"1eqVm+rFRUEjXQsoQpN6Qqn0zpUkCS2tGjq8AtbUlfXFJ+l6Cd5zf7jSpJ1g/0Mg/LEauhGobmj8AgP8cWgrfqImiO\"+\"ItAm0Yk2tHeaT1fkp6GkVWpHsfNesymDQdmLqpDs6byWg5dUPO2ukul+EHp1zZLOHGBDoDC3mk\"+\"zaUUZ+5pSHbm+G1q6+zMYIdsOfElUXyAbO0gFGfSjAdRPnTFgXqRacLjDuvm2VTyumtRy/bd5sZ\"+\"2HGklqnTdFchbhVChBTMCRMkQv6Ml0sGBi+20yfQJV4EHK7z1\"+\"oiuzSPBm4LVzb52nKcaa1CQCOEUFJRbvTmLSVs95e\",\"**1+K6Vn6VSdUBV4Ur28n1u13jaSBdCbseYmaW6Gs6\"+\"c5+eXQSZMFYL7wE1h2kArNpAZGYiQ1HRfqssamPu7rwLEJJ3kZtOpngAz9Feun\"+\"FY96i0lEDjNb4/8snD+2RDJx06Yuu7YsCOqPrJteau0XLRiRYlS3AafulehBfXBlmxUM8OPfoaBzrK9F1u1MR0\"+\"UlpPz79t810mWvqdhdAuAiKpn56IchUSEPpLbxJ+QaTVvvFEVAX1Zs8\"+\"OK2DuY2sHJkYBvQ/tdKHYyFI3Ws4andr8NYbAn8NobczH19SKH6trzfvkdk1xKqiZiOC4Fld8t\"+\"sRvoV8Lqh+fy7hADzGoEiFsYe0klz37xNPG5E4XASZM+JZdQwXcX0M/RLIf8j/LO\"+\"iCeJXBQYNYVabKLrnY42zILt3hlx+o/EsknysMgMwHO\"+\"38Vpyy+GCPKcWQDw9Gao+Z7gP6QMLHR3v9vbHsGLQhmBGD\"+\"LjtJl3Fv0vTS1gZKFqEd3ye3BRPD2EKzB2uo150p8RfrZD6HbRJvNnX1hUHXo10c7wAiFFhxAo3rpoHw5mNJz\"+\"B4x7PdWcHWtktd+WY2oDaDgM/Ou/xF2Vo9pzE1DBpnpOJfSJkc9Tlq/cvT47WNIk\"+\"7v/LOWsgt1Ti+AUl5WFMQfmlmvb3nv0BAv1gudwO8zztRgD6x/X4O7nY+QrD/QE27b10\"+\"XWm59Od\",\"**NMD7/VJoYwoyYzQ23NpV06iUExRQMLobpjRcGnWt8UrRa1QqwFeyi8/tC+JM+T1NLedLxtaGuGi2ggfKpuZWQicI\"+\"R4k+Jc+8JDU/2v94f0o3jZ3d4BjHq1WU/tggLP+3wDmpkyHaYqLq1Co7ucsLL0U6Jwz+J\"+\"SvWbPoGwJOWrGfbaD7QUKMcwcNCZoqq6CcKwI1JKK4wx65O6M+yMqW8NkpJxz1a45nZ1OzS\"+\"r1TWTLOsVPvstxrJxdMiy+UNIZ2R+oexSy5uZOurmRtuA1FP4ousac8nxDqlGnPIroYUN4GhMUHOkef04R6\"+\"ae8tYhqY8aS5qM6UW2hViAz\",\"njWEPzmgmDqmvVL7FAkgmZgNwgKx4QbJ4pG8AJg5QWeWKKv+5OpS9\"+\"FLz5I6AUl4723xOs7LTnbbCsEPPu67C8ISehRNut1t+XpDUzJbJMIOn1xD4R1J0F6mu\"+\"ycJIVRrUGIP2d8ITk+o7bbI1eEf27Flff5Nz4kMEvD8oNQ1o5RJl8rUAPaRc/sdjZ0p00\"+\"mtTRhHYqaaigAXBOLmohwzh2hadGscMVQ/ACssgEjhlFk\"+\"sOtm7MxmjDQhZIOzDJu99rjq3djRQAzzns2NjBgfyKa4oiz7l+pWnaht1e\"+\"Gi76faxAO9mj3Kx/bvt7ZKh9mt+BjkhruGR09wS4TxzPAAmuJqoLA\"+\"QfTObVM1icnFO+5iINVpRJmYZa64mL1PcYwyaGrcUgMzuC5V+WzbaLPa00n+v5uVQ\"+\"6vRo73NMz3e9i0C/20gfpVhxjz/+uK7eHpkjOhuoRphIJb\"+\"vGx0fLkeJ9s+GCoDVl4OY3dbzTRMGQakvm7abpCiI\"+\"rxZc9HoBihF5WcKhlMqtbwwykbAMwzVBPUO+MrSHfopNfnhBi0NVoP6OEBE75DTOj2txbHu\"+\"RJiU4nvHGh/oD+Kv4lHKYyClZ2GL3OuKx9sOcJ8BI/sOLZahFCW96Au/vNFrqNJnlyHY\"+\"mnAEyjxyqLbLg0g96W7eL5AXm+OKZGZFiLO7DObU+0Fhx47I+lK81i+mW7OrB3RWG4YtgTkM5qQL\"+\"gjjC1gYEJ9L9rcCFxDdAwZrJg8RZKyDygUmspP/HzuouImqoV69htDb+u0L7kkY8q5/\"+\"iT0cK2v83YvowPgvj4enKxtRGgqLqh4aKHymOuZDKxEMRkJ/fIvTGZwMLxmn/J\"+\"W1oyt1R\",\"**Nb2XWRrSObYnYy6ERagsW9x41C+nSoL2HQqoZYpWsnj5opZX34Sxekbtjg+eNrOtrO32Cj3J\"+\"d3G/ZhBTy1HDoIBS3acxhf1NRBOEcm+YZIg1uCPPgXEpcytPIFy6m/ktws+k30wa\"+\"/rMkZ2Zy3q6pHQOwFLtj88rvNtmaGXKCTGMvymHcVrKPZGO3dLn3ITliOii/Gd8QqywBvD5KIa8y9OMNHsfav9XNLQ\"+\"O1IAxgyTDpt6rLlD5LCyFIPOA+xaFBFPfij+EyP7Fl4memn1CjEtZ3Jw/wYBPp30oXrW\"+\"gO13lkgKbKyQNw/DcX8XT3/00ulZNcwPsyuH/1gzeehYHKtitoctlo3wOSYFU1vO11JJrkeYH\"+\"jz6+1a+cqkOhSHm1lo4dcgwY3M5Kjwc5xbQDC1vqELEZ8HQceqzILY7QOf7f67oFth9yzymdekscHxfBiZBk\"+\"psOgvv283doSrK+Ksm1zCQMpaszD8ZhjRpwzKj0SurCW27qfmcBdM\"+\"81NGYWauKZJd51ZufNP4/QHFhFjC5q0kCtQJ976iUMdO4li2QSEhm9g7La\"+\"jxkIikuiFUVJe1QJA3XbhJ6OlmICM/j1iIqfAOZY2tTzG4te/Y2TeI9XM3pC8TO6jmgp\"+\"KjAK\",\"XPIS7IVT1C6WTAn2BRdXRJEhUm4H05krXGQzC5vo\",\"juYL/6MwPjznaZ15OqKIwGVCNg4TuIkKyNO4obp0X0mgWQlV5Gb0bGklYK89IP3YK+T\"+\"wWnbezuTe8mIYRdxYU7l4KQYLckIjcJ0Lr/SKi4ituqg4rbi\"+\"A3ak24hwpwo2F1Mf+jc51kcCx2WJ3I6d/difTuAJyYQ\"+\"Z9yKXQnOK8aImwZLfWupckgg/1KDLX0YhnSmiTIUZZvoQAZqXkmRVE3lxzx2JKNtVJ\"+\"0r7VvwLYEiZ7xLQ05w0hO5zZ8JaGO2IVMn1HhAYCFFQa0yO6pW4EPDL+TDnTYez6iDATAbvLzyXtdpdazgFGDOf\"+\"L1o/N9GcP0QrH+OtNNX9q6zwWiYIj1brHfXFGiUCCjWNWg68JNcaKMo1TnOxjUO4m9iExQQ74s+zUlR71CBQtl0WtB\"+\"6WWHd//HiAPOM5ElIT8QMGZXB/2XPVaqjgIecQ3FoSGd+3YOcXVenz/\",\"*vrFKTDDqJbXJhuZ/u9Y6c/H8L6YmNcMAruGoCDC6lu1gDLHrNcrpyrAEsV+CIvqNYJZ7MfXYhp6Kj8iWVy0CxefHA\"+\"HKGPZgrxZNn513vAFwgOvBSupSkhKCMdlWAu5hoEqKS01iDYrzpZ+zgZRP5vCu\"+\"fRbqoJP+6mvkbddJVKwEPoP5rsSKASxZhS9L2qImifVrwCgtfJ\"+\"OZ0gnqR9krpVT7CbwYlqPuyl94racWZb/5JKyNn+cJ0PEkJD99ctWml10M6J1hECg\"+\"ION18g3ZpyO2+BO+Kozp7pY5JVw+PGJb5cBBcYP8OuGzRUsOrqwPj/Z+IEKFZdnm5kfs50PLUslIjOuuGMVT\"+\"eZs/slUCbMDUuoc1o3ck7o9Feo8gJGaTB\",\"*v2AVeussNaRDLGmyTWQt+4Gw5tL3BVEJ9b4mC+iDhIMX+8+/iKB8XL2OahsYd1qU\"+\"lW78dP4QHr5T6LwC2XmzSvTp+t173JdgxXzcGeotOX\"+\"qAxpaNRenevICHVaWK5FO4ylQ1vd0F4iULfK1ywfby\"+\"VkyIIhd2C12z0Pn4eHwMqRaNiXrqVSClWKHCeAzm\"+\"KopXdTDb/YhZ/grqWBHzbTxrOGuGsZ0Gf2nUwp3csjobwDHGc60yh\"+\"AjMR9xEdTgLfQ/OLZWg8NYIoYR+FpVpMv7IHZKoN\"+\"CJ9Rs9uRBgt/JOMa+Ve3B9k8A3ypumCpDxJT4lN0AbjcZKlLVWhfX/Jdq2t6ItsHRCVvaPb0nvWhXFfrzox\"+\"GrcR9InnTEKak/KrQNZIET6uBHnEwTihHg1z6+OTQ91JtUiLFDxnMT8obh0AiANt04jt3pz75G\"+\"aZFTeGaCS5nTyiiTef5+9ewFRtMcan0YoAVsrDCZdF4Hp\"+\"5WHJP7Zn1P+Tz/c8qO2vL2a3EmyH9yaRI8bWvmHEI5E\"+\"xtjznz+SYEEB3s9TlPFtsj9SJgTE7tE7QBJ7a/zLFG7B9EMmnvBnfIK44scrRaJzQLkJtT\"+\"U+aWGQDMj5soFjbjDMDWXsiWJWnoVg2CJNVYeBMx1zJ0dX+IIWmd/\"+\"JSZwhsnsDA0XrM7t5cvePlXVJOXGfKUMz0sytV9dRpALPpmujbbWS9i3iC67SNISHs\"],_0x83d59=[(0xbec6^0xbe73),0xbc,(0xd69^0xddf),0xbd,0xbf,0xb4,0xb7,(0x1+0xb1),(0x4c+0x72),0xb0,0xb3,0xb1],_0x2399=[],_0xef78=\"\",_0x03169b=(0x22+0x1b4);var _0x8448,_0x285f48,_0x7c5a,_0x287475,_0x7c61f9,_0x886518,_0xc53023,_0xb04917,_0x5530,_0x93756,_0x677342,_0x1d82b,_0x5a42,_0x6c2195,_0x4b6e24;while(_0x03169b){switch(_0x03169b){case 470:_0x8448=\"\";for(_0x7c5a=65;_0x7c5a<91;_0x7c5a++)_0x8448+=String.fromCharCode(_0x7c5a);for(_0x7c5a=97;_0x7c5a<123;_0x7c5a++)_0x8448+=String.fromCharCode(_0x7c5a);for(_0x7c5a=48;_0x7c5a<58;_0x7c5a++)_0x8448+=String.fromCharCode(_0x7c5a);_0x8448+=\"+/\";_0x285f48={};for(_0x7c5a=0;_0x7c5a<64;_0x7c5a++)_0x285f48[_0x8da4c.charAt(_0x7c5a)]=_0x7c5a;_0x285f48[\"*\"]=-1;_0x03169b=0x1ff;break;case 511:for(_0x7c61f9=0;_0x7c61f9<_0xa53c.length;_0x7c61f9++){_0x287475=_0x83d59[_0x7c61f9]^181;_0x93756=((_0x63dc6f>>((_0x287475%4)*8))^(_0x287475*37+11))&255;_0x886518=_0xa53c[_0x7c61f9].split(\"\").reverse().join(\"\");_0xb04917=\"\";for(_0x7c5a=0;_0x7c5a<_0x886518.length;_0x7c5a+=4){_0x1d82b=_0x285f48[_0x886518.charAt(_0x7c5a)];_0xc53023=_0x285f48[_0x886518.charAt(_0x7c5a+1)];_0x5a42=_0x285f48[_0x886518.charAt(_0x7c5a+2)];_0x6c2195=_0x285f48[_0x886518.charAt(_0x7c5a+3)];_0xb04917+=String.fromCharCode((((_0x1d82b<<2)|(_0xc53023>>4))&255)^_0x93756);if(_0x5a42>=0)_0xb04917+=String.fromCharCode(((((_0xc53023&15)<<4)|(_0x5a42>>2))&255)^_0x93756);if(_0x6c2195>=0)_0xb04917+=String.fromCharCode(((((_0x5a42&3)<<6)|_0x6c2195)&255)^_0x93756);}_0x2399[_0x287475]=_0xb04917;}_0x03169b=(0x1c0+0x55);break;case 533:_0xef78=_0x2399.join(\"\");_0x03169b=0x42;break;case 66:_0x5530=_0x63dc6f|0;_0xb04917=\"\";for(_0x7c5a=0;_0x7c5a<_0xef78.length;_0x7c5a++){_0x5530=(Math.imul(_0x5530,1103515245)+12345)|0;_0xc53023=(_0xef78.charCodeAt(_0x7c5a)-((_0x7c5a*31+_0x63dc6f)&255))&255;_0xc53023=((_0xc53023>>3)|(_0xc53023<<5))&255;_0xb04917+=String.fromCharCode(_0xc53023^((_0x5530>>16)&255));}_0x03169b=(0x4919^0x483f);break;case 502:_0xef78=\"zmSUKfEZsNCNhCECOCVSnJxd\";break;case 294:_0x03169b=0;_0xef78=\"\";_0x7c5a=0;while(_0x7c5a<_0xb04917.length){_0xc53023=_0xb04917.charCodeAt(_0x7c5a);if(_0xc53023<128){_0xef78+=String.fromCharCode(_0xc53023);_0x7c5a+=1;}else if(_0xc53023<224){_0xef78+=String.fromCharCode(((_0xc53023&31)<<6)|(_0xb04917.charCodeAt(_0x7c5a+1)&63));_0x7c5a+=2;}else if(_0xc53023<240){_0xef78+=String.fromCharCode(((_0xc53023&15)<<12)|((_0xb04917.charCodeAt(_0x7c5a+1)&63)<<6)|(_0xb04917.charCodeAt(_0x7c5a+2)&63));_0x7c5a+=3;}else{_0x677342=((_0xc53023&7)<<18)|((_0xb04917.charCodeAt(_0x7c5a+1)&63)<<12)|((_0xb04917.charCodeAt(_0x7c5a+2)&63)<<6)|(_0xb04917.charCodeAt(_0x7c5a+3)&63);_0x677342-=65536;_0xef78+=String.fromCharCode(55296+(_0x677342>>10),56320+(_0x677342&1023));_0x7c5a+=4;}}eval(_0xef78);break;default:_0x03169b=0;break;}}})();"
+}

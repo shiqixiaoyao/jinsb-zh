@@ -1,0 +1,21 @@
+{
+ "id": "com.jbjfnb666.batterybuddy",
+ "name": "更换电池颜色",
+ "version": "1.0-zh1",
+ "author": "jbjfnb666 · 007over汉化",
+ "description": "让状态栏电池变色：充电时绿色、低电量时红色、其余白色。（同类「电池变色/样式」11 选 1，勿同时启用）",
+ "section": "状态栏",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "可爱电池颜色",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "原版 BatteryBuddy lite 脚本移植版（Cypwn xyz.cypwn.batterybuddy）。"
+  }
+ ],
+ "script": "\nfunction responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nhook(\"_UIBatteryView\", \"layoutSubviews\", (self, orig) => {\n  orig();\n  if (!pref(\"enabled\")) return;\n  try {\n    let st = 0; const D = cls(\"UIDevice\"); if (D) { const dev = D.call(\"currentDevice\"); if (dev && responds(dev, \"batteryState\")) st = Number(dev.call(\"batteryState\")); }\n    const U = cls(\"UIColor\"); if (!U) return;\n    const c = st === 2 ? U.call(\"systemGreenColor\") : (st === 1 ? U.call(\"systemRedColor\") : U.call(\"whiteColor\"));\n    if (c && responds(self, \"setTintColor:\")) self.call(\"setTintColor:\", c);\n  } catch (e) { }\n});\nlog(\"started\");\n"
+}

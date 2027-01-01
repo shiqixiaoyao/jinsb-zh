@@ -1,0 +1,33 @@
+{
+ "id": "com.iosjs.wifiname",
+ "name": "Wi-Fi 名称",
+ "version": "3.1",
+ "author": "iosjs",
+ "description": "把状态栏 Wi-Fi 图标换成你自己写的文字或符号，支持纯文字、emoji+文字、纯符号、带括号等格式。",
+ "section": "状态栏",
+ "prefs": [
+  {
+   "kind": "note",
+   "title": "✏️ 在下方输入你想显示的内容"
+  },
+  {
+   "key": "wifiname",
+   "title": "显示文本",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "kind": "note",
+   "title": "格式示例：WiFi / 📶 WiFi / 📶 / [WiFi]"
+  },
+  {
+   "kind": "note",
+   "title": "留空 = 不修改。更改后划掉 jinsb 并重新注入以生效。"
+  },
+  {
+   "kind": "note",
+   "title": "— iosjs 源 · 作者 iosjs"
+  }
+ ],
+ "script": "// WiFiName 3.1：文字标签直接挂在 Wi-Fi 图标视图上，关裁剪\nfunction wanted() { const t = pref(\"wifiname\"); return t ? String(t) : \"\"; }\nlet label = null;\nfunction apply() {\n  const t = wanted();\n  const vs = views(\"STUIStatusBarImageView\");\n  if (!vs.length) return;\n  const sorted = vs.slice().sort((a, b) => a.frame()[0] - b.frame()[0]);\n  const wifi = sorted[sorted.length - 1];\n  try {\n    if (!t) { wifi.setAlpha_(1); if (label) label.setHidden_(true); return; }\n    wifi.setAlpha_(0);\n    whenGone(wifi, \"setAlpha:\", 1);\n    let s = wifi;\n    for (let i = 0; i < 4 && s; i++) { try { s.setClipsToBounds_(false); } catch (e) {} s = s.superview(); }\n    const f = wifi.frame();\n    if (!label) {\n      label = cls(\"UILabel\").alloc().initWithFrame_([-64, 0, 80, f[3]]);\n      label.setTextAlignment_(2);\n      wifi.addSubview_(label);\n    }\n    label.setFrame_([-64, 0, 80, f[3]]);\n    label.setFont_(cls(\"UIFont\").systemFontOfSize_weight_(13, 0.4));\n    label.setText_(t);\n    label.setTextColor_(cls(\"UIColor\").whiteColor());\n    label.setHidden_(false);\n  } catch (e) { log(\"[WiFiName] error \" + e); }\n}\napply();\nonPrefs(apply);\nevery(3, apply);\n"
+}

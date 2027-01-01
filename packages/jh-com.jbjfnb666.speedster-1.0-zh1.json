@@ -1,0 +1,30 @@
+{
+ "id": "com.jbjfnb666.speedster",
+ "name": "效果加速",
+ "version": "1.0-zh1",
+ "author": "jbjfnb666 · 007over汉化",
+ "description": "缩放 SpringBoard 窗口的 Core Animation 时间倍率，1.0 为原速、2.0 为两倍速。（同类「动画速度」5 选 1，勿同时启用）",
+ "section": "界面",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "更快的动画",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "speed",
+   "title": "动画速度",
+   "kind": "slider",
+   "default": 1.5,
+   "min": 0.5,
+   "max": 3.0,
+   "step": 0.1
+  },
+  {
+   "kind": "note",
+   "title": "原版 Speedster（Cypwn xyz.cypwn.speedster）的脚本移植版。"
+  }
+ ],
+ "script": "\nfunction responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nlet last = -1;\nfunction apply() {\n  try {\n    let sp = 1;\n    if (pref(\"enabled\")) { sp = Number(pref(\"speed\")); if (!(sp >= 0.3)) sp = 1.5; if (sp > 4) sp = 4; }\n    const app = cls(\"UIApplication\").call(\"sharedApplication\"); if (!app) return;\n    const wins = app.call(\"windows\") || [];\n    for (const w of wins) { try { const l = w.call(\"layer\"); if (responds(l, \"setSpeed:\")) l.call(\"setSpeed:\", sp); } catch (e) { } }\n    if (sp !== last) { last = sp; log(\"window layer speed \" + sp); }\n  } catch (e) { }\n}\nevery(3, apply);\nonPrefs(apply);\napply();\nlog(\"started\");\n"
+}

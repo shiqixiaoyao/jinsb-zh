@@ -1,0 +1,21 @@
+{
+ "id": "com.jbjfnb666.events",
+ "name": "今日锁屏胶囊",
+ "version": "1.0-zh1",
+ "author": "jbjfnb666 · 007over汉化",
+ "description": "在锁屏日期下方显示今日信息胶囊。（同类「锁屏时钟」16 选 1，勿同时启用）",
+ "section": "锁屏",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "锁屏日期下方的“今天”框",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "原版精简事件的脚本移植版（Cypwn xyz.cypwn.events）。"
+  }
+ ],
+ "script": "function responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nfunction subs(v) { try { return v.call(\"subviews\") || []; } catch (e) { return []; } }\n\nconst WEEK = [\"周日\", \"周一\", \"周二\", \"周三\", \"周四\", \"周五\", \"周六\"];\nfunction text() { const d = new Date(); return \"今日日程 · \" + (d.getMonth() + 1) + \"月\" + d.getDate() + \"日 \" + WEEK[d.getDay()]; }\nfunction apply(dateView) {\n  if (!dateView) return;\n  try {\n    const sup = dateView.call(\"superview\"); if (!sup) return;\n    let pill = null; for (const sv of subs(sup)) { if (Number(sv.call(\"tag\")) === 0x45564E54) { pill = sv; break; } }\n    if (!pref(\"enabled\")) { if (pill) pill.call(\"setHidden:\", true); return; }\n    if (!pill) {\n      const U = cls(\"UIView\"), L = cls(\"UILabel\"); if (!U || !L) return;\n      pill = U.call(\"alloc\").call(\"init\"); pill.call(\"setTag:\", 0x45564E54); pill.call(\"setUserInteractionEnabled:\", false);\n      pill.call(\"setBackgroundColor:\", cls(\"UIColor\").call(\"colorWithWhite:alpha:\", 0.0, 0.35));\n      const pl = pill.call(\"layer\"); pl.call(\"setCornerRadius:\", 12); pl.call(\"setMasksToBounds:\", true);\n      const lab = L.call(\"alloc\").call(\"init\"); lab.call(\"setTag:\", 0x45564E55); lab.call(\"setTextAlignment:\", 1); lab.call(\"setTextColor:\", cls(\"UIColor\").call(\"whiteColor\"));\n      try { const f = cls(\"UIFont\").call(\"systemFontOfSize:weight:\", 12.0, 0.3); if (f) lab.call(\"setFont:\", f); } catch (e) { }\n      pill.call(\"addSubview:\", lab); sup.call(\"addSubview:\", pill);\n    }\n    pill.call(\"setHidden:\", false);\n    const sb = sup.call(\"bounds\"); if (!sb || sb.length < 4) return;\n    const w = 220; pill.call(\"setFrame:\", [(sb[2] - w) / 2, sb[3] - 26, w, 24]);\n    for (const sv of subs(pill)) if (Number(sv.call(\"tag\")) === 0x45564E55) { sv.call(\"setFrame:\", [0, 0, w, 24]); sv.call(\"setText:\", text()); }\n  } catch (e) { log(\"apply: \" + e); }\n}\nhook(\"CSProminentSubtitleDateView\", \"layoutSubviews\", (self, orig) => { orig(); apply(self); });\nonPrefs(() => { for (const c of views(\"CSProminentSubtitleDateView\")) apply(c); });\nlog(\"started\");\n"
+}

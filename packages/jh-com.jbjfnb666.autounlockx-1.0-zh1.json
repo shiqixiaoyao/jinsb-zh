@@ -1,0 +1,30 @@
+{
+ "id": "com.jbjfnb666.autounlockx",
+ "name": "Face ID 自动解锁",
+ "version": "1.0-zh1",
+ "author": "jbjfnb666 · 007over汉化",
+ "description": "锁屏时 Face ID 识别成功后自动解锁进入主屏幕。",
+ "section": "锁屏",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "使用Face ID解锁",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "delay",
+   "title": "延迟（秒）",
+   "kind": "slider",
+   "default": 0.6,
+   "min": 0.0,
+   "max": 3.0,
+   "step": 0.1
+  },
+  {
+   "kind": "note",
+   "title": "原版 AutoUnlockX 的脚本移植（Spark 的 AutoUnlockX 子集）。"
+  }
+ ],
+ "script": "\nfunction responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nlet last = 0;\nfunction unlock() {\n  if (!pref(\"enabled\")) return;\n  const now = Date.now(); if (now - last < 1500) return; last = now;\n  let d = Number(pref(\"delay\")); if (!(d >= 0)) d = 0.6; if (d > 3) d = 3;\n  after(d, () => {\n    try {\n      const C = cls(\"SBLockScreenManager\"); if (!C) return;\n      const ls = C.call(\"sharedInstance\"); if (!ls) return;\n      if (responds(ls, \"_attemptUnlockWithPasscode:mesa:finishUIUnlock:completion:\")) ls.call(\"_attemptUnlockWithPasscode:mesa:finishUIUnlock:completion:\", null, true, true, null);\n      else if (responds(ls, \"attemptUnlockWithMesa\")) ls.call(\"attemptUnlockWithMesa\");\n    } catch (e) { log(\"unlock: \" + e); }\n  });\n}\nhook(\"SBUIBiometricResource\", \"_setAuthenticated:\", (self, orig, authed) => { orig(authed); if (authed) unlock(); });\nhook(\"SBLockScreenManager\", \"biometricAuthenticationCoordinator:handleIdentityMatchSuccess:\", (self, orig, c, ok) => { orig(c, ok); unlock(); });\nlog(\"started\");\n"
+}

@@ -1,0 +1,32 @@
+{
+ "id": "com.houdini27.ersatz",
+ "name": "全局替换字体",
+ "version": "1.0-zh1",
+ "author": "Houdini27 · 007over汉化",
+ "description": "⚠️实验性 · 受 Skitty 的 Ersatz 启发：按规则替换系统内 UIKit 标签中的文本。",
+ "section": "系统",
+ "prefs": [
+  {
+   "key": "rules",
+   "title": "替换规则（每行一条：查找 => 替换）",
+   "kind": "text",
+   "default": "Apple => Pear"
+  },
+  {
+   "key": "caseSensitive",
+   "title": "区分大小写",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "minimumLength",
+   "title": "最小搜索长度",
+   "kind": "slider",
+   "default": 3,
+   "min": 1,
+   "max": 12,
+   "step": 1
+  }
+ ],
+ "script": "// Ersatz — text replacement port. Keep rules specific to avoid expensive global matches.\nlet enabled=true, originals=[];\nfunction parseRules(){let raw=String(pref(\"rules\")||\"\");let out=[];for(const line of raw.split(\"\\n\")){let i=line.indexOf(\"=>\");if(i<0)continue;let a=line.slice(0,i).trim(),b=line.slice(i+2).trim();if(a.length>=Math.max(1,Number(pref(\"minimumLength\"))||3))out.push([a,b])}return out.sort((a,b)=>b[0].length-a[0].length)}\nfunction replace(s){if(!enabled||typeof s!==\"string\"||!s)return s;let rules=parseRules();for(const [a,b] of rules){try{if(pref(\"caseSensitive\"))s=s.split(a).join(b);else s=s.replace(new RegExp(a.replace(/[.*+?^{}()|[\\]\\\\]/g,\"\\\\$&\"),\"gi\"),b)}catch(e){}}return s}\nfunction hookSetter(name){try{if(cls(\"UILabel\"))hook(\"UILabel\",name,(self,orig,value)=>orig(replace(String(value||\"\"))))}catch(e){}}\nhookSetter(\"setText:\");\ntry{if(cls(\"UITextField\"))hook(\"UITextField\",\"setPlaceholder:\",(self,orig,value)=>orig(replace(String(value||\"\"))))}catch(e){}\ntry{if(cls(\"UITextView\"))hook(\"UITextView\",\"setText:\",(self,orig,value)=>orig(replace(String(value||\"\"))))}catch(e){}\nonSwitch(s=>{enabled=s});onPrefs(()=>{});\n"
+}

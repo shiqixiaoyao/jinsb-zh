@@ -1,0 +1,32 @@
+{
+ "id": "com.jbjfnb666.exacttime",
+ "name": "整点报时",
+ "version": "1.0-zh1",
+ "author": "jbjfnb666 · 007over汉化",
+ "description": "通知标题显示精确到达时间，而非相对时间。",
+ "section": "锁屏",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "精确通知时间",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "format",
+   "title": "时间格式",
+   "kind": "choice",
+   "default": "HH:mm",
+   "options": [
+    "HH:mm",
+    "HH:mm:ss",
+    "MM/dd HH:mm"
+   ]
+  },
+  {
+   "kind": "note",
+   "title": "原版 ExactTime lite 的脚本移植版（Cypwn xyz.cypwn.exacttime）。"
+  }
+ ],
+ "script": "function responds(o, s) { if (!o) return false; try { return !!o.call(\"respondsToSelector:\", s); } catch (e) { return false; } }\nfunction subs(v) { try { return v.call(\"subviews\") || []; } catch (e) { return []; } }\n\nfunction two(n) { return n < 10 ? \"0\" + n : \"\" + n; }\nfunction fmt(t) {\n  const ch = String(pref(\"format\") || \"HH:mm\"); const d = new Date(t * 1000);\n  if (ch === \"HH:mm:ss\") return two(d.getHours()) + \":\" + two(d.getMinutes()) + \":\" + two(d.getSeconds());\n  if (ch === \"MM/dd HH:mm\") return two(d.getMonth() + 1) + \"/\" + two(d.getDate()) + \" \" + two(d.getHours()) + \":\" + two(d.getMinutes());\n  return two(d.getHours()) + \":\" + two(d.getMinutes());\n}\nfunction apply(h) {\n  if (!h || !pref(\"enabled\") || !responds(h, \"dateLabel\")) return;\n  try {\n    const lab = h.call(\"dateLabel\"); if (!lab || !responds(lab, \"setText:\")) return;\n    let t = Number(lab.call(\"tag\")); if (!(t > 1000000000)) { t = Math.floor(Date.now() / 1000); lab.call(\"setTag:\", t); }\n    lab.call(\"setText:\", fmt(t));\n  } catch (e) { }\n}\nhook(\"PLPlatterHeaderContentView\", \"layoutSubviews\", (self, orig) => { orig(); apply(self); });\nhook(\"PLPlatterHeaderContentView\", \"dateLabelDidChange:\", (self, orig, label) => { orig(label); apply(self); });\nhook(\"NCLookHeaderContentView\", \"layoutSubviews\", (self, orig) => { orig(); apply(self); });\nlog(\"started\");\n"
+}

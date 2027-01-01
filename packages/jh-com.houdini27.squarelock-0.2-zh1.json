@@ -1,0 +1,20 @@
+{
+ "id": "com.houdini27.squarelock",
+ "name": "锁屏圆角",
+ "version": "0.2-zh1",
+ "author": "Houdini27 · 007over汉化",
+ "description": "⚠️实验性 · 去除锁屏呈现/消失动画时锁屏面板的圆角。",
+ "section": "锁屏",
+ "prefs": [
+  {
+   "key": "cornerRadius",
+   "title": "圆角半径",
+   "kind": "slider",
+   "default": 0,
+   "min": 0,
+   "max": 24,
+   "step": 1
+  }
+ ],
+ "script": "// SquareLock 0.2 — remove the rounded lower corners from the Lock Screen cover sheet.\n// iOS 26+ uses SBCoverSheetPanelBackgroundContainerView for the visible panel surface.\n// CSCoverSheetView is retained as a fallback for builds using the older hierarchy.\nlet enabled = true;\nconst targets = [\n  \"SBCoverSheetPanelBackgroundContainerView\",\n  \"CSCoverSheetView\",\n  \"SBLockScreenView\"\n];\nconst original = [];\n\nfunction equal(a, b) {\n  try { return a && b && a.isEqual_(b); } catch (e) { return a === b; }\n}\n\nfunction save(view) {\n  if (original.some(x => equal(x.view, view))) return;\n  try {\n    const layer = view.layer();\n    original.push({\n      view,\n      radius: Number(layer.cornerRadius()),\n      masks: !!layer.masksToBounds()\n    });\n  } catch (e) {}\n}\n\nfunction square(view) {\n  if (!enabled || !view) return;\n  try {\n    save(view);\n    const layer = view.layer();\n    // The panel is a clipped surface; zero radius removes the animated sheet rounding.\n    layer.setCornerRadius_(0);\n    layer.setMasksToBounds_(true);\n  } catch (e) {}\n}\n\nfunction restore() {\n  for (const item of original) {\n    try {\n      const layer = item.view.layer();\n      layer.setCornerRadius_(item.radius);\n      layer.setMasksToBounds_(item.masks);\n    } catch (e) {}\n  }\n  original.length = 0;\n}\n\nfunction apply() {\n  if (!enabled) return;\n  for (const name of targets) {\n    let found = [];\n    try { found = views(name) || []; } catch (e) {}\n    for (const view of found) square(view);\n  }\n}\n\nfor (const name of targets) {\n  try {\n    if (!cls(name)) continue;\n    hook(name, \"layoutSubviews\", (self, orig) => {\n      const result = orig();\n      square(self);\n      return result;\n    });\n    hook(name, \"didMoveToWindow\", (self, orig) => {\n      const result = orig();\n      square(self);\n      return result;\n    });\n  } catch (e) {}\n}\n\napply();\nonPrefs(() => apply());\nonSwitch(state => {\n  enabled = state;\n  if (state) apply();\n  else restore();\n});\n"
+}
