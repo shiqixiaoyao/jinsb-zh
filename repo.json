@@ -4265,6 +4265,16 @@
    "app": "youdao.trans",
    "file": "packages/jh-com.mingzi.jinsb.youdao-1.0.json",
    "sha256": "00d461e7cc1c0afe8f0955342858681a64ea3f39d9e8d28c6f7c175780d229b7"
+  },
+  {
+   "id": "com.pan.dockalpha",
+   "name": "Dock 透明度（pan 定制）",
+   "version": "1.0",
+   "author": "pan · cc 定制",
+   "description": "滑杆调节 Dock 背景不透明度，只改背景不动图标。默认 0 全透明，100 为系统原样。（同类「Dock 背景透明」只开一个，勿与其它 Dock 背景插件同时启用）",
+   "section": "Dock",
+   "file": "packages/pan-com.pan.dockalpha-1.0.json",
+   "sha256": "631683469389443397d7b401420305ff4649763e81a438a9ccfe4fbad75feaa5"
   }
  ]
 }
