@@ -1,0 +1,34 @@
+{
+ "id": "xyz.skitty.ersatz.settings",
+ "name": "设置 App 文本替换",
+ "version": "1.0-zh1",
+ "author": "Skitty, ported for jinsb、ezvxxx · 007over汉化",
+ "description": "替换「设置」App 内的任意文字：菜单标题、页面名称等。填入原文与替换文，标签即显示新文字。在 Apps 标签页选「设置」注入，关闭 App 后失效。",
+ "section": "应用",
+ "app": "com.apple.Preferences",
+ "prefs": [
+  {
+   "key": "list",
+   "title": "替换规则（以逗号分隔：原文=替换文本）",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "kind": "note",
+   "title": "各项以逗号分隔，每项格式：原文 = 替换文。例如：Chung = Cơ bản，Bluetooth = Răng。短语不得包含逗号；在条目前加 // 可跳过该条目；在短语内写 \\n 表示换行；在条目末尾加 *c 表示精确匹配大小写（ok = OK *c 只替换 \"ok\"，不替换 \"OK\" 或 \"Ok\"）。不加则匹配所有大小写。也可以粘贴多行列表。"
+  },
+  {
+   "key": "labels",
+   "title": "卡片（标题、名称、列表项）",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "textviews",
+   "title": "文本视图（页内文本）",
+   "kind": "switch",
+   "default": true
+  }
+ ],
+ "script": "// Ersatz (Settings) - replace any text inside the Settings app.\n// The same port as Ersatz, but with \"app\": \"com.apple.Preferences\" in package.json, so it runs inside\n// the Settings app (Apps tab -> Settings -> Inject) instead of SpringBoard, and lasts until the app is\n// closed. The SBApplication and SBFolder hooks stay off by themselves: those classes do not exist\n// in the app, and the script checks before hooking.\n\n// The list: entries separated by commas, each one \"find = replacement\". \"//\" before an entry skips it.\n// \"*c\" at the end of an entry makes that one replacement match the exact case; without it every case\n// matches. \"\\n\" in a phrase is a line break. A comma cannot be part of a phrase. A pasted multi-line\n// list (one replacement per line) works too. Examples:\n//   stock = stonks, General = Settings, ok = OK *c\n// (only \"ok\" - not \"OK\" or \"Ok\" - becomes \"OK\")\n\nlet active = true;             // the tweak's switch in the app\nlet rules = [];                // { find, replace, caseSensitive }\n\nconst unescape = s => s.replace(/\\\\n/g, \"\\n\");\nfunction parse() {\n  const out = [];\n  for (const entry of String(pref(\"list\") || \"\").split(/[\\n,]+/)) {\n    const t = entry.trim();\n    if (!t || t.startsWith(\"//\")) continue;\n    const i = t.indexOf(\"=\");\n    if (i <= 0) continue;\n    let rest = t.slice(i + 1).trim();\n    let caseSensitive = false;\n    if (rest.endsWith(\"*c\")) { caseSensitive = true; rest = rest.slice(0, -2).trim(); }\n    const find = unescape(t.slice(0, i).trim()), replace = unescape(rest);\n    if (find && replace) out.push({ find, replace, caseSensitive });\n  }\n  return out;\n}\n\n// The characters that would otherwise mean something in the pattern, and \"$\" in the replacement.\nconst quoted = s => s.replace(/[.*+?^${}()|[\\]\\\\]/g, \"\\\\$&\");\nfunction replaceAll(text) {\n  for (const r of rules) {\n    if (typeof text !== \"string\") break;\n    text = text.replace(new RegExp(quoted(r.find), r.caseSensitive ? \"g\" : \"gi\"),\n                        r.replace.replace(/\\$/g, \"$$$$\"));\n  }\n  return text;\n}\n\n// A scope switch (labels, text views, names), checked at the last moment so that an empty list costs\n// nothing: rules.length and active are looked at in the script itself, pref() only when there is a rule.\nconst wanted = key => !!rules.length && active && !!pref(key);\n\n// Plain text through the rules; anything that is not a string (nil, a number) stays as it is.\nconst plain = t => typeof t === \"string\" ? replaceAll(t) : t;\n\n// ---- labels (the original hooked UILabel setText: and setAttributedText:) ----\nconst seen = new WeakMap();     // a label's last original text, for putting the old text back\n\nhook(\"UILabel\", \"setText:\", (self, orig, t) => {\n  if (wanted(\"labels\") && typeof t === \"string\") {\n    try { seen.set(self, t); } catch (e) {}\n    t = replaceAll(t);\n  }\n  orig(t);\n});\n\nhook(\"UILabel\", \"setAttributedText:\", (self, orig, t) => {\n  if (wanted(\"labels\") && t) {\n    try {\n      const s = t.string();                          // the plain text of it\n      if (typeof s === \"string\") {\n        const r = replaceAll(s);\n        if (r !== s) {                               // changed: put the new text in, as plain characters\n          const m = t.mutableCopy();\n          m.replaceCharactersInRange_withString_([0, s.length], r);\n          orig(m); return;\n        }\n      }\n    } catch (e) { }                                  // a form the script cannot take apart: leave it alone\n  }\n  orig(t);\n});\n\n// ---- text views (the original hooked UITextView the same way) ----\nhook(\"UITextView\", \"setText:\", (self, orig, t) => orig(wanted(\"textviews\") ? plain(t) : t));\n\nhook(\"UITextView\", \"setAttributedText:\", (self, orig, t) => {\n  if (wanted(\"textviews\") && t) {\n    try {\n      const s = t.string();\n      if (typeof s === \"string\") {\n        const r = replaceAll(s);\n        if (r !== s) {\n          const m = t.mutableCopy();\n          m.replaceCharactersInRange_withString_([0, s.length], r);\n          orig(m); return;\n        }\n      }\n    } catch (e) { }\n  }\n  orig(t);\n});\n\n// ---- app and folder names (SpringBoard's classes; in an injected app they do not exist) ----\nif (cls(\"SBApplication\")) {\n  hook(\"SBApplication\", \"setDisplayName:\", (self, orig, t) => orig(wanted(\"names\") ? plain(t) : t));\n  hook(\"SBApplication\", \"displayName\", (self, orig) => { const t = orig(); return wanted(\"names\") ? plain(t) : t; });\n}\nif (cls(\"SBFolder\")) {\n  hook(\"SBFolder\", \"setDisplayName:\", (self, orig, t) => orig(wanted(\"names\") ? plain(t) : t));\n  hook(\"SBFolder\", \"displayName\", (self, orig) => { const t = orig(); return wanted(\"names\") ? plain(t) : t; });\n}\n\n// ---- settings, the switch, and the labels that are on screen already ----\n// Sending a label its own text again is all it takes: the hook replaces it, and when the tweak is off\n// the hook passes it on, which puts the original text back.\nfunction relabel() {\n  if (!cls(\"UILabel\")) return;\n  for (const label of views(\"UILabel\")) {\n    try {\n      const cur = label.text();\n      if (typeof cur !== \"string\") continue;\n      const known = seen.has(label);\n      const origText = known ? seen.get(label) : cur;\n      const want = active ? replaceAll(origText) : origText;\n      if (!known || want !== cur) label.setText_(origText);\n    } catch (e) { }\n  }\n}\n\nrules = parse();\nlog(\"Ersatz:\", rules.length, \"replacement(s)\");\nrelabel();\nonPrefs(() => { rules = parse(); relabel(); });\nonSwitch(on => { active = on; relabel(); });\n"
+}
