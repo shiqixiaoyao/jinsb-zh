@@ -1,12 +1,26 @@
 # jinsb 插件源汉化合集
 
-11 个 jinsb 插件源、共 **57 个插件**的简体中文汉化版。2027-01-01 抓取各上游源当日版本汉化（源更新很快，包数比研究报告时已多：Jond_ie 11→15、Mr-P0tat00 14→15、Lober26 1→5）。
+11 个 jinsb 插件源、共 **49 个插件**（去重后）的简体中文汉化版。2027-01-01 抓取各上游源当日版本汉化（源更新很快，包数比研究报告时已多：Jond_ie 11→15、Mr-P0tat00 14→15、Lober26 1→5）。
 
 ## 结构
 
-- `combined/` — **合集源（推荐）**：一个 `repo.json` + `packages/` 57 个包文件，加一个源地址即可。
+- `combined/` — **合集源（推荐）**：一个 `repo.json` + `packages/` 49 个包文件，加一个源地址即可。
 - `<源名>/` — 11 个分源汉化版，结构与上游一致（文件式源为 `repo.json` + `packages/`；lober26、arctic 上游是内嵌式，汉化版保持内嵌）。
 - `original/` — 抓取的原始文件（未改动）；`translations/` — 逐源翻译表；`fetch.py` / `extract.py` / `build.py` / `verify.py` — 抓取、抽取、构建、校验脚本，上游更新后可重跑（新包需补翻译表）。
+
+## 去重说明（2027-01-01）
+
+合集由 57 个去重为 **49 个**，同功能只保留一版（分源目录保留完整汉化，不受影响）：
+
+- AppData：删 Jond_ie 版 1.1.1，保留 ZYN 版 1.2.7（更新、液态玻璃、源明确支持 iOS 27.0.1）。
+- DuoBar：删 Lober26 的 Ring/Capsule 两个仿版，保留原作 DuoBar 2.0。
+- 隐藏小白条：删 Alaa HideBar，保留 Jond_ie No Home Bar。
+- Dock 去背景：删 Skylo ClearDock，保留 Jond_ie No Dock Background。
+- 主屏布局：删 Skylo GridSize，保留功能超集 Atria Lite。
+- Dock 扩容：删 Lober26 DockPlus（实验版、未在 iPhone 验证），保留 Floating Dock 与 ArcDock（形态不同）。
+- 删 Lober26 2nd Clock Fix：它依赖的 2nd 双行时钟不在合集内，单独无用。
+
+Cask 3 按 App 分的 10 个、不同风格的锁屏时钟/电池插件功能对象或形态不同，不算重复，保留。
 
 ## 汉化范围与方案
 
