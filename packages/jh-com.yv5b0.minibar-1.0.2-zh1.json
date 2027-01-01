@@ -1,0 +1,47 @@
+{
+ "id": "com.yv5b0.minibar",
+ "name": "迷你横条",
+ "version": "1.0.2-zh1",
+ "author": "YV5B0 · 007over汉化",
+ "description": "缩小屏幕底部的 iOS 横条：更短、更细，自由调节，手势不变。",
+ "section": "系统",
+ "prefs": [
+  {
+   "key": "longueur",
+   "title": "长度（%）",
+   "kind": "slider",
+   "default": 50,
+   "min": 10,
+   "max": 100,
+   "step": 5
+  },
+  {
+   "key": "epaisseur",
+   "title": "粗细（%）",
+   "kind": "slider",
+   "default": 80,
+   "min": 30,
+   "max": 100,
+   "step": 5
+  },
+  {
+   "key": "verrouille",
+   "title": "锁屏也缩小",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "kind": "note",
+   "title": "100% 为原始尺寸；上滑手势在整个宽度上仍然有效。"
+  },
+  {
+   "kind": "note",
+   "title": "请关闭 BatteryBar：它会盖住横条，你将看不到区别。"
+  },
+  {
+   "kind": "note",
+   "title": "作者 YV5B0 · Twitter/X：@YV5B0"
+  }
+ ],
+ "script": "// MiniBar : réduit la barre d'iOS en bas de l'écran (longueur et épaisseur), sans toucher aux gestes.\n// Seul le dessin est réduit, par son calque : ni la taille réelle des vues ni la zone de balayage ne changent.\n// Par YV5B0. Licence GPLv3.\nconst CLASSES = [\"SBHomeGrabberView\", \"CSHomeAffordanceView\"];      // apps et système ; écran verrouillé\nconst NEUTRE = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];\nlet actif = true, avertis = {}, reduites = 0;\nfunction noter(m) { if (!avertis[m]) { avertis[m] = true; log(\"MiniBar : \" + m); } }\nconst part = (cle, defaut) => Math.min(100, Math.max(15, Number(pref(cle)) || defaut)) / 100;\nconst nomDe = v => (String(v).match(/^<([^:;> ]+)/) || [])[1] || \"?\";\n\n// Une barre : longue et fine, dans un sens ou dans l'autre\nfunction enBarre(v) {\n  const b = v.bounds(), long = Math.max(b[2], b[3]), fin = Math.min(b[2], b[3]);\n  return fin >= 2 && fin <= 14 && long >= 60 && long <= 420;\n}\n// La pastille dessinée par iOS, à l'intérieur de la vue\nfunction pastille(vue) {\n  let etage = vue.subviews(), forme = null;\n  const vus = [];\n  for (let i = 0; i < 4 && etage.length; i++) {\n    const suivant = [];\n    for (const v of etage) {\n      const nom = nomDe(v);\n      vus.push(nom + \" \" + v.bounds().slice(2).map(Math.round).join(\"x\"));\n      if (enBarre(v)) { if (/Pill/i.test(nom)) return v; forme = forme || v; }\n      suivant.push(...v.subviews());\n    }\n    if (forme) return forme;\n    etage = suivant.slice(0, 20);\n  }\n  if (vue.window() && vue.bounds()[2] > 0) noter(\"pas de barre trouvée dans \" + nomDe(vue) + \" \" + vue.bounds().slice(2).map(Math.round).join(\"x\") + \" : \" + (vus.join(\", \") || \"vide\"));\n  return null;\n}\nconst pareil = (a, b) => !!a && a.length === 16 && b.every((x, i) => Math.abs(x - a[i]) < 0.001);\n\nfunction regler(vue, classe) {\n  const p = pastille(vue);\n  if (!p) return;\n  const parent = p.superview(), calque = parent.layer();\n  let voulu = NEUTRE;\n  if (actif && (classe !== CLASSES[1] || pref(\"verrouille\"))) {\n    const t = p.bounds(), couchee = t[2] >= t[3], l = part(\"longueur\", 50), e = part(\"epaisseur\", 80);\n    const sx = couchee ? l : e, sy = couchee ? e : l, b = parent.bounds(), c = p.center();\n    // l'échelle part du milieu du parent : on décale pour que la barre garde sa place\n    const dx = (1 - sx) * (c[0] - b[0] - b[2] / 2), dy = (1 - sy) * (c[1] - b[1] - b[3] / 2);\n    voulu = [sx, 0, 0, 0, 0, sy, 0, 0, 0, 0, 1, 0, dx, dy, 0, 1];\n  }\n  if (pareil(calque.sublayerTransform(), voulu)) return;\n  calque.setSublayerTransform_(voulu);\n  if (voulu !== NEUTRE) {\n    reduites++;\n    noter(\"barre réduite, \" + nomDe(p) + \" \" + p.bounds().slice(2).map(x => x.toFixed(1)).join(\" x \") + \" dans \" + nomDe(parent) + \" (\" + classe + \")\");\n  }\n}\nfunction essayer(vue, classe) { try { regler(vue, classe); } catch (e) { noter(classe + \" : \" + e); } }\nfunction tout() {\n  for (const classe of CLASSES) if (cls(classe)) for (const v of views(classe)) essayer(v, classe);\n}\nfunction demarrer() {\n  const poses = [];\n  for (const classe of CLASSES) {\n    if (!cls(classe)) { noter(classe + \" absente\"); continue; }\n    for (const s of [\"layoutSubviews\", \"didMoveToWindow\"])\n      poses.push(hook(classe, s, (vue, orig) => { const r = orig(); if (actif) essayer(vue, classe); return r; }));\n  }\n  tout();\n  log(\"MiniBar : crochets\", poses.join(\" \"), \"- barres réduites\", reduites);\n}\nonPrefs(tout);\nonSwitch(etat => { actif = etat; avertis = {}; tout(); });\nafter(2, demarrer);                                       // laisse l'injection se terminer\n"
+}

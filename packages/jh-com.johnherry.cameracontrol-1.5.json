@@ -1,0 +1,114 @@
+{
+ "id": "com.johnherry.cameracontrol",
+ "name": "相机键菜单",
+ "version": "1.5",
+ "author": "John Herry",
+ "description": "轻触相机控制键打开菜单，滑动浏览，轻触两次打开所选应用。可为轻触 1 / 2 / 3 次分别指定动作：打开菜单、手电筒、静音模式、打开相机、截屏、锁定设备或打开所选应用。",
+ "section": "手势",
+ "prefs": [
+  {
+   "key": "tap1",
+   "title": "轻触 1 次",
+   "kind": "choice",
+   "default": "打开菜单",
+   "options": [
+    "打开菜单",
+    "手电筒",
+    "静音模式",
+    "打开相机",
+    "截屏",
+    "锁定设备",
+    "打开所选应用"
+   ]
+  },
+  {
+   "key": "tap2",
+   "title": "轻触 2 次",
+   "kind": "choice",
+   "default": "打开所选应用",
+   "options": [
+    "打开菜单",
+    "手电筒",
+    "静音模式",
+    "打开相机",
+    "截屏",
+    "锁定设备",
+    "打开所选应用"
+   ]
+  },
+  {
+   "key": "tap3",
+   "title": "轻触 3 次",
+   "kind": "choice",
+   "default": "手电筒",
+   "options": [
+    "打开菜单",
+    "手电筒",
+    "静音模式",
+    "打开相机",
+    "截屏",
+    "锁定设备",
+    "打开所选应用"
+   ]
+  },
+  {
+   "kind": "note",
+   "title": "轻触相机控制键会执行上方选定的动作（默认：打开菜单）。菜单打开时，在按键上滑动可浏览列表，轻触两次打开所选项目。下方每格是菜单中的一项：输入 App 名称（如 camera、flashlight、zalo…）或 bundle id（如 com.apple.camera）。不要与 CameraTorch 同时启用，两者都挂钩相机控制键。请让 jinsb 在后台运行。"
+  },
+  {
+   "key": "slot1",
+   "title": "菜单项 1（App 名称或 bundle id）",
+   "kind": "text",
+   "default": "camera"
+  },
+  {
+   "key": "slot2",
+   "title": "菜单项 2（App 名称或 bundle id）",
+   "kind": "text",
+   "default": "flashlight"
+  },
+  {
+   "key": "slot3",
+   "title": "菜单项 3（App 名称或 bundle id）",
+   "kind": "text",
+   "default": "photos"
+  },
+  {
+   "key": "doubleTapMs",
+   "title": "两次轻触间隔（ms）",
+   "kind": "slider",
+   "default": 800,
+   "min": 300,
+   "max": 1500,
+   "step": 50
+  },
+  {
+   "key": "position",
+   "title": "菜单垂直位置（%）",
+   "kind": "slider",
+   "default": 63,
+   "min": 30,
+   "max": 85,
+   "step": 1
+  },
+  {
+   "key": "slideStep",
+   "title": "滑动灵敏度（越小越灵敏）",
+   "kind": "slider",
+   "default": 3,
+   "min": 1,
+   "max": 10,
+   "step": 1
+  },
+  {
+   "key": "idleClose",
+   "title": "自动关闭菜单（秒）",
+   "kind": "slider",
+   "default": 4.0,
+   "min": 1.5,
+   "max": 8.0,
+   "step": 0.5
+  }
+ ],
+ "script": "// 汉化：choice 中文新值映射回脚本逻辑值，旧值直通（双值兼容）\ntry{var __zhO=pref;pref=function(k){var v=__zhO(k);var m={\"tap1\": {\"打开菜单\": \"Mở menu\", \"手电筒\": \"Đèn pin\", \"静音模式\": \"Chế độ im lặng\", \"打开相机\": \"Mở Camera\", \"截屏\": \"Chụp màn hình\", \"锁定设备\": \"Khoá máy\", \"打开所选应用\": \"Mở app đang chọn\"}, \"tap2\": {\"打开菜单\": \"Mở menu\", \"手电筒\": \"Đèn pin\", \"静音模式\": \"Chế độ im lặng\", \"打开相机\": \"Mở Camera\", \"截屏\": \"Chụp màn hình\", \"锁定设备\": \"Khoá máy\", \"打开所选应用\": \"Mở app đang chọn\"}, \"tap3\": {\"打开菜单\": \"Mở menu\", \"手电筒\": \"Đèn pin\", \"静音模式\": \"Chế độ im lặng\", \"打开相机\": \"Mở Camera\", \"截屏\": \"Chụp màn hình\", \"锁定设备\": \"Khoá máy\", \"打开所选应用\": \"Mở app đang chọn\"}};return (m[k]&&m[k][v]!==undefined)?m[k][v]:v;};}catch(e){}\n// Camera Control v1.5 — John Herry. Chạm nhẹ mở menu (hoặc hành động đã chọn), vuốt để lướt, chạm nhẹ 2 lần mở app đang chọn.\nvar enabled = true;\nvar ACT = \"SBCaptureHardwareButtonAppActivator\";\nvar RECOG = \"SBCaptureHardwareButtonFullPressRecognizer\";\nvar HW = \"SBCaptureHardwareButton\";\n\nvar wheel = null, ui = null, shown = false, index = 0, turn = 0;\nvar lastLight = 0, lastHard = 0, lastSlide = 0, slideAnchor = null;\nvar logBudget = 0, volume = false, lastPosLog = 0;\nvar downSerial = 0, countedSerial = -1, openedAt = 0, ranAt = 0, lastPressAt = 0, lastAny = 0, tapTurn = 0;\nvar lastArm = 0;\n\nvar BUILTIN = {\n  camera: { label: \"CAMERA\", app: \"com.apple.camera\" },\n  photos: { label: \"ẢNH\", app: \"com.apple.mobileslideshow\" },\n  music: { label: \"NHẠC\", app: \"com.apple.Music\" },\n  facebook: { label: \"FACEBOOK\", app: \"com.facebook.Facebook\" },\n  messenger: { label: \"MESSENGER\", app: \"com.facebook.Messenger\" },\n  zalo: { label: \"ZALO\", app: \"vn.com.vng.zingalo\" },\n  safari: { label: \"SAFARI\", app: \"com.apple.mobilesafari\" },\n  flashlight: { label: \"ĐÈN PIN\", symbol: \"flashlight.on.fill\" },\n  screenshot: { label: \"CHỤP MÀN HÌNH\", symbol: \"camera.viewfinder\" },\n  lock: { label: \"KHÓA MÁY\", symbol: \"lock.fill\" }\n};\n\nfunction flag(key, def) {\n  var v = pref(key);\n  if (v === undefined || v === null || v === \"\") return def;\n  return !(v === false || v === 0 || v === \"0\" || v === \"false\");\n}\n\nfunction dlog(msg, force) {\n  if (!force && !flag(\"debugLog\", false)) return;\n  if (!force && logBudget++ > 2500) return;\n  log(\"[CameraControl] \" + msg);\n}\n\nfunction appForName(name) {\n  try {\n    var all = cls(\"SBApplicationController\").sharedInstance().allApplications();\n    if (!all) return null;\n    for (var i = 0; i < all.count(); i++) {\n      var a = all.objectAtIndex_(i);\n      var dn = String(a.displayName() || \"\").toLowerCase();\n      if (dn && dn === name.toLowerCase()) return String(a.bundleIdentifier());\n    }\n  } catch (_) {}\n  return null;\n}\n\nfunction items() {\n  var raw = [pref(\"slot1\"), pref(\"slot2\"), pref(\"slot3\")];\n  var out = [];\n  for (var i = 0; i < raw.length; i++) {\n    var s = String(raw[i] === undefined || raw[i] === null ? \"\" : raw[i]).trim();\n    if (!s) continue;\n    var b = BUILTIN[s.toLowerCase()];\n    if (b) { out.push(b); continue; }\n    if (s.indexOf(\".\") < 0) {\n      var byName = appForName(s);\n      if (!byName) continue;\n      s = byName;\n    }\n    var label = s.split(\".\").pop();\n    try {\n      var a = cls(\"SBApplicationController\").sharedInstance().applicationWithBundleIdentifier_(s);\n      if (a) label = String(a.displayName());\n    } catch (_) {}\n    out.push({ label: label.toUpperCase(), app: s });\n  }\n  return out.length ? out : [BUILTIN.camera];\n}\n\nfunction useLightControl() { return true; }\nfunction noWrap() { return false; }\n\nfunction toggleTorch() {\n  try {\n    var f = cls(\"SBUIFlashlightController\").sharedInstance();\n    var lv = Number(f.level()) > 0 ? 0 : 4;\n    f.setLevel_(lv);\n    dlog(\"Đèn pin -> level=\" + lv, true);\n  } catch (e) { dlog(\"LỖI đèn pin: \" + e, true); }\n}\n\nfunction toggleSilent() {\n  try {\n    var app = cls(\"UIApplication\").sharedApplication();\n    var ringer = app.ringerControl ? app.ringerControl() : null;\n    if (!ringer) { dlog(\"Không có ringerControl\", true); return; }\n    var muted = !!Number(ringer.call(\"valueForKey:\", \"_ringerMuted\"));\n    ringer.call(\"setRingerMuted:withFeedback:reason:clientType:\", !muted, true, \"Camera Control\", 1);\n    dlog(\"Chế độ im lặng -> \" + (!muted ? \"BẬT\" : \"TẮT\"), true);\n  } catch (e) { dlog(\"LỖI chế độ im lặng: \" + e, true); }\n}\n\nfunction launchApp(bundle) {\n  try { cls(\"UIApplication\").sharedApplication().launchApplicationWithIdentifier_suspended_(bundle, false); }\n  catch (e) { dlog(\"LỖI mở app \" + bundle + \": \" + e, true); }\n}\n\nfunction takeShot() {\n  try {\n    var app = cls(\"UIApplication\").sharedApplication();\n    after(0.2, function () { app.takeScreenshot(); dlog(\"Đã chụp màn hình\", true); });\n  } catch (e) { dlog(\"LỖI chụp màn hình: \" + e, true); }\n}\n\nfunction lockNow() {\n  try { cls(\"UIApplication\").sharedApplication()._simulateLockButtonPress(); dlog(\"Đã khoá máy\", true); }\n  catch (e) { dlog(\"LỖI khoá máy: \" + e, true); }\n}\n\nvar ACTION_ALIAS = {\n  \"Open menu\": \"Mở menu\", \"Torch\": \"Đèn pin\", \"Silent mode\": \"Chế độ im lặng\", \"Open Camera\": \"Mở Camera\",\n  \"Take screenshot\": \"Chụp màn hình\", \"Lock device\": \"Khoá máy\", \"Open selected app\": \"Mở app đang chọn\",\n  \"打开菜单\": \"Mở menu\", \"手电筒\": \"Đèn pin\", \"静音模式\": \"Chế độ im lặng\", \"打开相机\": \"Mở Camera\",\n  \"截屏\": \"Chụp màn hình\", \"锁定设备\": \"Khoá máy\", \"打开所选应用\": \"Mở app đang chọn\"\n};\n\nfunction actionOf(key, fallback) {\n  var v = String(pref(key) || fallback || \"\");\n  return ACTION_ALIAS[v] || v;\n}\n\nfunction perform(name) {\n  name = ACTION_ALIAS[name] || name;\n  dlog(\"HÀNH ĐỘNG: \" + name, true);\n  switch (name) {\n    case \"Đèn pin\": toggleTorch(); return;\n    case \"Chế độ im lặng\": toggleSilent(); return;\n    case \"Mở Camera\": launchApp(\"com.apple.camera\"); return;\n    case \"Chụp màn hình\": takeShot(); return;\n    case \"Khoá máy\": lockNow(); return;\n    case \"Mở app đang chọn\": run(); return;\n    default: if (!shown) openMenu(\"tap\"); else arm(); return;\n  }\n}\n\nfunction icon(it) {\n  var UIImage = cls(\"UIImage\");\n  if (it.symbol) return UIImage.systemImageNamed_(it.symbol);\n  return UIImage._applicationIconImageForBundleIdentifier_format_scale_(it.app, 2, Number(device.scale) || 3);\n}\n\nfunction build() {\n  var list = views(\"SBSystemApertureContainerView\") || [];\n  var win = list.length ? list[0].window() : null;\n  if (!win) { dlog(\"KHÔNG tìm thấy cửa sổ Dynamic Island để gắn menu\", true); return false; }\n  var b = win.bounds(), pct = Number(pref(\"position\")) || 63;\n  wheel = cls(\"UIView\").alloc().initWithFrame_([b[2] - 220, Math.round(b[3] * pct / 100) - 62, 220, 124]);\n  wheel.setUserInteractionEnabled_(false);\n  wheel.layer().setZPosition_(10001);\n  whenGone(wheel, \"setHidden:\", 1);\n  var white = cls(\"UIColor\").whiteColor();\n  function image(frame, alpha) {\n    var v = cls(\"UIImageView\").alloc().initWithFrame_(frame);\n    v.setContentMode_(1); v.setTintColor_(white); v.setAlpha_(alpha);\n    v.layer().setShadowOpacity_(0.7); v.layer().setShadowRadius_(3); v.layer().setShadowOffset_([0, 0]);\n    wheel.addSubview_(v);\n    return v;\n  }\n  var label = cls(\"UILabel\").alloc().initWithFrame_([0, 47, 170, 30]);\n  label.setTextAlignment_(2);\n  label.setFont_(cls(\"UIFont\").systemFontOfSize_(15));\n  label.setTextColor_(cls(\"UIColor\").systemYellowColor());\n  wheel.addSubview_(label);\n  ui = { prev: image([190, 8, 22, 22], 0.5), cur: image([180, 46, 32, 32], 1), next: image([190, 94, 22, 22], 0.5), label: label };\n  win.addSubview_(wheel);\n  return true;\n}\n\nfunction draw(direction) {\n  var list = items(), n = list.length;\n  if (noWrap()) index = Math.max(0, Math.min(n - 1, index));\n  else index = ((index % n) + n) % n;\n\n  if (direction) {\n    try {\n      var t = cls(\"CATransition\").animation();\n      t.setType_(\"push\"); t.setSubtype_(direction > 0 ? \"fromTop\" : \"fromBottom\"); t.setDuration_(0.16);\n      wheel.layer().addAnimation_forKey_(t, \"step\");\n    } catch (_) {}\n  }\n  var prevIdx = index - 1, nextIdx = index + 1;\n  if (noWrap()) {\n    ui.prev.setImage_(prevIdx >= 0 ? icon(list[prevIdx]) : null);\n    ui.next.setImage_(nextIdx < n ? icon(list[nextIdx]) : null);\n  } else {\n    ui.prev.setImage_(icon(list[(prevIdx + n) % n]));\n    ui.next.setImage_(icon(list[nextIdx % n]));\n  }\n  ui.cur.setImage_(icon(list[index]));\n  ui.label.setText_(list[index].label);\n}\n\nfunction close(reason) {\n  var was = shown;\n  shown = false; turn++; tapTurn++; lastPressAt = 0; slideAnchor = null;\n  if (wheel) { try { wheel.removeFromSuperview(); } catch (_) {} }\n  wheel = null; ui = null;\n  if (was) dlog(\"Đóng menu (lý do=\" + (reason || \"?\") + \")\", true);\n}\n\nfunction arm() {\n  var mine = ++turn;\n  var wait = Number(pref(\"idleClose\")) || 4.0;\n  after(wait, function () {\n    if (mine !== turn || !shown) return;\n    close(\"hết giờ chờ \" + wait + \"s\");\n  });\n}\n\nfunction run() {\n  var it = items()[index];\n  dlog(\"CHẠY mục index=\" + index + \" tên=\" + (it ? it.label : \"none\") + \" app=\" + (it && it.app ? it.app : \"-\"), true);\n  close(\"chạy mục\");\n  if (!it) return;\n  after(0.04, function () {\n    try {\n      var app = cls(\"UIApplication\").sharedApplication();\n      if (it.app) app.launchApplicationWithIdentifier_suspended_(it.app, false);\n      else if (it.symbol === \"flashlight.on.fill\") {\n        var f = cls(\"SBUIFlashlightController\").sharedInstance();\n        var lv = Number(f.level()) > 0 ? 0 : 4;\n        f.setLevel_(lv);\n        dlog(\"Đèn pin -> level=\" + lv, true);\n      } else if (it.symbol === \"camera.viewfinder\") {\n        after(0.25, function () { app.takeScreenshot(); dlog(\"Đã chụp màn hình\", true); });\n      } else if (it.symbol === \"lock.fill\") {\n        app._simulateLockButtonPress();\n        dlog(\"Đã khóa máy\", true);\n      }\n    } catch (e) { dlog(\"LỖI chạy mục: \" + e, true); }\n  });\n}\n\nfunction openMenu(source) {\n  if (shown) {\n    dlog(\"openMenu bỏ qua (menu đang mở, nguồn=\" + (source || \"?\") + \") -> gia hạn thời gian chờ\");\n    arm();\n    return;\n  }\n  logBudget = 0;\n  index = 0;\n  if (!build()) return;\n  shown = true;\n  openedAt = Date.now();\n  lastPressAt = 0;\n  slideAnchor = null;\n  draw(0);\n  arm();\n  dlog(\"MỞ menu (nguồn=\" + (source || \"?\") + \") tổng=\" + items().length + \" mục, đang chọn=\" + items()[0].label, true);\n}\n\nfunction step(d, source) {\n  if (!shown) { dlog(\"step(\" + d + \") bỏ qua vì menu đang đóng\"); return; }\n  var list = items(), old = index;\n  var next = index + d;\n  if (noWrap()) next = Math.max(0, Math.min(list.length - 1, next));\n  else next = ((next % list.length) + list.length) % list.length;\n  if (next === old) {\n    dlog(\"Chạm biên danh sách index=\" + index + \" (wrap=\" + !noWrap() + \", nguồn=\" + (source || \"?\") + \")\");\n    arm();\n    return;\n  }\n  index = next;\n  draw(d);\n  arm();\n  dlog(\"Chuyển mục \" + old + \"->\" + index + \" (\" + list[index].label + \") dir=\" + d + \" nguồn=\" + (source || \"?\"), true);\n}\n\nvar taps = 0, tapSerial = 0;\n\nfunction resolveTaps(count) {\n  taps = 0;\n  if (count === 1) perform(actionOf(\"tap1\", \"Mở menu\"));\n  else if (count === 2) perform(actionOf(\"tap2\", \"Mở app đang chọn\"));\n  else perform(actionOf(\"tap3\", \"Đèn pin\"));\n}\n\nfunction onLightPress(source) {\n  var now = Date.now();\n  if (now - lastLight < 160) {\n    dlog(\"lightPress bỏ qua (chống dội <160ms, nguồn=\" + source + \")\");\n    return;\n  }\n  lastLight = now;\n  if (now - ranAt < 600) {\n    dlog(\"lightPress bỏ qua (vừa chạy hành động \" + (now - ranAt) + \"ms trước, nguồn=\" + source + \")\");\n    return;\n  }\n  var first = actionOf(\"tap1\", \"Mở menu\");\n  if (!shown && first === \"Mở menu\") {\n    taps = 0; tapSerial++;\n    openMenu(\"lightPress/\" + source);\n    return;\n  }\n  if (shown) arm();\n  taps++;\n  var mine = ++tapSerial;\n  if (taps >= 3) { resolveTaps(3); return; }\n  var gap = (Number(pref(\"doubleTapMs\")) || 800) / 1000;\n  after(gap, function () {\n    if (mine !== tapSerial || !taps) return;\n    resolveTaps(taps);\n  });\n  dlog(\"lightPress lần \" + taps + \" (nguồn=\" + source + \") -> chờ thêm \" + gap + \"s\", true);\n}\n\nfunction nextItem(source) {\n  step(1, source || \"tapNext\");\n}\n\nfunction onHardPress(source) {\n  var now = Date.now();\n  if (downSerial > 0 && countedSerial === downSerial) {\n    dlog(\"hardPress BỎ QUA (\" + source + \") trùng cú bấm #\" + downSerial);\n    return;\n  }\n  if (now - lastAny < 120) {\n    dlog(\"hardPress BỎ QUA (\" + source + \") chống dội \" + (now - lastAny) + \"ms\");\n    return;\n  }\n  countedSerial = downSerial;\n  lastAny = now;\n  if (!shown) {\n    dlog(\"hardPress khi menu đóng (\" + source + \") -> mở menu\", true);\n    openMenu(\"hardPress/\" + source);\n    return;\n  }\n  if (now - openedAt < 450) {\n    dlog(\"hardPress BỎ QUA (chính cú bấm vừa mở menu \" + (now - openedAt) + \"ms trước)\");\n    return;\n  }\n  if (lastPressAt && now - lastPressAt <= 750) {\n    var gap = now - lastPressAt;\n    lastPressAt = 0; tapTurn++; ranAt = now;\n    dlog(\"BẤM MẠNH LẦN 2 (\" + source + \", cách lần 1=\" + gap + \"ms) -> CHẠY!\", true);\n    run();\n    return;\n  }\n  lastPressAt = now;\n  arm();\n  dlog(\"BẤM MẠNH LẦN 1 (\" + source + \") -> chờ lần 2 trong 750ms\", true);\n  if (flag(\"tapNext\", true)) {\n    var mine = ++tapTurn;\n    after(0.78, function () {\n      if (mine !== tapTurn || !shown) return;\n      lastPressAt = 0;\n      nextItem(\"tapNext(1-lần)\");\n    });\n  }\n}\n\nfunction passThrough() {\n  if (!enabled) return true;\n  try { return !!cls(\"SBLockScreenManager\").sharedInstance().isUILocked(); } catch (_) { return false; }\n}\n\nfunction parseDynamicButton(rawObj) {\n  var s = String(rawObj || \"\");\n  var stageM = s.match(/stage\\s*[:=]\\s*(\\d+)/i);\n  var stage = stageM ? parseInt(stageM[1], 10) : -1;\n  var phaseM = s.match(/phase\\s*[:=]\\s*([a-z]+)/i);\n  var phase = phaseM ? phaseM[1].toLowerCase() : \"\";\n  var touching = /isTouching\\s*[:=]\\s*(YES|1|true)/i.test(s);\n  var pos = null, posSrc = \"none\";\n  var posM = s.match(/position\\s*[:=]\\s*\\{\\s*([^,}]+)\\s*,\\s*([^}]+)\\s*\\}/i);\n  if (posM) {\n    var py = parseFloat(posM[2]);\n    if (!isNaN(py)) { pos = py; posSrc = \"pos\"; }\n  }\n  if (pos === null) {\n    var yM = s.match(/positionDelta\\s*[:=]\\s*\\{\\s*([^,}]+)\\s*,\\s*([^}]+)\\s*\\}/i);\n    if (yM) {\n      var dy = parseFloat(yM[2]);\n      if (!isNaN(dy)) { pos = dy; posSrc = \"delta\"; }\n    }\n  }\n  return { raw: s, stage: stage, phase: phase, touching: touching, pos: pos, posSrc: posSrc };\n}\n\nfunction handleSlideValue(pos, posSrc) {\n  if (!shown || pos === null) return;\n  var now = Date.now();\n  if (now - lastArm > 500) { lastArm = now; arm(); }\n  if (slideAnchor === null) {\n    slideAnchor = pos;\n    dlog(\"Đặt mốc vuốt anchor=\" + pos.toFixed(3) + \" (\" + posSrc + \")\");\n    return;\n  }\n  var unit = (Number(pref(\"slideStep\")) || 3) / 100;\n  var diff = pos - slideAnchor;\n  if (now - lastPosLog > 200) {\n    lastPosLog = now;\n    dlog(\"Vuốt \" + posSrc + \"=\" + pos.toFixed(3) + \" anchor=\" + slideAnchor.toFixed(3) + \" diff=\" + diff.toFixed(3) + \" unit=\" + unit.toFixed(2));\n  }\n  if (Math.abs(diff) < unit || now - lastSlide < 90) return;\n  var dir = diff > 0 ? 1 : -1;\n  lastSlide = now;\n  slideAnchor += dir * unit;\n  if (flag(\"reverse\", false)) dir = -dir;\n  step(dir, \"vuốt\");\n}\n\nfunction onDynamicEvent(event) {\n  var s = String(event);\n  var m = s.match(/dynamicButtonForDispatch:\\s*(<[^>]*>[^>]*>|[^\\n]*)/);\n  var info = parseDynamicButton(m ? m[1] : s);\n  dlog(\"sendEvent(16) stage=\" + info.stage + \" phase=\" + info.phase + \" touch=\" + info.touching + \" \" + info.posSrc + \"=\" + (info.pos === null ? \"null\" : info.pos.toFixed(3)) + \" shown=\" + shown);\n  if (info.stage !== 1 && info.stage !== 2) return;\n  if (info.phase === \"began\") {\n    onLightPress(\"sendEvent\");\n    slideAnchor = info.pos;\n  } else if (info.phase === \"changed\" || info.phase === \"stationary\") {\n    handleSlideValue(info.pos, info.posSrc);\n  } else {\n    dlog(\"Kết thúc chạm stage=\" + info.stage + \" phase=\" + info.phase + \" -> xoá mốc vuốt\");\n    slideAnchor = null;\n  }\n}\n\nvar win = hook(\"UIWindow\", \"sendEvent:\", function (self, orig, event) {\n  orig();\n  try {\n    if (Number(event.type()) !== 16) return;\n    if (passThrough() || !useLightControl()) return;\n    onDynamicEvent(event);\n  } catch (e) { dlog(\"LỖI sendEvent: \" + e, true); }\n});\n\nhook(RECOG, \"_shouldReceiveDynamicButton:\", function (self, orig, button) {\n  var answer = orig();\n  if (passThrough() || !useLightControl()) return answer;\n  var info = parseDynamicButton(button);\n  dlog(\"shouldReceive stage=\" + info.stage + \" phase=\" + info.phase + \" touch=\" + info.touching + \" -> \" + answer);\n  if ((info.stage === 1 || info.stage === 2) && info.phase === \"began\") onLightPress(\"shouldReceive\");\n  return answer;\n});\n\nhook(HW, \"_handleButtonDownAtTimestamp:isAccessibilityEvent:\", function (self, orig, ts, isAcc) {\n  downSerial++;\n  if (!passThrough()) dlog(\"hwDown #\" + downSerial + \" ts=\" + ts + \" isAcc=\" + isAcc + \" shown=\" + shown, true);\n  orig();\n});\nhook(HW, \"_handleButtonUpAtTimestamp:forDownTimestamp:isAccessibilityEvent:\", function (self, orig, ts, downTs, isAcc) {\n  if (!passThrough()) dlog(\"hwUp #\" + downSerial + \" dt=\" + (Number(ts) - Number(downTs)), true);\n  orig();\n});\n\nvar a = hook(ACT, \"activateForGesture:atMachAbsoluteTime:pressDuration:suppressionOptions:\", function (self, orig, gesture, at, duration) {\n  if (passThrough()) { dlog(\"activateForGesture passThrough (khóa/tắt)\"); orig(); return; }\n  dlog(\"CHẶN activateForGesture gesture=\" + gesture + \" duration=\" + duration + \" mode=\" + (useLightControl() ? \"light\" : \"vol\"), true);\n  if (useLightControl()) onHardPress(\"activate\");\n  else onHardPress(\"activate-volmode\");\n  return null;\n});\nhook(ACT, \"prepareForGesture:forAppBundleID:atMachAbsoluteTime:suppressionOptions:\", function (self, orig, gesture, bid) {\n  if (passThrough()) { orig(); return; }\n  dlog(\"CHẶN prepareForGesture gesture=\" + gesture + \" bid=\" + String(bid || \"\"));\n  return null;\n});\nvar b = hook(ACT, \"_launchCaptureApp\", function (self, orig) {\n  if (passThrough()) { orig(); return; }\n  dlog(\"CHẶN _launchCaptureApp\", true);\n  return null;\n});\n\nfunction onVolume(d) {\n  return function (self, orig) {\n    if (!enabled || !shown) { orig(); return; }\n    dlog(\"Nút Âm lượng \" + (d < 0 ? \"TĂNG\" : \"GIẢM\") + \" -> chọn mục\", true);\n    step(d, \"volume\");\n    return null;\n  };\n}\nvar up = hook(\"SBVolumeControl\", \"increaseVolume\", onVolume(-1));\nvar down = hook(\"SBVolumeControl\", \"decreaseVolume\", onVolume(1));\nvolume = !!(up && down);\n\ndlog(\"v1.5 sẵn sàng | window=\" + !!win + \" activate=\" + !!a + \" launch=\" + !!b + \" tap1=\" + String(pref(\"tap1\") || \"Mở menu\") + \" tap2=\" + String(pref(\"tap2\") || \"Mở app đang chọn\") + \" tap3=\" + String(pref(\"tap3\") || \"Đèn pin\") + \" slideStep=\" + (Number(pref(\"slideStep\")) || 3) + \" wrap=\" + !noWrap(), true);\nonPrefs(function () {\n  logBudget = 0;\n  dlog(\"Đổi cài đặt: tap1=\" + String(pref(\"tap1\")) + \" tap2=\" + String(pref(\"tap2\")) + \" tap3=\" + String(pref(\"tap3\")) + \" slideStep=\" + (Number(pref(\"slideStep\")) || 3) + \" wrap=\" + !noWrap(), true);\n  close(\"đổi cài đặt\");\n});\nonSwitch(function (s) {\n  enabled = !!s;\n  dlog(\"Công tắc: \" + (enabled ? \"BẬT\" : \"TẮT\"), true);\n  if (!enabled) close(\"tắt tweak\");\n});\n"
+}

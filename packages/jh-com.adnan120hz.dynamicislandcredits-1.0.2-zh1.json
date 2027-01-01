@@ -1,0 +1,45 @@
+{
+ "id": "com.adnan120hz.dynamicislandcredits",
+ "name": "灵动岛图片出处",
+ "version": "1.0.2-zh1",
+ "author": "Adnan · 007over汉化",
+ "description": "灵动岛图片系列插件的作者、图片出处与测试人员说明，打开设置即可阅读；本身不改变任何显示。",
+ "section": "状态栏",
+ "prefs": [
+  {
+   "key": "showCredits",
+   "title": "在下方查看图片出处",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "kind": "note",
+   "title": "灵动岛图片系列作者：Adnan（adnan120hz）。"
+  },
+  {
+   "kind": "note",
+   "title": "Notification Frosted Beta 测试：xFestival。"
+  },
+  {
+   "kind": "note",
+   "title": "Naruto 图片出处：https://share.google/lBSzq1CBAxlK7s8Hn"
+  },
+  {
+   "kind": "note",
+   "title": "Upin Ipin 图片出处：https://share.google/Z68IYaPVyNIRoVR9j"
+  },
+  {
+   "kind": "note",
+   "title": "其他图片为本源自制。"
+  },
+  {
+   "kind": "note",
+   "title": "机制参考 LSNguyen 的仓库学习（只学不抄代码）：https://github.com/nguyenls3005-cell/repo"
+  },
+  {
+   "kind": "note",
+   "title": "LSNguyen 的 jinsb 源：https://raw.githubusercontent.com/nguyenls3005-cell/repo/main/public/"
+  }
+ ],
+ "script": "// Dynamic Island Credits 1.0.2 by Adnan (adnan120hz). Info only, changes nothing.\nlog(\"Dynamic Island Credits: info only\");\n"
+}

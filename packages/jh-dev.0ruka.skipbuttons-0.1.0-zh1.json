@@ -1,0 +1,74 @@
+{
+ "id": "dev.0ruka.skipbuttons",
+ "name": "音量键切歌",
+ "version": "0.1.0-zh1",
+ "author": "Jamie · 007over汉化",
+ "description": "播放音乐时长按音量键切换上/下一首，短按维持原本调整音量。支持屏幕关闭与锁屏，并避开截图、关机、SOS、相机快门、响铃、通话与闹钟。",
+ "section": "手势",
+ "prefs": [
+  {
+   "kind": "note",
+   "title": "切歌行为"
+  },
+  {
+   "key": "hold",
+   "title": "长按多久切歌（秒）",
+   "kind": "slider",
+   "default": 0.45,
+   "min": 0.2,
+   "max": 1.2,
+   "step": 0.05
+  },
+  {
+   "key": "swap",
+   "title": "交换上/下",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "repeat",
+   "title": "长按连续切下一首",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "haptic",
+   "title": "震动反馈",
+   "kind": "choice",
+   "default": "轻",
+   "options": [
+    "关闭",
+    "轻",
+    "中",
+    "强"
+   ]
+  },
+  {
+   "kind": "note",
+   "title": "触发条件"
+  },
+  {
+   "key": "paused",
+   "title": "暂停时也能切歌",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "screenoff",
+   "title": "仅息屏时使用",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "组合键"
+  },
+  {
+   "key": "both",
+   "title": "同时按两个音量键播放/暂停",
+   "kind": "switch",
+   "default": false
+  }
+ ],
+ "script": "// 汉化：choice 中文新值映射回脚本逻辑值，旧值直通（双值兼容）\ntry{var __zhO=pref;pref=function(k){var v=__zhO(k);var m={\"haptic\": {\"关闭\": \"Off\", \"轻\": \"Light\", \"中\": \"Medium\", \"强\": \"Heavy\"}};return (m[k]&&m[k][v]!==undefined)?m[k][v]:v;};}catch(e){}\n// 汉化：choice 中文新值映射回原值，旧值直通（双值兼容）\ntry{var __zhO=pref;pref=function(k){var v=__zhO(k);var m={\"haptic\": {\"关闭\": \"Off\", \"轻\": \"Light\", \"中\": \"Medium\", \"强\": \"Heavy\"}};return (m[k]&&m[k][v]!==undefined)?m[k][v]:v;};}catch(e){}\n// SkipButtons for jinsb, iOS 27: hold volume buttons to skip tracks while media plays.\n// Short presses replay press+release on up so holds never nudge volume or trigger key repeat.\n//\n// iOS 27.0 SpringBoard runs stock guards (bandits, PrototypeController, SystemAperture, transient overlays,\n// lock-screen handlers, switcher, hardwareButtonService, SBSoundController, physical-button scene overrides\n// such as Camera shutter, and legacy appsRegisteredForVolumeEvents) inside SBVolumeHardwareButtonActions\n// _handleVolumeButtonDownForIncrease:modifiers: before calling SBVolumeControl handleVolumeButtonWithType:down:\n// (102 = up, 103 = down). Hooking there inherits every stock guard; explicit checks below also protect\n// direct callers and combos (Side + Volume screenshot/shutdown, SOS, calls, alarms, ringer).\n//\n// In iOS 27.0 -[SBMediaController changeTrack:eventSource:] uses 1 = previous, 2 = next\n// (verified via handleKeyboardUsagePair:down:senderID:eventSource: and beginSeek:/endSeek:).\nconst VERSION = \"0.1.0\";\nconst PRESS_UP = 102, PRESS_DOWN = 103;\nconst TRACK_PREV = 1, TRACK_NEXT = 2, REPEAT_SEC = 1.2;\nconst BLOCKED_CATS = { Alarm: 1, Ringtone: 1, RingtonePreview: 1, PhoneCall: 1, TTYCall: 1, VoiceCommand: 1 };\nconst HAPTIC_STYLE = { Light: 0, Medium: 1, Heavy: 2 };\nconst clampHold = v => { const n = Number(v); return Number.isFinite(n) ? Math.min(1.0, Math.max(0.3, n)) : 0.45; };\nconst trackFor = (btn, swap) => ((btn === PRESS_UP) !== !!swap) ? TRACK_NEXT : TRACK_PREV;\n\n// Pure state machine so tests drive every press/release/repeat/chord/cancel sequence directly.\nfunction createMachine() {\n  const st = { token: 0, phase: \"idle\", btn: 0, upDown: false, downDown: false, replaying: false, dir: 0 };\n  const setDown = (b, d) => { if (b === PRESS_UP) st.upDown = d; else st.downDown = d; };\n  const clear = () => { st.token++; st.phase = \"idle\"; st.btn = 0; st.upDown = false; st.downDown = false; st.dir = 0; };\n  return {\n    state: st,\n    reset: clear,\n    shouldSuppressDelta: () => st.phase !== \"idle\" && !st.replaying,\n    onCancel() {\n      if (st.phase === \"idle\") return { action: \"pass\" };\n      clear();\n      return { action: \"cancel\" };\n    },\n    onButton(type, down, ctx) {\n      if ((type !== PRESS_UP && type !== PRESS_DOWN) || st.replaying) return { action: \"pass\" };\n      if (down) {\n        if (st.phase === \"idle\") {\n          if (!ctx.canIntercept) return { action: \"pass\" };\n          st.token++; st.phase = \"pending\"; st.btn = type; setDown(type, true); st.dir = trackFor(type, ctx.swap);\n          return { action: \"suppress\", scheduleHold: { token: st.token, delay: clampHold(ctx.hold) } };\n        }\n        if (st.phase === \"pending\" && type !== st.btn) {\n          if (ctx.both && ctx.canStillSkip && !ctx.comboBlocked) {\n            st.token++; st.phase = \"chord\"; setDown(type, true);\n            return { action: \"togglePlayPause\", haptic: true };\n          }\n          // Opposite button without chord: replay first tap so neither press is lost.\n          const prev = st.btn;\n          if (!ctx.canIntercept) { clear(); return { action: \"replayAndPass\", replayType: prev }; }\n          st.token++; st.phase = \"pending\"; st.btn = type; setDown(type, true); st.dir = trackFor(type, ctx.swap);\n          return { action: \"replayAndHold\", replayType: prev, scheduleHold: { token: st.token, delay: clampHold(ctx.hold) } };\n        }\n        setDown(type, true);\n        return { action: \"suppress\" };\n      }\n      if (st.phase === \"idle\") return { action: \"pass\" };\n      setDown(type, false);\n      if (st.phase === \"pending\") {\n        if (type !== st.btn) return { action: \"suppress\" };\n        clear();\n        return ctx.comboBlocked ? { action: \"suppress\" } : { action: \"replay\", replayType: type };\n      }\n      if (!st.upDown && !st.downDown) clear();\n      return { action: \"suppress\" };\n    },\n    onTimer(token, ctx) {\n      if (token !== st.token) return { action: \"noop\" };\n      if (st.phase === \"pending\") {\n        if (!ctx.canStillSkip || ctx.comboBlocked) { clear(); return { action: \"noop\" }; }\n        st.phase = \"skipping\";\n        return { action: \"skip\", dir: st.dir, haptic: true, scheduleRepeat: ctx.repeat ? { token: st.token, delay: REPEAT_SEC } : null };\n      }\n      if (st.phase === \"skipping\" && ctx.canStillSkip && !ctx.comboBlocked && ctx.repeat) {\n        return { action: \"skip\", dir: st.dir, haptic: true, scheduleRepeat: { token: st.token, delay: REPEAT_SEC } };\n      }\n      return { action: \"noop\" };\n    }\n  };\n}\n\n// -------- SpringBoard adapter --------\nconst has = (o, s) => !!o && !!o.respondsToSelector_(s);\nconst ask = (o, s) => has(o, s) ? o[s]() : null;\nconst kvc = (o, k) => { try { return o ? o.valueForKey_(k) : null; } catch (_) { return null; } };\nconst shared = n => { const c = cls(n); return c ? (ask(c, \"sharedInstance\") || ask(c, \"sharedInstanceIfExists\")) : null; };\nconst grActive = gr => { const s = has(gr, \"state\") ? Number(gr.state()) : 0; return s === 1 || s === 2 || s === 3; };\nconst nonEmpty = o => Array.isArray(o) ? o.length > 0 : (!!o && has(o, \"count\") && Number(o.count()) > 0);\n\nlet on = true, hapticGen = null, hapticStyle = -1, logged = {};\nlet cfg = { hold: 0.45, swap: false, paused: false, repeat: false, haptic: \"Medium\", both: false, screenoff: false };\nconst logOnce = (k, ...a) => { if (!logged[k]) { logged[k] = 1; log(\"SkipButtons:\", ...a); } };\nconst machine = createMachine();\n\nfunction loadPrefs() {\n  const h = pref(\"haptic\");\n  cfg = {\n    hold: clampHold(pref(\"hold\")), swap: !!pref(\"swap\"), paused: !!pref(\"paused\"), repeat: !!pref(\"repeat\"),\n    haptic: (typeof h === \"string\" && (h in HAPTIC_STYLE || h === \"Off\")) ? h : \"Medium\",\n    both: !!pref(\"both\"), screenoff: !!pref(\"screenoff\")\n  };\n}\n\nfunction playHaptic() {\n  const style = HAPTIC_STYLE[cfg.haptic];\n  if (style === undefined) return;\n  try {\n    const C = cls(\"UIImpactFeedbackGenerator\");\n    if (!C) return;\n    if (!hapticGen || hapticStyle !== style) { hapticGen = C.alloc().initWithStyle_(style); hapticStyle = style; }\n    if (has(hapticGen, \"prepare\")) hapticGen.prepare();\n    hapticGen.impactOccurred();\n  } catch (e) { logOnce(\"haptic\", String(e)); }\n}\n\nfunction isComboOrSystemBlocked(vc) {\n  const app = cls(\"UIApplication\") ? cls(\"UIApplication\").sharedApplication() : null;\n  if (app) {\n    const lock = ask(app, \"lockHardwareButton\");\n    if (has(lock, \"isButtonDown\") && lock.isButtonDown()) return true;\n    const vb = ask(app, \"volumeHardwareButton\");\n    if (vb) {\n      if (grActive(kvc(vb, \"_screenshotGestureRecognizer\")) || grActive(kvc(vb, \"_shutdownGestureRecognizer\"))) return true;\n      if (nonEmpty(kvc(ask(vb, \"buttonActions\"), \"_volumePressBandits\"))) return true;\n    }\n    if (nonEmpty(ask(app, \"appsRegisteredForVolumeEvents\"))) return true;\n    const ov = ask(app, \"physicalButtonSceneOverrideManager\");\n    // isTargetingButton:withConfigurationIdentifier: is objc_direct in iOS 27; inspect the active request ivars directly.\n    if (ov && (kvc(ov, \"_volumeUpButtonRequest\") || kvc(ov, \"_volumeDownButtonRequest\"))) return true;\n    const ringer = ask(app, \"ringerControl\") || kvc(vc, \"_ringerControl\");\n    // isRingerHUDVisible is objc_direct in iOS 27; both the HUD VC and Dynamic Island element ivars are nil when hidden.\n    if (ringer && (kvc(ringer, \"_ringerHUDViewController\") || kvc(ringer, \"_ringerAlertElement\"))) return true;\n  }\n  const sos = shared(\"SBSOSEventHandler\");\n  if (has(sos, \"isSOSActive\") && sos.isSOSActive()) return true;\n  const snd = shared(\"SBSoundController\");\n  if (has(snd, \"isPlayingAnySound\") && snd.isPlayingAnySound()) return true;\n  const tel = kvc(vc, \"_telephonyManager\") || ask(cls(\"SBTelephonyManager\"), \"sharedTelephonyManager\");\n  if (tel && ((has(tel, \"callCount\") && Number(tel.callCount()) > 0) || !!ask(tel, \"inCall\")\n    || !!ask(tel, \"incomingCallExists\") || !!ask(tel, \"activeCallExists\") || !!ask(tel, \"outgoingCallExists\"))) return true;\n  const conf = kvc(vc, \"_conferenceManager\") || shared(\"SBConferenceManager\");\n  if (conf && (!!ask(conf, \"activeFaceTimeCallExists\") || !!ask(conf, \"faceTimeInvitationExists\"))) return true;\n  const av = kvc(vc, \"_avCache\");\n  if (has(av, \"activeCategoryName\") && BLOCKED_CATS[String(av.activeCategoryName() || \"\")]) return true;\n  return false;\n}\n\nfunction isMediaEligible() {\n  const mc = shared(\"SBMediaController\");\n  if (!mc) return false;\n  if (has(mc, \"isPlaying\") && mc.isPlaying()) return true;\n  return cfg.paused && has(mc, \"isPaused\") && !!mc.isPaused();\n}\n\nfunction isScreenEligible() {\n  if (!cfg.screenoff) return true;\n  const bl = ask(cls(\"SBBacklightController\"), \"sharedInstanceForMainDisplayIfExists\");\n  return has(bl, \"screenIsOn\") && !bl.screenIsOn();\n}\n\nfunction snapshot(vc) {\n  const comboBlocked = isComboOrSystemBlocked(vc);\n  const ok = on && !comboBlocked && isScreenEligible() && isMediaEligible();\n  return { hold: cfg.hold, swap: cfg.swap, repeat: cfg.repeat, both: cfg.both, comboBlocked, canStillSkip: ok, canIntercept: ok };\n}\n\nfunction replayPress(orig, type) {\n  machine.state.replaying = true;\n  try { orig(type, 1); orig(type, 0); } finally { machine.state.replaying = false; }\n}\n\nfunction armTimer(spec, vc) {\n  after(spec.delay, () => {\n    try {\n      if (!on || spec.token !== machine.state.token) return;\n      const res = machine.onTimer(spec.token, snapshot(vc));\n      if (res.action === \"skip\") runAction(res, vc, null, 0, 0);\n    } catch (e) { machine.reset(); logOnce(\"timer\", String(e)); }\n  });\n}\n\nfunction runAction(res, vc, orig, type, down) {\n  if (res.action === \"pass\") return orig(type, down);\n  if (res.action === \"suppress\") { if (res.scheduleHold) armTimer(res.scheduleHold, vc); return; }\n  if (res.action === \"replay\") { replayPress(orig, res.replayType); return; }\n  if (res.action === \"replayAndPass\") { replayPress(orig, res.replayType); return orig(type, down); }\n  if (res.action === \"replayAndHold\") { replayPress(orig, res.replayType); if (res.scheduleHold) armTimer(res.scheduleHold, vc); return; }\n  const mc = shared(\"SBMediaController\");\n  if (res.action === \"togglePlayPause\" && has(mc, \"togglePlayPauseForEventSource:\")) mc.togglePlayPauseForEventSource_(0);\n  if (res.action === \"skip\" && has(mc, \"changeTrack:eventSource:\")) mc.changeTrack_eventSource_(res.dir, 0);\n  if (res.haptic) playHaptic();\n  if (res.scheduleRepeat) armTimer(res.scheduleRepeat, vc);\n}\n\nif (cls(\"SBVolumeControl\") && cls(\"SBMediaController\")) {\n  hook(\"SBVolumeControl\", \"handleVolumeButtonWithType:down:\", (self, orig, type, down) => {\n    if (!on) return orig(type, down);\n    try {\n      return runAction(machine.onButton(Number(type), !!down, snapshot(self)), self, orig, type, down);\n    } catch (e) { machine.reset(); logOnce(\"button\", String(e)); return orig(type, down); }\n  });\n  hook(\"SBVolumeControl\", \"changeVolumeByDelta:\", (self, orig, delta) => {\n    if (!on) return orig(delta);\n    try { if (machine.shouldSuppressDelta()) return; return orig(delta); }\n    catch (e) { machine.reset(); logOnce(\"delta\", String(e)); return orig(delta); }\n  });\n  if (cls(\"SBVolumeHardwareButtonActions\")) {\n    hook(\"SBVolumeHardwareButtonActions\", \"cancelVolumePress\", (self, orig) => {\n      try { machine.onCancel(); } catch (e) { machine.reset(); logOnce(\"cancel\", String(e)); }\n      return orig();\n    });\n  }\n  loadPrefs();\n  onPrefs(loadPrefs);\n  onSwitch(v => { on = !!v; if (!on) machine.reset(); loadPrefs(); });\n  log(\"SkipButtons\", VERSION, \"ready\");\n} else {\n  logOnce(\"missing\", \"SBVolumeControl or SBMediaController missing; leaving volume buttons stock\");\n}\n"
+}

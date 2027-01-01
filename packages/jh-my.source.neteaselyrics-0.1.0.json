@@ -1,0 +1,21 @@
+{
+ "id": "my.source.neteaselyrics",
+ "name": "网易云歌词源",
+ "version": "0.1.0",
+ "author": "QQ127",
+ "description": "从网易云音乐读取当前歌词的探测版：把网易云当前高亮歌词写入 jinsb 日志，供后续灵动岛显示使用。",
+ "section": "灵动岛",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "启用歌词读取",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "kind": "note",
+   "title": "探测版只把读到的歌词写入 jinsb 日志，不显示到灵动岛；请先注入网易云音乐并播放。"
+  }
+ ],
+ "script": "// 网易云歌词源 - 探测版\n// 只读取网易云当前高亮歌词并写入 jinsb 日志，不修改网易云界面或系统播放信息。\nconst VERSION = \"0.1.0\";\nconst PLAYER_CLASS = \"NMPlayerManager\";\nconst PLAYER_SELECTOR = \"setHighlightedLyricIndex:\";\n\nfunction can(o, sel) {\n  try { return !!(o && o.respondsToSelector_(sel)); } catch (e) { return false; }\n}\nfunction classHas(name, sel) {\n  try {\n    const C = cls(name);\n    return !!(C && C.instancesRespondToSelector_(sel));\n  } catch (e) {\n    return false;\n  }\n}\nfunction call(o, sel) {\n  try { return o && o.call(sel); } catch (e) { return undefined; }\n}\nfunction appVersion() {\n  try {\n    const bundleClass = cls(\"NSBundle\");\n    if (!bundleClass || !bundleClass.respondsToSelector_(\"mainBundle\")) return \"?\";\n    const bundle = call(bundleClass, \"mainBundle\");\n    if (!bundle || !can(bundle, \"infoDictionary\")) return \"?\";\n    const info = call(bundle, \"infoDictionary\");\n    if (!info) return \"?\";\n    const v = info[\"CFBundleShortVersionString\"] || info.CFBundleShortVersionString || info[\"CFBundleVersion\"];\n    return v === undefined || v === null ? \"?\" : String(v);\n  } catch (e) {\n    return \"?\";\n  }\n}\nfunction toArray(v) {\n  if (!v) return [];\n  if (Array.isArray(v)) return v;\n  const out = [];\n  try {\n    const n = typeof v.count === \"number\" ? v.count :\n      (typeof v.count === \"function\" ? v.count() : 0);\n    for (let i = 0; i < n; i++) {\n      out.push(typeof v.objectAtIndex_ === \"function\" ? v.objectAtIndex_(i) : v[i]);\n    }\n  } catch (e) {}\n  return out;\n}\nfunction itemText(item, sel) {\n  if (!item) return \"\";\n  if (typeof item === \"string\") return item;\n  if (can(item, sel)) {\n    const v = call(item, sel);\n    if (v !== undefined && v !== null) return String(v);\n  }\n  if (typeof item[sel] === \"string\") return item[sel];\n  return \"\";\n}\n\nlet lastSig = \"\";\nlet lastErr = \"\";\nlet lastErrAt = 0;\nfunction logError(where, e) {\n  const msg = String(e);\n  const now = Date.now();\n  if (msg === lastErr && now - lastErrAt < 10000) return;\n  lastErr = msg;\n  lastErrAt = now;\n  log(\"网易云歌词探测 异常 \" + where + \": \" + msg);\n}\n\nfunction onLyricIndex(self, orig, index) {\n  if (pref(\"enabled\")) {\n    try {\n      const i = Number(index);\n      if (isFinite(i) && i >= 0) {\n        const model = can(self, \"lyricModel\") ? call(self, \"lyricModel\") : null;\n        const list = model && can(model, \"lyricList\") ? call(model, \"lyricList\") : null;\n        const items = toArray(list);\n        if (i < items.length) {\n          const item = items[i];\n          const origin = itemText(item, \"lyric\");\n          const translated = itemText(item, \"translatedLyric\");\n          const romaji = itemText(item, \"romajiLyric\");\n          const sig = i + \"\\u0001\" + origin + \"\\u0001\" + translated + \"\\u0001\" + romaji;\n          if (sig !== lastSig) {\n            lastSig = sig;\n            log(\"网易云歌词探测 索引=\" + i +\n                \" 原=\" + (origin || \"（空）\") +\n                \" 译=\" + (translated || \"（空）\") +\n                \" 罗马=\" + (romaji || \"（空）\"));\n          }\n        }\n      }\n    } catch (e) {\n      logError(\"读取歌词\", e);\n    }\n  }\n  return orig();\n}\n\nlet installed = false;\nfunction tryInstall() {\n  if (installed) return true;\n  if (!classHas(PLAYER_CLASS, PLAYER_SELECTOR)) return false;\n  installed = hook(PLAYER_CLASS, PLAYER_SELECTOR, onLyricIndex);\n  if (installed) log(\"网易云歌词探测 挂钩成功\");\n  return installed;\n}\n\nlog(\"网易云歌词探测 v\" + VERSION + \" 启动 iOS \" + device.system + \" 版本=\" + appVersion());\n\nif (!tryInstall()) {\n  let waited = 0;\n  const stop = every(3, () => {\n    waited += 3;\n    if (tryInstall()) {\n      stop();\n      return;\n    }\n    if (waited === 9) log(\"网易云歌词探测 等待 NMPlayerManager 加载…\");\n    if (waited === 60) log(\"网易云歌词探测 60 秒内仍未找到 NMPlayerManager.setHighlightedLyricIndex:，继续等待\");\n  });\n}\n"
+}

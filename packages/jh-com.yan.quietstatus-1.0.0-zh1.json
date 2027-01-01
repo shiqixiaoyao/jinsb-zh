@@ -1,0 +1,10 @@
+{
+ "id": "com.yan.quietstatus",
+ "name": "安静状态栏",
+ "version": "1.0.0-zh1",
+ "author": "Yan · 007over汉化",
+ "description": "⚠️注意 · 关闭状态栏返回上个 App 的胶囊，并关闭 20%/10% 低电量提醒弹窗。无设置，启用就生效，关闭即恢复。",
+ "section": "状态栏",
+ "prefs": [],
+ "script": "// QuietStatus - 关闭返回胶囊 + 关闭低电量提醒（iOS 27.0.1）\n// 无设置：启用就生效，关闭恢复。\n//\n// 返回胶囊：iOS 通过 SBDeviceApplicationSceneStatusBarBreadcrumbProvider\n// 的类方法决定是否创建“返回上个 App”的状态栏胶囊，强制返回 NO，\n// 与系统 SBNeverBreadcrumb 隐藏设置走同一条路。\n//\n// 低电量提醒：拦截 SBAlertItemsController 激活低电量类弹窗，\n// 并阻断 SBLowPowerAlertItem 的电量触发入口（若该类存在）。\n\nlet on = true;\nlet turns = [];\n\nfunction apply() {\n  // 返回胶囊\n  try {\n    turns.push(always(\"+SBDeviceApplicationSceneStatusBarBreadcrumbProvider\",\n      \"_shouldAddBreadcrumbToActivatingSceneEntity:sceneHandle:withTransitionContext:\", 0));\n  } catch (e) { log(\"breadcrumb always failed: \" + e); }\n\n  // 低电量弹窗触发入口\n  try {\n    if (cls(\"SBLowPowerAlertItem\")) {\n      turns.push(always(\"+SBLowPowerAlertItem\", \"setBatteryLevel:\", 0));\n    }\n  } catch (e) { log(\"lowpower always failed: \" + e); }\n\n  log(\"started breadcrumbProvider=\" + !!cls(\"SBDeviceApplicationSceneStatusBarBreadcrumbProvider\") +\n      \" lowPowerItem=\" + !!cls(\"SBLowPowerAlertItem\") +\n      \" alertController=\" + !!cls(\"SBAlertItemsController\"));\n}\n\n// 兜底：低电量弹窗若仍被创建，在激活前拦下\nhook(\"SBAlertItemsController\", \"activateAlertItem:\", (self, orig, item) => {\n  if (on && item) {\n    const name = String(item.class());\n    if (name.indexOf(\"LowPower\") >= 0 || name.indexOf(\"LowBattery\") >= 0) {\n      log(\"blocked low battery alert: \" + name);\n      return;\n    }\n  }\n  return orig(item);\n});\n\napply();\n\nonSwitch(enabled => {\n  on = enabled;\n  for (const turn of turns) { try { turn(enabled); } catch (e) {} }\n  log(enabled ? \"on\" : \"off\");\n});\n"
+}

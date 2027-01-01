@@ -1,10 +1,10 @@
 # jinsb 插件源汉化合集
 
-11 个 jinsb 插件源 + jinsb 内置插件、共 **410 个插件**（去重后）的简体中文汉化版。2027-01-01 抓取各上游源当日版本汉化（源更新很快，包数比研究报告时已多：Jond_ie 11→15、Mr-P0tat00 14→15、Lober26 1→5）。
+11 个 jinsb 插件源 + jinsb 内置插件、共 **427 个插件**（去重后）的简体中文汉化版。2027-01-01 抓取各上游源当日版本汉化（源更新很快，包数比研究报告时已多：Jond_ie 11→15、Mr-P0tat00 14→15、Lober26 1→5）。
 
 ## 结构
 
-- `combined/` — **合集源（推荐）**：一个 `repo.json` + `packages/` 410 个包文件，加一个源地址即可。已发布：https://shiqixiaoyao.github.io/jinsb-zh/repo.json
+- `combined/` — **合集源（推荐）**：一个 `repo.json` + `packages/` 427 个包文件，加一个源地址即可。已发布：https://shiqixiaoyao.github.io/jinsb-zh/repo.json
 - `<源名>/` — 11 个分源汉化版 + `builtin/` 内置源汉化版，结构与上游一致（文件式源为 `repo.json` + `packages/`；lober26、arctic 上游是内嵌式，汉化版保持内嵌）。
 - `original/` — 抓取的原始文件（未改动）；`translations/` — 逐源翻译表；`fetch.py` / `extract.py` / `build.py` / `verify.py` — 抓取、抽取、构建、校验脚本，上游更新后可重跑（新包需补翻译表）。
 
@@ -47,7 +47,7 @@ Skylo 新增 Shimeji（桌面宠物）0.12，汉化版已加入合集（55 → 5
 |---|---|---|
 | jond-ie | 15 | AppData、FaceSkip、PullOver Pro、Triggr Lite 等，质量最高 |
 | mr-potat00 | 15 | Cask 3 滚动动画 ×10、DuoBar、Gravity Lite 等 |
-| skylo | 6（合集另同步新增 Shimeji） | Atria Lite、ClearDock、Now Playing、Shimeji（桌面宠物）等美化；上游已下架 Now Playing，合集按用户选择保留 |
+| skylo | 6（合集另同步新增 Shimeji） | Atria Lite、ClearDock、Now Playing、Shimeji（桌面宠物）等美化；上游已下架 ClearDock/GridSize/Now Playing，合集按惯例保留现有汉化版 |
 | alaa | 6 | ArcDock、MilkyWay Pro、SwitcherStyle 等 |
 | lober26 | 5 | DuoBar Ring/Capsule、AniTime 等（俄语源） |
 | zyn | 3 | NoIslandActivities、NoTodayView、AppData |
@@ -69,3 +69,5 @@ Skylo 新增 Shimeji（桌面宠物）0.12，汉化版已加入合集（55 → 5
 2027-01-01 新增 John Herry 源（minhdepzai11200-hash/John-Herry-Repo，407 个插件）：与合集重复 53 个未加，其余 354 个汉化（名称/描述/设置项/选项）后加入，合集 56 → 410 个。
 
 2027-01-01 自制插件「Dock 透明度（pan 定制）」已按用户要求移除，合集回到 410 个。
+
+2027-01-01 晚同步上游：John Herry 新增 17 个汉化加入（灵动岛图片出处、灵动岛液态玻璃、相机键菜单、悬浮聊天、安静状态栏、2027 新年快乐、Dock 图标跳动、迷你横条、解锁转场·CRT、粒子飘落、按 App 规则、音量键切歌、锁屏音乐波浪、灵动岛歌词、网易云歌词源、QQ音乐歌词源、防拉群），已有 11 个更新到新版（微信防撤回+ 3.3、控制中心 iOS 18 1.7.10、动态彩色边框 0.1.2、iPad 悬浮 Dock 0.1.7、法语日期与时间 1.1.5、法语时钟 1.2.5、按 App 设置角标颜色 1.3.2-zh1、电池条 1.1.6-zh1、隐藏底栏 FR 1.0.5-zh1、主题测试 1.1.3-zh1、一键关闭 1.5）；内置 LabelFade 同版本同步上游静默修复（targetScale 空值回退）。合集 410 → 427 个。11 源无新增/更新：Skylo 上游已下架 ClearDock/GridSize/Now Playing，合集按惯例保留现有汉化版不随上游删除；ZYN CraneLite 已在合集内。

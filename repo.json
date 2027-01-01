@@ -1,6 +1,6 @@
 {
  "name": "jinsb 插件源汉化合集",
- "description": "jinsb 插件源汉化合集共 410 个插件的简体中文汉化版（2027-01-01：原 11 源+内置+Shimeji 56 个，新增 John Herry 源 354 个已汉化加入，重复 53 个未加；已去重同功能只留一版）。插件名、描述、设置项与可见文字已汉化；脚本仍是各原作者的第三方代码。",
+ "description": "jinsb 插件源汉化合集共 427 个插件的简体中文汉化版（2027-01-01：原 11 源+内置+Shimeji 56 个，John Herry 源汉化加入；当日晚同步 John Herry 新增 17 个、更新 11 个，合集 410 → 427 个；已去重同功能只留一版）。插件名、描述、设置项与可见文字已汉化；脚本仍是各原作者的第三方代码。",
  "packages": [
   {
    "id": "com.johndie.bounceit",
@@ -568,7 +568,7 @@
    "description": "淡化主屏图标下方的名称，直至隐藏。",
    "section": "主屏",
    "file": "packages/builtin-com.34306.labelfade-1.0.json",
-   "sha256": "22633c27169d014a57d75e3178561c2998fa0259c4c6f30f0fbce22442de71a7",
+   "sha256": "acbf4c378181cac60989fe4f9ef9d59a1f6076ee38bd52153eca2c98b612bb18",
    "icon": "https://raw.githubusercontent.com/34306/jinsb/main/source/tweaks/LabelFade/icon.png"
   },
   {
@@ -909,12 +909,12 @@
   {
    "id": "fr.yv5b0.badges",
    "name": "按 App 设置角标颜色",
-   "version": "1.2.3",
+   "version": "1.3.2-zh1",
    "author": "YV5B0",
    "description": "每个通知角标使用所属应用的颜色：WhatsApp 绿色，Facebook 蓝色……",
    "section": "主屏",
-   "file": "packages/jh-fr.yv5b0.badges-1.2.3.json",
-   "sha256": "6bd8a28a6048fb24460e3475b0a35f5559994be56c068dc61ac644422bd42b78"
+   "file": "packages/jh-fr.yv5b0.badges-1.3.2-zh1.json",
+   "sha256": "592c3527116db70d1f632094c58408a4b1c5d64765054a7c27f6f22bd49fe4cb"
   },
   {
    "id": "com.hann.battery26",
@@ -1050,12 +1050,12 @@
   {
    "id": "com.adnan120hz.ccblurrestore",
    "name": "控制中心 iOS 18",
-   "version": "1.6.5-zh1",
+   "version": "1.7.10",
    "author": "Adnan · 007over汉化",
    "description": "关闭 Solarium（液态玻璃）后恢复深色半透明控制中心磁贴：淡化圆形按钮、模块容器和滑杆内的纯色背景，让真实模糊底衬透出，图标不变；可调磁贴圆角，拖动亮度/音量滑杆时圆角保持。（同类「控制中心样式」9 选 1，勿同时启用）",
    "section": "控制中心",
-   "file": "packages/jh-com.adnan120hz.ccblurrestore-1.6.5-zh1.json",
-   "sha256": "6fc25e70505a7e9c7495da546c17839065c3fcf4cf08c9362485747c936f4d33"
+   "file": "packages/jh-com.adnan120hz.ccblurrestore-1.7.10.json",
+   "sha256": "23e8bf01bd5923ce382993c218b7e050c77b975d3a8992b16f30498191c11a9c"
   },
   {
    "id": "com.houdini27.ccenhancer",
@@ -1586,12 +1586,12 @@
   {
    "id": "dev.0ruka.chroma",
    "name": "动态彩色边框",
-   "version": "0.1.0-zh1",
+   "version": "0.1.2",
    "author": "Jamie · 007over汉化",
    "description": "让屏幕边缘与底部小白条流动彩色渐变，支持自定义配色、宽度、内缩、柔光与独立速度。",
    "section": "界面",
-   "file": "packages/jh-dev.0ruka.chroma-0.1.0-zh1.json",
-   "sha256": "62f75e990955a6fe8f8b60fc216b3d5b9de42cec8269f50d40aa3fcd69210dd0"
+   "file": "packages/jh-dev.0ruka.chroma-0.1.2.json",
+   "sha256": "fbf2ab7df2232442af2e8b88ea5ef8ece367d04a2a6a67fc58bad757ea612825"
   },
   {
    "id": "com.urzex.classiccc16",
@@ -2407,12 +2407,12 @@
   {
    "id": "fr.perso.heuredate",
    "name": "法语日期与时间",
-   "version": "1.1.2",
+   "version": "1.1.5",
    "author": "YV5B0",
    "description": "状态栏时间下方的法语日期，字号在应用间保持一致。取代 2nd 和 2nd Clock Fix。",
    "section": "状态栏",
-   "file": "packages/jh-fr.perso.heuredate-1.1.2.json",
-   "sha256": "f7cf207839f49b50976038b8880df93ef0d7e014574a3d0249b58954bf97291c"
+   "file": "packages/jh-fr.perso.heuredate-1.1.5.json",
+   "sha256": "7426bece900ab7ada01961e7bd72f9dc05b1e415ee4f30e80109685e19f45b89"
   },
   {
    "id": "com.alaaya.hidebar",
@@ -2426,13 +2426,13 @@
   },
   {
    "id": "fr.yv5b0.hidebar",
-   "name": "HideBar FR",
-   "version": "1.0.3",
+   "name": "隐藏底栏 FR",
+   "version": "1.0.5-zh1",
    "author": "Alaaaya ; version FR : YV5B0",
    "description": "隐藏锁定屏幕底部的横条，可选择在主屏幕/应用内隐藏。滑动仍然有效。",
    "section": "锁屏",
-   "file": "packages/jh-fr.yv5b0.hidebar-1.0.3.json",
-   "sha256": "d2e02740d9d2fdc754e1c0b682eb8124d8a7f7621b48f2566c57b27407cae620"
+   "file": "packages/jh-fr.yv5b0.hidebar-1.0.5-zh1.json",
+   "sha256": "870477bd8095c63f6e0ccd710e44cf6c45313322cb9ca6c6638c6b059f719564"
   },
   {
    "id": "com.cyanide.hidedockbg",
@@ -2518,12 +2518,12 @@
   {
    "id": "fr.perso.horloge",
    "name": "法语时钟",
-   "version": "1.2.2",
+   "version": "1.2.5",
    "author": "YV5B0",
    "description": "锁定屏幕上的法语日期、时间和电池。灵感来自 Lunajin (Skylo)。",
    "section": "锁屏",
-   "file": "packages/jh-fr.perso.horloge-1.2.2.json",
-   "sha256": "351de36f247058d8db585feb3475463defac5d1984279bdebc6ad497b839e0e3"
+   "file": "packages/jh-fr.perso.horloge-1.2.5.json",
+   "sha256": "d917325ed0919d654600c88a97ff99c68f44ba8fcd25c2621d60fdd8712e94dc"
   },
   {
    "id": "com.port.iconround",
@@ -3028,12 +3028,12 @@
   {
    "id": "dev.0ruka.paddock",
    "name": "iPad 悬浮 Dock",
-   "version": "0.1.6-zh1",
+   "version": "0.1.7",
    "author": "Jamie · 007over汉化",
    "description": "在 iPhone 上使用 iPad 的悬浮 Dock，主屏幕和 App 内都能用。提前松手也会留住 Dock。（同类「Dock 布局扩容」14 选 1，勿同时启用）",
    "section": "Dock",
-   "file": "packages/jh-dev.0ruka.paddock-0.1.6-zh1.json",
-   "sha256": "64d20e066d77bf65d1a9fada5f83ac016f86663d679d172c35678932f2d2d2e0"
+   "file": "packages/jh-dev.0ruka.paddock-0.1.7.json",
+   "sha256": "ad8985338610b5f29410b812765b9563ee16a1337b8fbabaea9834390b9a8d7d"
   },
   {
    "id": "gohu.paddock",
@@ -3446,13 +3446,13 @@
   },
   {
    "id": "fr.yv5b0.testtheme",
-   "name": "试用主题",
-   "version": "1.1.1",
+   "name": "主题测试",
+   "version": "1.1.3-zh1",
    "author": "YV5B0",
    "description": "YV5B0 的 Bold 图标包（66 个应用）。",
    "section": "主屏",
-   "file": "packages/jh-fr.yv5b0.testtheme-1.1.1.json",
-   "sha256": "01d9e9f370ddeae42c702f992ca6541a36e3ad948d29b0fa8f0d828a6123faa4"
+   "file": "packages/jh-fr.yv5b0.testtheme-1.1.3-zh1.json",
+   "sha256": "a3410c0f05ec477b4ee160b2e29d5140c7bbf182d8b16f4c0ed07189ef43546f"
   },
   {
    "id": "com.local.thinbar",
@@ -3783,23 +3783,23 @@
   {
    "id": "cn.yy.antirevoke",
    "name": "微信防撤回+",
-   "version": "3.1",
+   "version": "3.3",
    "author": "YY",
    "description": "对方撤回保留并提示「对方撤回了一条消息」，只在本机显示。自己撤回不提示、正常撤回可重新编辑。2.9 修重新编辑需退聊天问题，基于2.7。（同类「微信防撤回」4 选 1，勿同时启用）",
    "section": "应用",
    "app": "com.tencent.xin",
-   "file": "packages/jh-cn.yy.antirevoke-3.1.json",
-   "sha256": "883bd7ac9d2c8a5ccd45caa1205eaa7533afb7e118e142ef3a5b721ef9322e96"
+   "file": "packages/jh-cn.yy.antirevoke-3.3.json",
+   "sha256": "51b1564e16c0a1868175c90da2c5add01f4e98fd82afe8921aaeabcf802a90c4"
   },
   {
    "id": "fr.yv5b0.barrebatterie",
    "name": "电池条",
-   "version": "1.1.4",
+   "version": "1.1.6-zh1",
    "author": "YV5B0",
-   "description": "La barre du bas reste affichée partout et se remplit selon la batterie : accueil, apps et écran verrouillé. / The bottom bar stays visible everywhere and fills with your battery level: Home Screen, apps and Lock Screen.",
-   "section": "Home 条 · Home bar",
-   "file": "packages/jh-fr.yv5b0.barrebatterie-1.1.4.json",
-   "sha256": "ab0decf8cadc75e0c490ebf9b15bec24c26b77501f7865c24986c55673aa1e9f"
+   "description": "底部横条在各处保持显示，并按电量填充：主屏幕、App 内和锁屏。",
+   "section": "Home 条",
+   "file": "packages/jh-fr.yv5b0.barrebatterie-1.1.6-zh1.json",
+   "sha256": "5dbfe687c712a8cf20b07b888ee560ba75a2b384955f4de1f269bb863f907de6"
   },
   {
    "id": "com.lhhlzz.clockformat",
@@ -4104,13 +4104,13 @@
   },
   {
    "id": "fr.yv5b0.toutfermer",
-   "name": "关闭多任务",
-   "version": "1.1.1",
+   "name": "一键关闭",
+   "version": "1.5",
    "author": "YV5B0",
-   "description": "Un bouton Liquid Glass dans le sélecteur d'apps pour tout fermer d'un coup. / A Liquid Glass button in the App Switcher that closes every app at once. 17 languages.",
-   "section": "Multitâche · 多任务",
-   "file": "packages/jh-fr.yv5b0.toutfermer-1.1.1.json",
-   "sha256": "01e5d7e1115dde46dd93baafee3d1f61de6448bcd2297f10ea8654d1a682eda6"
+   "description": "App 切换器中的液态玻璃按钮，一键关闭所有 App。17 种语言。",
+   "section": "多任务",
+   "file": "packages/jh-fr.yv5b0.toutfermer-1.5.json",
+   "sha256": "2b9e7dd9acda7d73837c0d996bdec2f6089110e23d00cfc24cbef53e6c11c718"
   },
   {
    "id": "com.ephs.wbnoads",
@@ -4265,6 +4265,176 @@
    "app": "youdao.trans",
    "file": "packages/jh-com.mingzi.jinsb.youdao-1.0.json",
    "sha256": "00d461e7cc1c0afe8f0955342858681a64ea3f39d9e8d28c6f7c175780d229b7"
+  },
+  {
+   "id": "com.adnan120hz.dynamicislandcredits",
+   "name": "灵动岛图片出处",
+   "version": "1.0.2-zh1",
+   "author": "Adnan · 007over汉化",
+   "description": "灵动岛图片系列插件的作者、图片出处与测试人员说明，打开设置即可阅读；本身不改变任何显示。",
+   "section": "状态栏",
+   "file": "packages/jh-com.adnan120hz.dynamicislandcredits-1.0.2-zh1.json",
+   "sha256": "23ec53ede1bc600e7bcd222405006346d02a710999ee54f20ab63449934056ce"
+  },
+  {
+   "id": "com.custom.liquidisland",
+   "name": "灵动岛液态玻璃",
+   "version": "1.2",
+   "author": "John Herry",
+   "description": "灵动岛液态玻璃：完全透明，去掉黑色覆盖层、顶部渐变和遮住摄像头的黑色胶囊。启用前请先注销（Respring）。",
+   "section": "灵动岛",
+   "file": "packages/jh-com.custom.liquidisland-1.2.json",
+   "sha256": "7b48b006a0506ac1d0f66291f336c3753cb2c56879b08473959c4c27016830df"
+  },
+  {
+   "id": "com.johnherry.cameracontrol",
+   "name": "相机键菜单",
+   "version": "1.5",
+   "author": "John Herry",
+   "description": "轻触相机控制键打开菜单，滑动浏览，轻触两次打开所选应用。可为轻触 1 / 2 / 3 次分别指定动作：打开菜单、手电筒、静音模式、打开相机、截屏、锁定设备或打开所选应用。",
+   "section": "手势",
+   "file": "packages/jh-com.johnherry.cameracontrol-1.5.json",
+   "sha256": "3e06757514f8ee0384185d77cb7825cc50166f5981722c9a7b3dde41065fb6b2"
+  },
+  {
+   "id": "com.tweakhay.chatheads",
+   "name": "悬浮聊天",
+   "version": "1.8.7",
+   "author": "Trần Hữu Long",
+   "description": "一个悬浮在所有 App 之上的应用气泡。点击气泡打开悬浮窗，列出设备上的所有 App；选中某个 App 后以聊天头像式悬浮窗打开（四角圆角、拖角可改大小、可横屏、可用实体键盘输入并自动避开键盘）。",
+   "section": "界面",
+   "file": "packages/jh-com.tweakhay.chatheads-1.8.7.json",
+   "sha256": "663c5514dba14d49a94c37aebb883b6cb0a7e7cc4c3068218bab40160c907ffb"
+  },
+  {
+   "id": "com.yan.quietstatus",
+   "name": "安静状态栏",
+   "version": "1.0.0-zh1",
+   "author": "Yan · 007over汉化",
+   "description": "⚠️注意 · 关闭状态栏返回上个 App 的胶囊，并关闭 20%/10% 低电量提醒弹窗。无设置，启用就生效，关闭即恢复。",
+   "section": "状态栏",
+   "file": "packages/jh-com.yan.quietstatus-1.0.0-zh1.json",
+   "sha256": "b757cf7c4ba59d8668a0c9081fbb8e06921761d62a4de2b03fad6e8be913ae00"
+  },
+  {
+   "id": "com.yv5b0.bonneannee",
+   "name": "2027 新年快乐",
+   "version": "1.0",
+   "author": "YV5B0",
+   "description": "感谢使用我的插件！安装即享纸屑彩带雨。/ 2027 新年快乐！",
+   "section": "娱乐",
+   "file": "packages/jh-com.yv5b0.bonneannee-1.0.json",
+   "sha256": "d86c82ad790d568bae76749e31c5889ab037c79523a17cfee1fe9ac22d505eb1"
+  },
+  {
+   "id": "com.yv5b0.dockbounce",
+   "name": "Dock 图标跳动",
+   "version": "1.1-zh1",
+   "author": "YV5B0 · 007over汉化",
+   "description": "程序坞里的 App 收到通知时图标会跳动，直到你打开它（也可设定跳 5 次/10 次后停）。",
+   "section": "Dock",
+   "file": "packages/jh-com.yv5b0.dockbounce-1.1-zh1.json",
+   "sha256": "3c2ca03c09166b4c123ebfa3e4502f32c51bf493ad50fe3f726c1a6a53328b98"
+  },
+  {
+   "id": "com.yv5b0.minibar",
+   "name": "迷你横条",
+   "version": "1.0.2-zh1",
+   "author": "YV5B0 · 007over汉化",
+   "description": "缩小屏幕底部的 iOS 横条：更短、更细，自由调节，手势不变。",
+   "section": "系统",
+   "file": "packages/jh-com.yv5b0.minibar-1.0.2-zh1.json",
+   "sha256": "098a6f7530ddbdb2c1424389c504baf6970e33681ea3ee4f0a38c4d81f7914d3"
+  },
+  {
+   "id": "dev.0ruka.crt",
+   "name": "解锁转场 · CRT",
+   "version": "0.1.0-zh1",
+   "author": "Jamie · 007over汉化",
+   "description": "解锁屏幕时播放老电视开机般的 CRT、虹膜、布幕、百叶窗或噪声转场特效（致敬 TVLock）。所有动画皆交由系统渲染，不残留画面且触控完全穿透。",
+   "section": "锁屏",
+   "file": "packages/jh-dev.0ruka.crt-0.1.0-zh1.json",
+   "sha256": "af0c5f30c6e1d139e0da3846a2753b7845ec723f6f518ab74143a1af2649ea8a"
+  },
+  {
+   "id": "dev.0ruka.flurry",
+   "name": "粒子飘落",
+   "version": "0.1.0-zh1",
+   "author": "Jamie · 007over汉化",
+   "description": "在屏幕上落下雪花、细雨、樱花、萤火虫或烟火，全程交由 Core Animation 渲染，支持背景显示、风向、大小、速度与自定义颜色。",
+   "section": "界面",
+   "file": "packages/jh-dev.0ruka.flurry-0.1.0-zh1.json",
+   "sha256": "094047a20c933769fee9eebc358a08acb29fc3822c05625849a3c857d93dd679"
+  },
+  {
+   "id": "dev.0ruka.perapp",
+   "name": "按 App 规则",
+   "version": "0.1.0-zh1",
+   "author": "Jamie · 007over汉化",
+   "description": "按单个 App 自动套用不自动锁定、锁定竖屏或允许旋转、调整媒体音量，离开或锁定时自动还原。",
+   "section": "系统",
+   "file": "packages/jh-dev.0ruka.perapp-0.1.0-zh1.json",
+   "sha256": "34a6346bde072070d6fe24540d1c87dbdbfcb4e6f82ffbf789df3e89bfb45958"
+  },
+  {
+   "id": "dev.0ruka.skipbuttons",
+   "name": "音量键切歌",
+   "version": "0.1.0-zh1",
+   "author": "Jamie · 007over汉化",
+   "description": "播放音乐时长按音量键切换上/下一首，短按维持原本调整音量。支持屏幕关闭与锁屏，并避开截图、关机、SOS、相机快门、响铃、通话与闹钟。",
+   "section": "手势",
+   "file": "packages/jh-dev.0ruka.skipbuttons-0.1.0-zh1.json",
+   "sha256": "8a0eac14a84e8af6cc1314e2f2dacfd04b6f2178bca7e7f97515b03ce5fee488"
+  },
+  {
+   "id": "dev.0ruka.waves",
+   "name": "锁屏音乐波浪",
+   "version": "0.1.0-zh1",
+   "author": "Jamie · 007over汉化",
+   "description": "致敬 Mitsuha：播放音乐时在锁屏底部显示按专辑封面配色的半透明波浪。按播放状态摆动，不会分析声音。",
+   "section": "锁屏",
+   "file": "packages/jh-dev.0ruka.waves-0.1.0-zh1.json",
+   "sha256": "810e5dc15fae4a7b94c1d3acab62507c818b61bab56279df891d29e524389da6"
+  },
+  {
+   "id": "my.source.islandlyrics",
+   "name": "灵动岛歌词",
+   "version": "0.20.0",
+   "author": "QQ127",
+   "description": "系统级灵动岛歌词 0.20.0：液态玻璃改为参考图的清晰玻璃风格，保留原黑色灵动岛、只让扩展区域变玻璃；增加风格/透明度设置。",
+   "section": "灵动岛",
+   "file": "packages/jh-my.source.islandlyrics-0.20.0.json",
+   "sha256": "f57c742a12faef69dd05e7675267fcbfd6409fc78c165e736a240f4c04035564"
+  },
+  {
+   "id": "my.source.neteaselyrics",
+   "name": "网易云歌词源",
+   "version": "0.1.0",
+   "author": "QQ127",
+   "description": "从网易云音乐读取当前歌词的探测版：把网易云当前高亮歌词写入 jinsb 日志，供后续灵动岛显示使用。",
+   "section": "灵动岛",
+   "file": "packages/jh-my.source.neteaselyrics-0.1.0.json",
+   "sha256": "6b6ccfba0f06fbd3e8b6223b7ebc02e73a9c1953f3c294840bb6f359b87ef743"
+  },
+  {
+   "id": "my.source.qqmusiclyrics",
+   "name": "QQ音乐歌词源",
+   "version": "0.2.0",
+   "author": "QQ127",
+   "description": "QQ 音乐歌词源探测版 0.2：增加 hook 触发、管理器访问和 App 自身正在播放字段的诊断，仍只写日志。",
+   "section": "灵动岛",
+   "file": "packages/jh-my.source.qqmusiclyrics-0.2.0.json",
+   "sha256": "fa5be03e49c12c045d8240c578a4d0369e9d57c8b4d411576c952f7c66289f80"
+  },
+  {
+   "id": "my.source.wechatantigroup",
+   "name": "防拉群",
+   "version": "1.0.3",
+   "author": "QQ127",
+   "description": "别人把你拉进群后自动退群（秒退）。微信没有可用的“禁止被拉群”接口，无法阻止服务端先把你加进去，只能检测到入群提示后立刻退出。",
+   "section": "06 应用增强 · 微信",
+   "file": "packages/jh-my.source.wechatantigroup-1.0.3.json",
+   "sha256": "450cd92ff555a5f3761fcffe152d785ddeb6e56934e2f88ff034605e020ae240"
   }
  ]
 }

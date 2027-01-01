@@ -1,0 +1,51 @@
+{
+ "id": "com.yv5b0.dockbounce",
+ "name": "Dock 图标跳动",
+ "version": "1.1-zh1",
+ "author": "YV5B0 · 007over汉化",
+ "description": "程序坞里的 App 收到通知时图标会跳动，直到你打开它（也可设定跳 5 次/10 次后停）。",
+ "section": "Dock",
+ "prefs": [
+  {
+   "key": "arret",
+   "title": "停止跳动",
+   "kind": "choice",
+   "default": "打开 App 时",
+   "options": [
+    "打开 App 时",
+    "5 次后",
+    "10 次后"
+   ]
+  },
+  {
+   "key": "hauteur",
+   "title": "跳动高度",
+   "kind": "slider",
+   "default": 18,
+   "min": 2,
+   "max": 40,
+   "step": 1
+  },
+  {
+   "key": "sansBadge",
+   "title": "无角标的通知也跳动（最多 5 次）",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "essai",
+   "title": "测试：打开后 12 秒内回到主屏幕",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "如果通知在你使用 App 时到达，图标会在你回到主屏幕时跳动。"
+  },
+  {
+   "kind": "note",
+   "title": "作者 YV5B0 · Twitter/X：@YV5B0"
+  }
+ ],
+ "script": "// 汉化：choice 中文新值映射回脚本逻辑值，旧值直通（双值兼容）\ntry{var __zhO=pref;pref=function(k){var v=__zhO(k);var m={\"arret\": {\"打开 App 时\": \"Khi mở app\", \"5 次后\": \"Sau 5 lần\", \"10 次后\": \"Sau 10 lần\"}};return (m[k]&&m[k][v]!==undefined)?m[k][v]:v;};}catch(e){}\n// 汉化：choice 中文新值映射回原值，旧值直通（双值兼容）\ntry{var __zhO=pref;pref=function(k){var v=__zhO(k);var m={\"arret\": {\"打开 App 时\": \"À l'ouverture de l'app · When the app is opened\", \"跳 5 次后\": \"5 sauts · After 5 bounces\", \"跳 10 次后\": \"10 sauts · After 10 bounces\"}};return (m[k]&&m[k][v]!==undefined)?m[k][v]:v;};}catch(e){}\n// DockBounce : une app du dock sautille quand elle reçoit une notification.\n// L'arrivée est repérée par la pastille de l'app, et par le centre de notifications quand iOS le permet.\n// Par YV5B0. Licence GPLv3.\nconst CLE = \"yv5b0.saut\", ICONE = \"SBIconView\", CYCLE = 1.6;\nlet actif = true, avertis = {}, dock = [], tour = 0, essai = null, finEssai = 0;\nconst connues = {};          // app -> { pastille } au dernier passage\nconst sauts = {};            // app -> { fin, pastille } ; fin : 0 tant que le dock n'a pas été vu, Infinity jusqu'à l'ouverture\nfunction noter(m) { if (!avertis[m]) { avertis[m] = true; log(\"DockBounce : \" + m); } }\nconst connait = (o, s) => !!o && !!o.respondsToSelector_(s);\n\n// ======== ce qu'on regarde ========\nfunction listes() {\n  if (!dock.length || tour % 10 === 0 || dock.some(l => !l.window()))\n    dock = views(\"SBIconListView\").filter(l => /Dock$/.test(String(l.iconLocation() || \"\")));\n  return dock;\n}\nfunction icones() {\n  const classe = cls(ICONE), sortie = [];\n  for (const l of listes()) for (const vue of l.subviews()) {\n    if (!vue.isKindOfClass_(classe)) continue;\n    const icone = vue.icon();\n    if (!icone) continue;\n    const app = connait(icone, \"application\") ? icone.application() : null;\n    const id = app ? String(app.bundleIdentifier()) : connait(icone, \"displayName\") ? \"dossier \" + icone.displayName() : \"\";\n    if (id) sortie.push({ vue, id, pastille: pastille(icone) });\n  }\n  return sortie;\n}\nfunction pastille(icone) {\n  for (const s of [\"badgeNumberOrString\", \"badgeValue\"]) if (connait(icone, s)) {\n    const t = icone[s](), n = Number(t);\n    if (t === null || t === undefined || String(t) === \"\") return 0;\n    return Number.isFinite(n) ? n : 1;                     // un texte, « ! » par exemple, compte pour une notification\n  }\n  return 0;\n}\n// L'app ouverte : son identifiant, \"\" à l'accueil\nfunction devant() {\n  const a = cls(\"UIApplication\").sharedApplication();\n  const s = [\"sb_frontmostApplication\", \"_accessibilityFrontMostApplication\"].find(x => connait(a, x));\n  if (!s) { noter(\"app ouverte inconnue\"); return \"\"; }\n  const app = a.call(s), id = app ? String(app.bundleIdentifier()) : \"\";\n  return id === \"com.apple.springboard\" ? \"\" : id;\n}\nfunction verrouille() {\n  const L = cls(\"SBLockScreenManager\");\n  const m = connait(L, \"sharedInstanceIfExists\") ? L.sharedInstanceIfExists() : null;\n  return connait(m, \"isUILocked\") ? !!m.isUILocked() : false;\n}\n\n// ======== le saut ========\n// Trois rebonds de plus en plus petits, puis une pause : hauteur en fonction du temps\nfunction hauteurs(h) {\n  const v = [], bonds = [[0, 0.5, 1], [0.5, 0.84, 0.42], [0.84, 1.04, 0.13]];\n  for (let i = 0; i <= 40; i++) {\n    const t = i * CYCLE / 40, b = bonds.find(x => t >= x[0] && t < x[1]);\n    const u = b ? (t - b[0]) / (b[1] - b[0]) : 0;\n    v.push(b ? -h * b[2] * 4 * u * (1 - u) : 0);\n  }\n  return v;\n}\nconst hauteur = () => Math.min(40, Math.max(6, Number(pref(\"hauteur\")) || 18));\nfunction animer(vue, oui) {\n  const calque = vue.layer(), deja = !!calque.animationForKey_(CLE);\n  if (oui === deja) return;\n  if (!oui) { calque.removeAnimationForKey_(CLE); return; }\n  const a = cls(\"CAKeyframeAnimation\").animationWithKeyPath_(\"transform.translation.y\");\n  a.setValues_(hauteurs(hauteur()));\n  a.setDuration_(CYCLE);\n  a.setRepeatCount_(1e9);\n  a.setRemovedOnCompletion_(false);\n  calque.addAnimation_forKey_(a, CLE);\n}\nfunction demander(id, origine) {\n  if (!sauts[id]) noter(\"notification pour \" + id + \" (\" + origine + \")\");\n  sauts[id] = { fin: 0, pastille: origine === \"pastille\" };\n}\nfunction duree() {\n  const n = parseInt(pref(\"arret\"), 10);                   // « 5 sauts », « 10 sauts », ou rien : jusqu'à l'ouverture\n  return n > 0 ? n * CYCLE * 1000 : Infinity;\n}\nfunction passer() {\n  tour++;\n  const maintenant = Date.now(), liste = icones(), ouverte = devant(), dockVu = !ouverte && !verrouille();\n  for (const { vue, id, pastille: n } of liste) {\n    const avant = connues[id];\n    connues[id] = { pastille: n };\n    if (avant && n > avant.pastille && id !== ouverte) demander(id, \"pastille\");\n    if (id === ouverte || (avant && avant.pastille > 0 && n === 0)) delete sauts[id];       // ouverte ou lue\n    if (sauts[id] && sauts[id].pastille && n === 0) delete sauts[id];                         // plus de badge : plus de raison de sauter\n    const s = sauts[id];\n    if (s && dockVu && !s.fin) s.fin = maintenant + (s.pastille ? duree() : Math.min(duree(), 5 * CYCLE * 1000));                                  // le compte commence quand on voit le dock\n    if (s && s.fin && maintenant >= s.fin) delete sauts[id];\n    animer(vue, dockVu && (!!sauts[id] || maintenant < finEssai));\n  }\n}\nfunction suivre() { if (actif) try { passer(); } catch (e) { noter(\"suivi : \" + e); } }\nfunction arreter() {\n  for (const id of Object.keys(sauts)) delete sauts[id];\n  finEssai = 0;\n  try { for (const { vue } of icones()) animer(vue, false); } catch (e) { noter(\"arrêt : \" + e); }\n}\n\n// ======== branchements ========\nfunction recente(demande) {\n  const d = connait(demande, \"timestamp\") ? demande.timestamp() : null;\n  if (!connait(d, \"timeIntervalSinceNow\")) { noter(\"notification sans date, ignorée\"); return false; }\n  return Math.abs(Number(d.timeIntervalSinceNow())) < 10;\n}\nfunction demarrer() {\n  essai = !!pref(\"essai\");\n  // Certaines apps préviennent sans pastille : le répartiteur d'iOS les donne aussi, mais il renvoie parfois d'anciennes\n  // notifications. C'est donc un réglage à part, et seules celles de moins de 10 secondes comptent.\n  const R = \"NCNotificationDispatcher\", S = \"postNotificationWithRequest:\";\n  let direct = false;\n  if (cls(R) && cls(R).instancesRespondToSelector_(S)) direct = hook(R, S, (soi, orig, demande) => {\n    if (actif && pref(\"sansBadge\")) try {\n      const id = connait(demande, \"sectionIdentifier\") ? String(demande.sectionIdentifier()) : \"\";\n      if (id && connues[id] && recente(demande)) after(0.3, () => { try { if (actif && devant() !== id) demander(id, \"notification\"); } catch (e) { noter(\"notification : \" + e); } });\n    } catch (e) { noter(\"lecture : \" + e); }\n    return orig();\n  });\n  suivre();\n  log(\"DockBounce : apps du dock\", Object.keys(connues).join(\", \") || \"aucune\", \"- notifications sans pastille :\", !!direct);\n  every(1, suivre);\n}\nonPrefs(() => {\n  if (!actif) return;\n  if (essai !== null && !!pref(\"essai\") !== essai) { essai = !essai; finEssai = Date.now() + 12000; }      // le temps de revenir à l'accueil\n  try { for (const { vue } of icones()) animer(vue, false); } catch (e) { noter(\"réglages : \" + e); }     // la nouvelle hauteur est prise au prochain passage\n  for (const id of Object.keys(sauts)) sauts[id].fin = 0;\n});\nonSwitch(etat => { actif = etat; avertis = {}; if (!etat) arreter(); else { for (const id of Object.keys(connues)) delete connues[id]; suivre(); } });\nafter(3, demarrer);                                       // laisse l'injection se terminer\n"
+}
