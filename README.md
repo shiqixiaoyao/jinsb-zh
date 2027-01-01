@@ -1,10 +1,10 @@
 # jinsb 插件源汉化合集
 
-11 个 jinsb 插件源 + jinsb 内置插件、共 **55 个插件**（去重后）的简体中文汉化版。2027-01-01 抓取各上游源当日版本汉化（源更新很快，包数比研究报告时已多：Jond_ie 11→15、Mr-P0tat00 14→15、Lober26 1→5）。
+11 个 jinsb 插件源 + jinsb 内置插件、共 **56 个插件**（去重后）的简体中文汉化版。2027-01-01 抓取各上游源当日版本汉化（源更新很快，包数比研究报告时已多：Jond_ie 11→15、Mr-P0tat00 14→15、Lober26 1→5）。
 
 ## 结构
 
-- `combined/` — **合集源（推荐）**：一个 `repo.json` + `packages/` 55 个包文件，加一个源地址即可。已发布：https://shiqixiaoyao.github.io/jinsb-zh/repo.json
+- `combined/` — **合集源（推荐）**：一个 `repo.json` + `packages/` 56 个包文件，加一个源地址即可。已发布：https://shiqixiaoyao.github.io/jinsb-zh/repo.json
 - `<源名>/` — 11 个分源汉化版 + `builtin/` 内置源汉化版，结构与上游一致（文件式源为 `repo.json` + `packages/`；lober26、arctic 上游是内嵌式，汉化版保持内嵌）。
 - `original/` — 抓取的原始文件（未改动）；`translations/` — 逐源翻译表；`fetch.py` / `extract.py` / `build.py` / `verify.py` — 抓取、抽取、构建、校验脚本，上游更新后可重跑（新包需补翻译表）。
 
@@ -28,6 +28,10 @@ jinsb 本体自带源（34306/jinsb `default_source.json`）共 7 个 JS 插件�
 
 本体另有 12 个原生预编译插件（2nd、Atria、ClipLog、Cylinder、Dock5、DuoMirror、Fonts、KeyboardStyle、MilkyWay、NetHUD、RealActionButton、Themes，另有 selftest 自检）：它们以预编译汇编（`jinsb/Tweaks/*.s`）编译进 App 本体、设置在 App 内管理，不是 JS 源包格式，无法通过插件源分发，未加入。装了 jinsb 本体就已经有它们。
 
+## 上游同步（2027-01-01）
+
+Skylo 新增 Shimeji（桌面宠物）0.12，汉化版已加入合集（55 → 56 个）。上游同批下架 Now Playing，合集按用户选择保留 Now Playing，不随上游删除。
+
 ## 汉化范围与方案
 
 - 插件名：**英文原名（中文名）**，方便对照上游；源名加「（汉化）」。
@@ -43,7 +47,7 @@ jinsb 本体自带源（34306/jinsb `default_source.json`）共 7 个 JS 插件�
 |---|---|---|
 | jond-ie | 15 | AppData、FaceSkip、PullOver Pro、Triggr Lite 等，质量最高 |
 | mr-potat00 | 15 | Cask 3 滚动动画 ×10、DuoBar、Gravity Lite 等 |
-| skylo | 6 | Atria Lite、ClearDock、Now Playing 等美化 |
+| skylo | 6（合集另同步新增 Shimeji） | Atria Lite、ClearDock、Now Playing、Shimeji（桌面宠物）等美化；上游已下架 Now Playing，合集按用户选择保留 |
 | alaa | 6 | ArcDock、MilkyWay Pro、SwitcherStyle 等 |
 | lober26 | 5 | DuoBar Ring/Capsule、AniTime 等（俄语源） |
 | zyn | 3 | NoIslandActivities、NoTodayView、AppData |

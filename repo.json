@@ -1,6 +1,6 @@
 {
  "name": "jinsb 插件源汉化合集",
- "description": "11 个 jinsb 插件源 + jinsb 内置插件共 55 个插件的简体中文汉化版（2027-01-01 抓取上游，已去重：同功能只留一版；内置 ClearDock 与已保留的 No Dock Background 同功能，未重复加入）。插件名保留英文原名加中文括注，设置项与可见文字已汉化；脚本仍是各原作者的第三方代码。",
+ "description": "11 个 jinsb 插件源 + jinsb 内置插件共 56 个插件的简体中文汉化版（2027-01-01 抓取上游并同步 Skylo 新增 Shimeji（桌面宠物），上游已下架的 Now Playing 按用户选择保留；已去重：同功能只留一版；内置 ClearDock 与已保留的 No Dock Background 同功能，未重复加入）。插件名保留英文原名加中文括注，设置项与可见文字已汉化；脚本仍是各原作者的第三方代码。",
  "packages": [
   {
    "id": "com.johndie.bounceit",
@@ -200,6 +200,17 @@
    "file": "packages/skylo-com.skylo.nowplaying-0.3.json",
    "sha256": "cba0bc0645128c0021916e20b9d8b4d014aa194d4b0be270089ba316354ca0ce",
    "icon": "https://jinsb.mommy.wiki/icons/com.skylo.nowplaying.png"
+  },
+  {
+   "id": "com.skylo.sproutling",
+   "name": "Shimeji（桌面宠物）",
+   "version": "0.12",
+   "author": "Skylo",
+   "description": "一只头顶嫩芽的小石头住在主屏幕上，会走、会爬、会打盹，还能被抓起来扔出去。灵感来自 pixelomer 的 Shijima，未使用其代码和角色；也可加载你自己的 Shimeji 宠物包。",
+   "section": "主屏幕",
+   "file": "packages/skylo-com.skylo.sproutling-0.12.json",
+   "sha256": "dd440876652e22cdb9bae7f2e8ba2672a6c96b17751c6c309dd3766119027948",
+   "icon": "https://jinsb.mommy.wiki/icons/com.skylo.sproutling.png"
   },
   {
    "id": "com.mrp0tat00.cask3.discord",
