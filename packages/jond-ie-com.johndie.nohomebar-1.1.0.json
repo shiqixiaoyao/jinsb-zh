@@ -1,0 +1,10 @@
+{
+ "id": "com.johndie.nohomebar",
+ "name": "No Home Bar（隐藏小白条）",
+ "version": "1.1.0",
+ "author": "Jond_ie",
+ "description": "隐藏屏幕底部的小白条，锁屏上也一样。上滑手势照样能用。",
+ "section": "主屏",
+ "prefs": [],
+ "script": "// No Home Bar for jinsb, iOS 27: hides the home indicator. The swipe up gesture is not part of the bar and still works.\n//\n// SpringBoard keeps a list of reasons to hide each bar and asks it on every update, so the tweak adds a reason of its\n// own. The Lock Screen has a separate bar, which is hidden as a view.\nconst VERSION = \"1.1.0\";\nconst REASON = \"com.johndie.nohomebar\";\nconst setHidden = (bar, hidden) => bar.call(\"setHidden:forReason:withAnimationSettings:\", hidden, REASON, null);\nlet on = true;\nconst LOCK = \"CSHomeAffordanceView\", CONTROLLER = \"CSHomeAffordanceViewController\";\nfunction applyAll() {\n  const bars = views(\"SBHomeGrabberView\"), lock = views(LOCK);\n  for (const bar of bars) setHidden(bar, on);\n  for (const bar of lock) bar.setHidden_(on);\n  return `${bars.length} bars and ${lock.length} on the Lock Screen`;\n}\nfunction hideLock(self) { const bar = self.call(\"homeAffordanceView\"); if (bar) bar.setHidden_(on); }\n\nhook(\"SBHomeGrabberView\", \"didMoveToWindow\", (self, orig) => { orig(); setHidden(self, on); });      // every app has a new bar\nhook(CONTROLLER, \"viewDidLoad\", (self, orig) => { orig(); hideLock(self); });\nhook(CONTROLLER, \"viewDidAppear:\", (self, orig) => { orig(); hideLock(self); });\nonSwitch(value => { on = !!value; applyAll(); });\nafter(1, () => log(\"No Home Bar\", VERSION, \"ready,\", \"hidden:\", applyAll()));\n"
+}

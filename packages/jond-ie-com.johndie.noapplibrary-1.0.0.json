@@ -1,0 +1,10 @@
+{
+ "id": "com.johndie.noapplibrary",
+ "name": "No App Library（隐藏 App 资源库）",
+ "version": "1.0.0",
+ "author": "Jond_ie",
+ "description": "主屏最后一页后面不再有 App 资源库。",
+ "section": "主屏",
+ "prefs": [],
+ "script": "// No App Library for jinsb, iOS 27: the Home Screen ends with its last page.\nconst VERSION = \"1.0.0\";\nconst none = always(\"SBRootFolderView\", \"trailingCustomPageCount\", 0);\nconst root = () => cls(\"SBIconController\").sharedInstance().iconManager().rootFolderController();\nfunction refresh() {\n  const controller = root(), view = controller.rootFolderView();\n  const last = Number(view.iconListViewCount()) + Number(view.leadingCustomPageCount()) - 1;\n  if (Number(view.currentPageIndex()) > last) controller.call(\"setCurrentPageIndex:animated:\", last, false);\n  view.call(\"_updatePageControlNumberOfPages\");\n  view.setNeedsLayout();\n  view.layoutIfNeeded();\n}\nonSwitch(on => { none(!!on); refresh(); });\nafter(0.5, () => { refresh(); log(\"No App Library\", VERSION, \"ready\"); });\n"
+}

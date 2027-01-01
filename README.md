@@ -1,0 +1,46 @@
+# jinsb 插件源汉化合集
+
+11 个 jinsb 插件源、共 **57 个插件**的简体中文汉化版。2027-01-01 抓取各上游源当日版本汉化（源更新很快，包数比研究报告时已多：Jond_ie 11→15、Mr-P0tat00 14→15、Lober26 1→5）。
+
+## 结构
+
+- `combined/` — **合集源（推荐）**：一个 `repo.json` + `packages/` 57 个包文件，加一个源地址即可。
+- `<源名>/` — 11 个分源汉化版，结构与上游一致（文件式源为 `repo.json` + `packages/`；lober26、arctic 上游是内嵌式，汉化版保持内嵌）。
+- `original/` — 抓取的原始文件（未改动）；`translations/` — 逐源翻译表；`fetch.py` / `extract.py` / `build.py` / `verify.py` — 抓取、抽取、构建、校验脚本，上游更新后可重跑（新包需补翻译表）。
+
+## 汉化范围与方案
+
+- 插件名：**英文原名（中文名）**，方便对照上游；源名加「（汉化）」。
+- 已汉化：源/插件描述、分类、全部 327 条设置项标题（含 note 说明）、选项值、文本默认值、脚本内用户可见字符串（菜单/弹窗/按钮/标签/星期月份等）。
+- 选项值是脚本里比较的逻辑枚举，汉化时**连脚本中对应字面量一并改名**（含无引号对象键如 dotto+ 颜色表、SwitcherStyle 样式表、Lunajin 对齐表），保证查表不失效。Alaa 的双语选项保留「英文前缀 · 中文」格式（脚本取前缀作逻辑值）。
+- 只改字符串字面量，不改代码逻辑、pref key、包 id、版本、URL。图标相对路径改为指向上游绝对地址（图标文件未镜像）。
+- 未汉化（有意保留）：Siri、Apple Pay、macOS、Windows 11、GIF 等专有名词；纯数字选项；bundle ID；脚本注释、log、类名/selector。ZYN AppData 里 `System` 角标和旧版 `Light` 比较值保留英文（改了会破坏系统 App 判断/旧设置兼容）。
+- 校验：57 个脚本全部通过 `node --check` 语法检查；51 个文件式包 + 合集 57 包 sha256 与 repo.json 一致；id/版本/pref key 与上游逐一比对未变；choice 默认值都在选项列表内。
+
+## 各源插件数
+
+| 源 | 包数 | 说明 |
+|---|---|---|
+| jond-ie | 15 | AppData、FaceSkip、PullOver Pro、Triggr Lite 等，质量最高 |
+| mr-potat00 | 15 | Cask 3 滚动动画 ×10、DuoBar、Gravity Lite 等 |
+| skylo | 6 | Atria Lite、ClearDock、Now Playing 等美化 |
+| alaa | 6 | ArcDock、MilkyWay Pro、SwitcherStyle 等 |
+| lober26 | 5 | DuoBar Ring/Capsule、AniTime 等（俄语源） |
+| zyn | 3 | NoIslandActivities、NoTodayView、AppData |
+| xnucade | 3 | Badge Tint、Low Battery Clock、Quiet Bar |
+| rin / hvrizxn / dynamic / arctic | 各 1 | BatteryGIF / Anime Clock / Island Topo / Camera Remap |
+
+## 怎么托管添加（需要你做的一步）
+
+汉化文件目前只在本机，**没有发布到任何公开仓库**。jinsb 加源需要一个能直达 `repo.json` 的 HTTPS 地址，任选其一：
+
+1. **GitHub Pages（推荐，免费）**：你自己的 GitHub 账号建一个公开仓库，把 `combined/` 整个目录放进去，开启 Pages，加源地址填 `https://<你的用户名>.github.io/<仓库名>/combined/repo.json`（或把 combined 内容放仓库根目录，地址去掉 `combined/`）。需要你确认后我再代为推送，不会擅自用你的账号发布。
+2. **任意静态托管**：Cloudflare Pages、Vercel、自己的服务器等，把 `combined/` 传上去，地址指向其中的 `repo.json` 即可。注意包文件路径是相对 `repo.json` 的 `packages/...`，整目录一起传。
+3. 分源添加：同理托管单个 `<源名>/` 目录，地址指向其 `repo.json`。
+
+## 风险与提醒
+
+- **脚本仍是各原作者的第三方代码**，汉化只改文字。JS tweak 在 SpringBoard 里运行、权限面大、无审核，风险与加原源相同；只开你信任的插件，一次试一个。
+- **汉化版会过期**：上游更新后汉化版不会自动跟随，新功能/修复要等重新汉化（脚本可重跑，新字符串需补译）。
+- 已在原版里调好的设置，选项值改名后可能对不上（例如原版选了「Slide」，汉化版存的是「滑动」），切换汉化源后个别选项需重新选一次。
+- exploit 未跑通前加源也用不上；跑通后先备份，再加合集源、单个插件试。
