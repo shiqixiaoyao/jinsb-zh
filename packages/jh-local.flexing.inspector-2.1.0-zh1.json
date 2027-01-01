@@ -1,0 +1,56 @@
+{
+ "id": "local.flexing.inspector",
+ "name": "FLEX 启动器",
+ "version": "2.1.0-zh1",
+ "author": "rmorozovs15 · 007over汉化",
+ "description": "在 SpringBoard 中调用已加载的原生 FLEX，含只读视图检查，不加载 dylib 也不安装手势。",
+ "section": "系统",
+ "prefs": [
+  {
+   "kind": "note",
+   "title": "原版 FLEX 必须加载到 SpringBoard。此脚本无法加载 dylib。"
+  },
+  {
+   "key": "openFlex",
+   "title": "打开原版 FLEX",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "SpringBoard 只读浏览器。更改路径前，先关闭扫描再重新开启。"
+  },
+  {
+   "key": "mode",
+   "title": "模特",
+   "kind": "choice",
+   "options": [
+    "层级",
+    "资产"
+   ],
+   "default": "层级"
+  },
+  {
+   "key": "path",
+   "title": "窗口和视图路径",
+   "kind": "text",
+   "default": "0"
+  },
+  {
+   "key": "limit",
+   "title": "最大查看次数",
+   "kind": "slider",
+   "min": 1,
+   "max": 60,
+   "step": 1,
+   "default": 12
+  },
+  {
+   "key": "scan",
+   "title": "扫描",
+   "kind": "switch",
+   "default": false
+  }
+ ],
+ "script": "// SpringBoard explorer using the documented jinsb source API.\n(() => {\n  let generation = 0;\n  let active = true;\n  const read = (o, selector, ...args) => {\n    try { return o ? o.call(selector, ...args) : null; }\n    catch (_) { return null; }\n  };\n  const kind = o => {\n    const c = read(o, 'class');\n    const n = read(c, 'description');\n    return typeof n === 'string' ? n : '?';\n  };\n  const out = (...v) => log('[Explorer]', ...v);\n  const number = (v, fallback) => {\n    const n = Number(v);\n    return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : fallback;\n  };\n  let lastOpen = false;\n  function flex(open) {\n    try {\n      const clsFlex = cls('FLEXManager');\n      if (!clsFlex) {\n        out('FLEXManager is not loaded in SpringBoard. Native FLEX must be loaded separately.');\n        return;\n      }\n      const manager = clsFlex.sharedManager();\n      if (!manager) { out('FLEXManager unavailable'); return; }\n      manager.call(open ? 'showExplorer' : 'hideExplorer');\n      out(open ? 'Native FLEX requested open' : 'Native FLEX requested close');\n    } catch (e) { out('Native FLEX: ' + String(e)); }\n  }\n  function update() {\n    const open = !!pref('openFlex');\n    if (open !== lastOpen) { lastOpen = open; flex(open); }\n    run();\n  }\n  function run() {\n    const token = ++generation;\n    if (!active || !pref('scan')) return;\n    const mode = String(pref('mode') || '层级');\n    const limit = Math.min(60, Math.max(1, number(pref('limit'), 12)));\n    const path = String(pref('path') || '0').split('.').filter(Boolean);\n    let root;\n    try {\n      const app = cls('UIApplication').sharedApplication();\n      const windows = read(app, 'windows') || [];\n      if (!Array.isArray(windows) || !windows.length) { out('No windows available'); return; }\n      root = windows[number(path.shift(), 0)];\n      for (const part of path) {\n        const children = read(root, 'subviews') || [];\n        root = children[number(part, 0)];\n        if (!root) break;\n      }\n    } catch (e) { out('Unable to access SpringBoard:', String(e)); return; }\n    if (!root) { out('Invalid window or view path'); return; }\n    out('Starting', mode, 'at', String(pref('path') || '0'));\n    if (mode === '属性') {\n      const props = ['frame', 'bounds', 'alpha', 'hidden', 'tag', 'userInteractionEnabled', 'accessibilityLabel', 'accessibilityIdentifier'];\n      let i = 0;\n      const step = () => {\n        if (!active || token !== generation || !pref('scan')) return;\n        if (i === 0) out('Class', kind(root));\n        if (i >= props.length) { out('Properties finished'); return; }\n        const p = props[i++]; const v = read(root, p);\n        out(p, v === null ? '(unavailable or nil)' : (v && v.__h ? kind(v) : v));\n        after(0.25, step);\n      };\n      after(0.1, step);\n      return;\n    }\n    const queue = [{ view: root, path: String(pref('path') || '0'), depth: 0 }];\n    let count = 0;\n    const step = () => {\n      if (!active || token !== generation || !pref('scan')) return;\n      if (!queue.length || count >= limit) { out('Hierarchy finished, views:', count); return; }\n      const node = queue.shift(); count++;\n      out(node.path, kind(node.view), 'frame', read(node.view, 'frame'));\n      if (node.depth < 5) {\n        const children = read(node.view, 'subviews') || [];\n        if (Array.isArray(children)) {\n          for (let i = 0; i < children.length && queue.length + count < limit; i++)\n            queue.push({ view: children[i], path: node.path + '.' + i, depth: node.depth + 1 });\n        }\n      }\n      after(0.25, step);\n    };\n    after(0.1, step);\n  }\n  onPrefs(update);\n  onSwitch(on => { active = on; ++generation; if (on) run(); });\n  out('Ready. Use Open native FLEX in settings if FLEXManager is already loaded.');\n  update();\n})();\n"
+}

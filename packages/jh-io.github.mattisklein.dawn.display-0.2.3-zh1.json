@@ -1,0 +1,472 @@
+{
+ "id": "io.github.mattisklein.dawn.display",
+ "name": "锁屏时钟",
+ "version": "0.2.3-zh1",
+ "author": "mattisklein · 007over汉化",
+ "description": "在「样式」中选用 Dawn 设计，或自行定制时钟、日期与电量，可选通知时间。适用于竖屏 iPhone。（同类「锁屏时钟」16 选 1，勿同时启用）",
+ "section": "锁屏",
+ "only": "bar",
+ "prefs": [
+  {
+   "kind": "note",
+   "title": "01 通知 · 与时钟设计无关"
+  },
+  {
+   "kind": "switch",
+   "key": "noticeTime",
+   "title": "添加准确时间",
+   "default": true
+  },
+  {
+   "kind": "choice",
+   "key": "noticeStyle",
+   "title": "分隔符",
+   "options": [
+    "圆点",
+    "横线",
+    "括号"
+   ],
+   "default": "圆点"
+  },
+  {
+   "kind": "switch",
+   "key": "noticeSeconds",
+   "title": "包含秒",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "02 布局 · 使用 Apple Clock 时请关闭设计。请关闭其他时钟插件。"
+  },
+  {
+   "kind": "switch",
+   "key": "custom",
+   "title": "自定义设计",
+   "default": true
+  },
+  {
+   "kind": "choice",
+   "key": "design",
+   "title": "风格",
+   "options": [
+    "自定义值",
+    "Dawn"
+   ],
+   "default": "自定义数值"
+  },
+  {
+   "kind": "note",
+   "title": "Dawn 将日期放在时钟左上角，电量以一条细线显示。选择自定义值以使用下方滑杆。"
+  },
+  {
+   "kind": "choice",
+   "key": "align",
+   "title": "对齐",
+   "options": [
+    "左侧",
+    "中心",
+    "右"
+   ],
+   "default": "左"
+  },
+  {
+   "kind": "slider",
+   "key": "inset",
+   "title": "边距",
+   "min": 12,
+   "max": 72,
+   "step": 2,
+   "default": 30
+  },
+  {
+   "kind": "slider",
+   "key": "dx",
+   "title": "总体程度",
+   "min": -140,
+   "max": 140,
+   "step": 2,
+   "default": 0
+  },
+  {
+   "kind": "slider",
+   "key": "dy",
+   "title": "整体垂直",
+   "min": -120,
+   "max": 320,
+   "step": 2,
+   "default": 0
+  },
+  {
+   "kind": "slider",
+   "key": "gap",
+   "title": "行距",
+   "min": 0,
+   "max": 24,
+   "step": 1,
+   "default": 3
+  },
+  {
+   "kind": "switch",
+   "key": "fit",
+   "title": "为小组件留出空间",
+   "default": true
+  },
+  {
+   "kind": "note",
+   "title": "03 时钟 · 空间不足时字号自动缩小。偏移可能与小组件重叠。"
+  },
+  {
+   "kind": "choice",
+   "key": "face",
+   "title": "字体",
+   "options": [
+    "系统",
+    "圆身",
+    "等宽",
+    "Avenir",
+    "DIN",
+    "Futura",
+    "Didot",
+    "Georgia",
+    "Menlo",
+    "自定义"
+   ],
+   "default": "系统"
+  },
+  {
+   "kind": "text",
+   "key": "postscript",
+   "title": "自定义字体 · PostScript名称",
+   "default": ""
+  },
+  {
+   "kind": "choice",
+   "key": "weight",
+   "title": "系统字重",
+   "options": [
+    "纤细",
+    "细",
+    "繁体",
+    "半粗",
+    "加粗",
+    "极粗"
+   ],
+   "default": "半粗"
+  },
+  {
+   "kind": "slider",
+   "key": "size",
+   "title": "尺寸",
+   "min": 48,
+   "max": 176,
+   "step": 2,
+   "default": 100
+  },
+  {
+   "kind": "choice",
+   "key": "timeStyle",
+   "title": "格式",
+   "options": [
+    "24 小时",
+    "12 小时",
+    "12 小时（带 AM/PM）"
+   ],
+   "default": "24 小时"
+  },
+  {
+   "kind": "choice",
+   "key": "separator",
+   "title": "分",
+   "options": [
+    "冒号",
+    "圆点",
+    "空间",
+    "紧凑"
+   ],
+   "default": "冒号"
+  },
+  {
+   "kind": "switch",
+   "key": "padded",
+   "title": "无内边距",
+   "default": true
+  },
+  {
+   "kind": "switch",
+   "key": "seconds",
+   "title": "显示秒",
+   "default": false
+  },
+  {
+   "kind": "slider",
+   "key": "timeX",
+   "title": "时钟级别",
+   "min": -140,
+   "max": 140,
+   "step": 2,
+   "default": 0
+  },
+  {
+   "kind": "slider",
+   "key": "timeY",
+   "title": "纵向时钟",
+   "min": -100,
+   "max": 100,
+   "step": 2,
+   "default": 0
+  },
+  {
+   "kind": "note",
+   "title": "04 日期与自定义行"
+  },
+  {
+   "kind": "choice",
+   "key": "datePosition",
+   "title": "位置",
+   "options": [
+    "时钟上方",
+    "时钟下方",
+    "关闭",
+    "Apple"
+   ],
+   "default": "时钟上方"
+  },
+  {
+   "kind": "choice",
+   "key": "dateStyle",
+   "title": "日期格式",
+   "options": [
+    "完整",
+    "短",
+    "数字",
+    "周",
+    "月",
+    "ISO",
+    "自定义文字"
+   ],
+   "default": "完整"
+  },
+  {
+   "kind": "text",
+   "key": "caption",
+   "title": "自定义文本或附加内容",
+   "default": ""
+  },
+  {
+   "kind": "switch",
+   "key": "week",
+   "title": "显示周数",
+   "default": false
+  },
+  {
+   "kind": "switch",
+   "key": "caps",
+   "title": "大写字母",
+   "default": false
+  },
+  {
+   "kind": "switch",
+   "key": "match",
+   "title": "继承时钟字体",
+   "default": false
+  },
+  {
+   "kind": "slider",
+   "key": "dateSize",
+   "title": "日期大小",
+   "min": 12,
+   "max": 36,
+   "step": 1,
+   "default": 19
+  },
+  {
+   "kind": "choice",
+   "key": "dateAlign",
+   "title": "日期对齐",
+   "options": [
+    "同步时钟",
+    "左侧",
+    "中心",
+    "右"
+   ],
+   "default": "同时钟"
+  },
+  {
+   "kind": "slider",
+   "key": "dateX",
+   "title": "日期层级",
+   "min": -140,
+   "max": 140,
+   "step": 2,
+   "default": 0
+  },
+  {
+   "kind": "slider",
+   "key": "dateY",
+   "title": "纵向日期",
+   "min": -100,
+   "max": 100,
+   "step": 2,
+   "default": 0
+  },
+  {
+   "kind": "note",
+   "title": "05 电池 · 仅在读取结果有效时显示"
+  },
+  {
+   "kind": "choice",
+   "key": "battery",
+   "title": "显示模式",
+   "options": [
+    "横条",
+    "分割",
+    "百分比",
+    "仅横条",
+    "关闭"
+   ],
+   "default": "条形"
+  },
+  {
+   "kind": "choice",
+   "key": "batteryAlign",
+   "title": "源对齐",
+   "options": [
+    "同步时钟",
+    "左侧",
+    "中心",
+    "右"
+   ],
+   "default": "同时钟"
+  },
+  {
+   "kind": "slider",
+   "key": "barWidth",
+   "title": "栏宽度",
+   "min": 44,
+   "max": 240,
+   "step": 4,
+   "default": 100
+  },
+  {
+   "kind": "slider",
+   "key": "barSize",
+   "title": "条带厚度",
+   "min": 3,
+   "max": 14,
+   "step": 1,
+   "default": 6
+  },
+  {
+   "kind": "slider",
+   "key": "powerSize",
+   "title": "百分比字号",
+   "min": 11,
+   "max": 26,
+   "step": 1,
+   "default": 15
+  },
+  {
+   "kind": "switch",
+   "key": "charge",
+   "title": "标记充电状态",
+   "default": true
+  },
+  {
+   "kind": "switch",
+   "key": "warning",
+   "title": "20% 及以下变红",
+   "default": true
+  },
+  {
+   "kind": "slider",
+   "key": "powerX",
+   "title": "电量",
+   "min": -140,
+   "max": 140,
+   "step": 2,
+   "default": 0
+  },
+  {
+   "kind": "slider",
+   "key": "powerY",
+   "title": "垂直电池",
+   "min": -100,
+   "max": 100,
+   "step": 2,
+   "default": 0
+  },
+  {
+   "kind": "note",
+   "title": "06 颜色 · 自定义值使用 #RRGGBB"
+  },
+  {
+   "kind": "choice",
+   "key": "palette",
+   "title": "配色",
+   "options": [
+    "白雪",
+    "沙色",
+    "蓝带",
+    "丁香紫",
+    "石墨色",
+    "自定义"
+   ],
+   "default": "雪白"
+  },
+  {
+   "kind": "text",
+   "key": "ink",
+   "title": "自定义时钟颜色",
+   "default": "#FFFFFF"
+  },
+  {
+   "kind": "text",
+   "key": "sub",
+   "title": "自定义日期颜色",
+   "default": "#E5E9F0"
+  },
+  {
+   "kind": "text",
+   "key": "accent",
+   "title": "自定义电量颜色",
+   "default": "#78EDCA"
+  },
+  {
+   "kind": "choice",
+   "key": "panel",
+   "title": "简历",
+   "options": [
+    "无",
+    "玻璃",
+    "暗黑",
+    "亮色"
+   ],
+   "default": "无"
+  },
+  {
+   "kind": "slider",
+   "key": "radius",
+   "title": "圆角半径",
+   "min": 0,
+   "max": 48,
+   "step": 2,
+   "default": 28
+  },
+  {
+   "kind": "slider",
+   "key": "opacity",
+   "title": "不透明度 %",
+   "min": 35,
+   "max": 100,
+   "step": 5,
+   "default": 100
+  },
+  {
+   "kind": "switch",
+   "key": "shadow",
+   "title": "文字阴影",
+   "default": true
+  }
+ ],
+ "script": "// 汉化：choice 中文新值映射回原值，旧值直通（双值兼容）\ntry{var __zhO=pref;pref=function(k){var v=__zhO(k);var m={\"noticeStyle\": {\"圆点\": \"Punkt\", \"横线\": \"Strich\", \"括号\": \"Klammern\"}, \"design\": {\"自定义数值\": \"Eigene Werte\"}, \"align\": {\"左\": \"Links\", \"居中\": \"Mitte\", \"右\": \"Rechts\"}, \"face\": {\"系统\": \"System\", \"圆体\": \"Rund\", \"等宽\": \"Mono\", \"自定义\": \"Eigene\"}, \"weight\": {\"纤细\": \"Fein\", \"细\": \"Leicht\", \"常规\": \"Normal\", \"半粗\": \"Halbfett\", \"粗体\": \"Fett\", \"特粗\": \"Schwarz\"}, \"timeStyle\": {\"12 小时（带上午/下午）\": \"12 h mit AM/PM\"}, \"separator\": {\"冒号\": \"Doppelpunkt\", \"圆点\": \"Punkt\", \"空格\": \"Abstand\", \"紧凑\": \"Kompakt\"}, \"datePosition\": {\"时钟上方\": \"Über der Uhr\", \"时钟下方\": \"Unter der Uhr\", \"关闭\": \"Aus\"}, \"dateStyle\": {\"完整\": \"Lang\", \"简短\": \"Kurz\", \"数字\": \"Numerisch\", \"星期\": \"Wochentag\", \"月份\": \"Monat\", \"自定义文本\": \"Eigener Text\"}, \"dateAlign\": {\"同时钟\": \"Wie Uhr\", \"左\": \"Links\", \"居中\": \"Mitte\", \"右\": \"Rechts\"}, \"battery\": {\"条形\": \"Balken\", \"分段\": \"Segmente\", \"百分比\": \"Prozent\", \"仅条形\": \"Nur Balken\", \"关闭\": \"Aus\"}, \"batteryAlign\": {\"同时钟\": \"Wie Uhr\", \"左\": \"Links\", \"居中\": \"Mitte\", \"右\": \"Rechts\"}, \"palette\": {\"雪白\": \"Schnee\", \"沙色\": \"Sand\", \"冰蓝\": \"Eis\", \"丁香紫\": \"Flieder\", \"石墨\": \"Graphit\", \"自定义\": \"Eigene\"}, \"panel\": {\"无\": \"Ohne\", \"玻璃\": \"Glas\", \"深色\": \"Dunkel\", \"浅色\": \"Hell\"}};return (m[k]&&m[k][v]!==undefined)?m[k][v]:v;};}catch(e){}\n// Dawn 0.2.3 · local, noninteractive clock and notification header views.\n// Keep the original views in their own hierarchy and let iOS lay them out.\n(() => {\n  'use strict';\n  if (device.duo || /^iPad/.test(device.model)) return;\n\n  // BEGIN PLAN\n  // Coordinates use the window's point space, even if the native date view\n  // covers the entire screen. A missing measurement is never a 0% reading.\n  function zeitwerkPlan(p, env, now, battery) {\n    const clamp = (x, a, b) => Math.min(Math.max(a, b), Math.max(a, x));\n    const pad = x => ('0' + x).slice(-2);\n    const colors = {\n      Schnee: ['#FFFFFF','#EFF3F9','#8DF1D8'], Sand: ['#FFF0D5','#FFDFBB','#FFBA87'],\n      Eis: ['#E1F7FF','#B1E4FF','#5BDAFF'], Flieder: ['#F6EFFF','#DDCCFF','#FFB9E6'],\n      Graphit: ['#141923','#293648','#006956']\n    };\n    const custom = [p.ink, p.sub, p.accent].map((s, i) =>\n      /^#?[a-f0-9]{6}$/i.test(s) ? '#' + s.slice(-6) : colors.Schnee[i]);\n    const [ink, subtitle, accent] = colors[p.palette] || custom;\n    const h = now.getHours(), hour = p.timeStyle === '24 小时' ? h : (h % 12 || 12);\n    const joiner = {Doppelpunkt:':', Punkt:'·', Abstand:' ', Kompakt:''}[p.separator];\n    let timeText = (p.padded ? pad(hour) : String(hour)) + joiner + pad(now.getMinutes());\n    if (p.seconds) timeText += joiner + pad(now.getSeconds());\n    if (p.timeStyle === '12 h mit AM/PM') timeText += h < 12 ? ' AM' : ' PM';\n    const weekday = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'][now.getDay()];\n    const month = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'][now.getMonth()];\n    const d = now.getDate(), m = now.getMonth() + 1, y = now.getFullYear();\n    const caption = Array.from(String(p.caption || '').replace(/[\\x00-\\x1f]+/g,' ').trim()).slice(0,56).join('');\n    let dateText = {\n      Lang: weekday + ', ' + d + '. ' + month,\n      Kurz: weekday.slice(0,2) + ' · ' + d + '. ' + month.slice(0,3),\n      Numerisch: pad(d) + '.' + pad(m) + '.' + y,\n      Wochentag: weekday, Monat: d + '. ' + month, ISO: y + '-' + pad(m) + '-' + pad(d),\n      'Eigener Text': caption\n    }[p.dateStyle];\n    if (caption && p.dateStyle !== 'Eigener Text') dateText += ' · ' + caption;\n    if (p.week) {\n      const thursday = new Date(Date.UTC(y,m-1,d + 4 - (now.getDay() || 7)));\n      const week = 1 + Math.floor((thursday.getTime() - Date.UTC(thursday.getUTCFullYear(),0,1)) / 604800000);\n      dateText += (dateText ? ' · ' : '') + '第' + week + '周';\n    }\n    if (p.caps) dateText = dateText.toUpperCase();\n    const hasDate = !!dateText && ['Über der Uhr','Unter der Uhr'].includes(p.datePosition);\n    const hasPower = p.battery !== 'Aus' && battery && Number.isFinite(battery.level) && battery.level >= 0 && battery.level <= 100;\n    const showBar = hasPower && p.battery !== 'Prozent';\n    const showPercent = hasPower && p.battery !== 'Nur Balken';\n    const charging = hasPower && battery.charging && p.charge;\n    const powerInk = charging ? '#64ED96' : hasPower && p.warning && battery.level <= 20 ? '#FF6961' : accent;\n\n    const W = env.width, margin = Math.min(p.inset, W / 4), floor = env.height - env.bottom - 12;\n    const [,cy,,ch] = env.clock;\n    const nativeTop = env.date ? env.date[1] : cy - 25;\n    const top = Math.max(env.top + 6, p.datePosition === 'Apple' && env.date ? env.date[1] + env.date[3] : 0);\n    const start = Math.max(top, Math.min(cy, nativeTop));\n    const end = Math.min(floor, cy + ch + 5);\n    const dateLine = hasDate ? Math.ceil(p.dateSize * 1.22) : 0;\n    const powerLine = hasPower ? Math.max(showPercent ? Math.ceil(p.powerSize * 1.28) : 0, showBar ? p.barSize + 2 : 0) : 0;\n    // On a very short clock shrink the auxiliary rows before encroaching\n    // on widgets. Round down so the last point cannot spill over.\n    const scale = p.fit ? clamp((end-start)/Math.max(1,dateLine+powerLine+38),0.38,1) : 1;\n    const minClock = Math.floor(38*scale);\n    const lineCount = (hasDate ? 1 : 0) + (hasPower ? 1 : 0);\n    const availableGap = (end - start - Math.floor(dateLine*scale) - Math.floor(powerLine*scale) - minClock) / Math.max(1,lineCount);\n    const spacing = p.fit ? clamp(availableGap,0,p.gap) : p.gap;\n    const dateH = hasDate ? Math.floor(dateLine*scale) + spacing : 0;\n    const powerH = hasPower ? Math.floor(powerLine*scale) + spacing : 0;\n    const clockH = p.fit ? Math.max(minClock, Math.min(p.size, end - start - dateH - powerH)) : p.size;\n    const stack = clockH + dateH + powerH;\n    const y0 = clamp(start + Math.max(0, (end - start - stack) / 2) + p.dy, top, floor - stack);\n    const dateAbove = p.datePosition === 'Über der Uhr';\n    const resolve = a => a === 'Wie Uhr' ? p.align : a;\n    function frame(align, shift, y, width, height) {\n      const x = align === 'Mitte' ? (W - width) / 2 : align === 'Rechts' ? W - margin - width : margin;\n      return [clamp(x + p.dx + shift, 10, W - width - 10), clamp(y,top,floor-height), width, height];\n    }\n    function row(align, shift, y, height, size, text, color) {\n      const width = W - margin * 2;\n      const offset = p.dx + shift;\n      const left = align === 'Links' ? clamp(margin + offset, 10, W - 90) : 10;\n      const right = align === 'Rechts' ? clamp(W - margin + offset, 90, W - 10) : W - 10;\n      const center = clamp(W / 2 + offset, 50, W - 50);\n      const w = Math.min(width, align === 'Mitte' ? 2 * Math.min(center - 10, W - 10 - center) : right - left);\n      const rect = frame(align, shift, y, w, height);\n      return {frame:rect,text,size,align,color};\n    }\n    const time = row(p.align, p.timeX, y0 + (dateAbove ? dateH : 0) + p.timeY, clockH, clockH, timeText, ink);\n    const date = hasDate ? row(resolve(p.dateAlign), p.dateX, y0 + (dateAbove ? 0 : clockH + spacing) + p.dateY,\n      dateH - spacing,p.dateSize*scale,dateText,subtitle) : null;\n    let bar = null, power = null;\n    if (hasPower) {\n      const a = resolve(p.batteryAlign), height = powerH - spacing, thickness = Math.min(height,p.barSize);\n      const labelW = showPercent ? Math.ceil(p.powerSize * scale * (charging ? 4.5 : 3.2)) : 0;\n      const gap = showBar && showPercent ? 9 : 0;\n      const width = showBar ? Math.max(36, Math.min(p.barWidth, W - 2*margin - labelW - gap)) : 0;\n      const [x,y] = frame(a, p.powerX, y0 + stack - height + p.powerY, labelW + width + gap, height);\n      if (showBar) bar = {frame:[x,y+(height-thickness)/2,width,thickness],color:powerInk,segments:p.battery === 'Segmente' ? 10 : 1,level:battery.level};\n      if (showPercent) power = {frame:[x + width + gap,y,labelW,height],text:(charging ? '↯ ' : '') + battery.level + ' %',\n        size:p.powerSize*scale,align:showBar ? 'Links' : a,color:showBar ? subtitle : powerInk};\n    }\n    const boxes = [time,date,bar,power].filter(Boolean).map(r => r.frame);\n    const x1 = Math.max(3, Math.min(...boxes.map(b => b[0])) - 14);\n    const x2 = Math.min(W - 3, Math.max(...boxes.map(b => b[0]+b[2])) + 14);\n    const y1 = Math.max(p.datePosition === 'Apple' ? top : env.top,Math.min(...boxes.map(b => b[1])) - 11);\n    const y2 = Math.max(...boxes.map(b => b[1]+b[3])) + 11;\n    return {time,date,bar,power,back:[x1,y1,x2-x1,y2-y1],opacity:p.opacity/100};\n  }\n  // END PLAN\n\n  // BEGIN NOTICES\n  // Only the date presented by the visible notification header is authoritative.\n  // Never derive a timestamp from rounded minutes, or request notification data.\n  function createNoticeTimes() {\n    'use strict';\n    const Label = cls('UILabel');\n    const pool = [], registeredHosts = new WeakSet();\n    const same = (a,b) => a === b || !!(a && b && a.isEqual_(b));\n    const rect = r => Array.isArray(r) && r.length === 4 && r.every(Number.isFinite) && r[2] > 0 && r[3] > 0;\n    const matches = (a,b) => rect(a) && rect(b) && a.every((v,i) => Math.abs(v-b[i]) < 0.1);\n    const kind = v => v.classForCoder().description().split('.').pop();\n    const read = (v,sel) => v && v.respondsToSelector_(sel) ? v.call(sel) : null;\n    const shown = v => !v.isHidden() && v.alpha() > 0.05;\n    const pad = x => ('0'+x).slice(-2);\n    let warned = false;\n\n    function stamp(v, header, card, seconds, style) {\n      // Mismatching dates can occur while a recycled header is being reconfigured.\n      const primary = read(header,'date');\n      if (!primary && header.respondsToSelector_('date')) return null;\n      let ms = null;\n      for (const date of [primary, read(v,'date'), read(v,'timeZoneRelativeStartDate'),\n                          card && !same(header,card) ? read(card,'date') : null]) {\n        if (!date) continue;\n        const t = read(date,'timeIntervalSince1970');\n        if (!Number.isFinite(t) || t <= 0 || t*1000 > Date.now()) return null;\n        const value = Math.floor(t)*1000;\n        if (ms !== null && ms !== value) return null;\n        ms = value;\n      }\n      if (ms === null) return null;\n      const d = new Date(ms);\n      const time = pad(d.getHours())+':'+pad(d.getMinutes())+(seconds ? ':'+pad(d.getSeconds()) : '');\n      if (style === 'Klammern' || Number(style) === 2) return '('+time+')';\n      return (style === 'Strich' || Number(style) === 1 ? '– ' : '• ')+time;\n    }\n\n    function visibleInWindow(host, box) {\n      const win = host.window();\n      if (!win) return false;\n      for (let p=host, i=0; p && i<32; p=p.superview(), i++) {\n        if (!shown(p)) return false;\n        const end = same(p,win);\n        if (i===0 || end || p.clipsToBounds()) {\n          const r = i===0 ? box : host.convertRect_toView_(box,p);\n          const b = p.bounds();\n          if (!rect(b) || !rect(r) || r[0]<b[0] || r[1]<b[1] ||\n              r[0]+r[2]>b[0]+b[2] || r[1]+r[3]>b[1]+b[3]) return false;\n        }\n        if (end) return true;\n      }\n      return false;\n    }\n\n    function rows() {\n      const list = [];\n      function consider(v) {\n        if (!v || !v.isKindOfClass_(Label) || !shown(v) || list.some(r=>same(v,r.v))) return;\n        const host = v.superview();\n        if (!host || !v.window()) return;\n        let header = null, card = null;\n        for (let p=host,i=0; p && i<6; p=p.superview(),i++) {\n          const name = kind(p);\n          if (!header && /^(NCNotificationSeamlessContentView|NCNotificationHeaderView|PLPlatterHeaderContentView)$/.test(name)) header = p;\n          if (name==='NCNotificationShortLookView') { card=p; break; }\n        }\n        if (!header) header=card;\n        if (!header || (!card && kind(header)==='PLPlatterHeaderContentView')) return;\n        const owned = read(header,'dateLabel');\n        if (header.respondsToSelector_('dateLabel') && !same(owned,v)) return;\n        if (!owned && !/^(BSUIRelativeDateLabel|NCNotificationDateLabel)$/.test(kind(v))) return;\n        if (read(header,'isDateAllDay') || read(card,'isDateAllDay')) return;\n        if (!visibleInWindow(host,v.frame())) return;\n        const previous = list.find(r=>same(r.host,host) || same(r.header,header));\n        if (previous) { previous.ambiguous=true; return; }\n        list.push({v,host,header,card});\n      }\n      for (const name of ['NCNotificationSeamlessContentView','BSUIRelativeDateLabel','NCNotificationDateLabel']) {\n        if (!cls(name)) continue;\n        for (const node of views(name) || []) {\n          if (list.length>=20) break;\n          try { consider(name==='NCNotificationSeamlessContentView' ? read(node,'dateLabel') : node); }\n          catch (_) { /* A disappearing header is no longer a usable source. */ }\n        }\n      }\n      return list.filter(r=>!r.ambiguous);\n    }\n\n    // Measure only rectangles. A title can own the full row while its actual\n    // intrinsic width leaves a gap. Never query any sibling's text.\n    function free(host,v,box) {\n      const [x,y,w,h] = box;\n      for (const item of host.subviews() || []) {\n        if (same(item,v) || pool.some(s=>same(item,s.label)) || !shown(item)) continue;\n        const f = item.frame();\n        if (!rect(f)) continue;\n        let [a,b,c,d] = f;\n        if (b+d <= y+0.5 || b >= y+h-0.5 || a >= x+w+4 || a+c <= x-4) continue;\n        if (item.isKindOfClass_(Label)) {\n          const size = item.intrinsicContentSize()[0], alignment = item.textAlignment();\n          if (size>0 && size<c && (alignment===0 || (alignment===4 && item.effectiveUserInterfaceLayoutDirection()===0))) {\n            c = Math.ceil(size)+1;\n          }\n        }\n        if (a+c > x-4) return false;\n      }\n      return true;\n    }\n\n    function make() {\n      const label = Label.alloc().initWithFrame_([0,0,0,0]);\n      label.setUserInteractionEnabled_(false);\n      label.setIsAccessibilityElement_(false);\n      label.setHidden_(true);\n      whenGone(label,'setHidden:',1);\n      whenGone(label,'removeFromSuperview',0);\n      return {label};\n    }\n\n    function reset(slot) {\n      try {\n        slot.label.setHidden_(true);\n        slot.label.removeFromSuperview();\n        slot.label.setText_('');\n      } catch (_) {}\n      // Respect new native layouts, including rotation and cell reuse.\n      try {\n        if (slot.v && same(slot.v.superview(),slot.host) && matches(slot.v.frame(),slot.moved)) {\n          slot.v.setFrame_(slot.original);\n          slot.host.setNeedsLayout();\n        }\n      } catch (_) {}\n      slot.v = slot.host = slot.original = slot.moved = null;\n    }\n    function clear() { for (const slot of pool) reset(slot); }\n\n    function draw(row,slot,title) {\n      const {v,host} = row, {label} = slot;\n      const current = v.frame();\n      const ours = same(slot.v,v) && same(slot.host,host) && matches(current,slot.moved);\n      const original = ours ? slot.original : current;\n      const [x,y,w,h] = original;\n      const font = v.font(), color = v.textColor();\n      if (!font || !color || !matches(v.convertRect_toView_(v.bounds(),host),current)) return false;\n      const textWidth = v.intrinsicContentSize()[0];\n      if (!(textWidth>0 && textWidth<=w+1)) return false;\n      let ink=w, right=false;\n      if (w-textWidth>=6) {\n        const a=v.textAlignment();\n        if (a!==0 && a!==2 && a!==4) return false;\n        right=a===2 || (a===4 && v.effectiveUserInterfaceLayoutDirection()===1);\n        ink=Math.ceil(textWidth)+1;\n      }\n      label.setFont_(font);\n      label.setTextColor_(color);\n      label.setText_(title);\n      const [width,height] = label.intrinsicContentSize();\n      if (!(width>0 && height>0 && height<=h+1)) return false;\n      const extra = Math.ceil(width)+1, gap = 4;\n      // Keep the original right edge when space is only available to the left.\n      const delta = extra+gap;\n      for (const shift of [0,delta]) {\n        const start = x+(right ? w-ink : 0)-shift;\n        const area = [start,y,ink+delta,h];\n        if (!visibleInWindow(host,area) || !free(host,v,area)) continue;\n        // Wide, trailing-aligned date labels can give up unused leading space.\n        const shrink = right ? Math.min(w-ink,shift) : 0;\n        const target = [x-shift+shrink,y,w-shrink,h];\n        if (shift && !registeredHosts.has(host)) {\n          whenGone(host,'setNeedsLayout',0);\n          registeredHosts.add(host);\n        }\n        slot.v=v; slot.host=host; slot.original=original; slot.moved=shift ? target : null;\n        if (!matches(current,target)) {\n          const transform=read(v,'transform');\n          if (transform && ![1,0,0,1,0,0].every((n,i)=>transform[i]===n)) return false;\n          v.setFrame_(target);\n        }\n        if (!matches(v.frame(),target)) return false;\n        if (!same(label.superview(),host)) host.addSubview_(label);\n        label.setFrame_([start+ink+gap,y,extra,h]);\n        label.setAlpha_(v.alpha());\n        label.setHidden_(false);\n        return true;\n      }\n      return false;\n    }\n\n    function refresh() {\n      try {\n        const enabled = pref('noticeTime');\n        if (enabled!=null && !enabled) { clear(); return; }\n        const seconds = !!pref('noticeSeconds'), style = pref('noticeStyle');\n        const visible = rows();\n        for (const slot of pool) {\n          if (slot.v && !visible.some(r=>same(r.v,slot.v) && same(r.host,slot.host))) reset(slot);\n        }\n        for (const row of visible) {\n          let slot = pool.find(s=>same(s.v,row.v));\n          try {\n            const title = stamp(row.v,row.header,row.card,seconds,style);\n            if (!title) { if (slot) reset(slot); continue; }\n            if (!slot) slot=pool.find(s=>!s.v);\n            if (!slot) { slot=make(); pool.push(slot); }\n            if (!draw(row,slot,title)) reset(slot);\n          } catch (_) { if (slot) reset(slot); }\n        }\n      } catch (_) {\n        clear();\n        if (!warned) { warned=true; log('Mitteilungszeit: Kopfzeilen nicht verfügbar.'); }\n      }\n    }\n    return {refresh,clear};\n  }\n  // END NOTICES\n\n  const schema = {\n    noticeTime: true,\n    custom: true,\n    design: [\"Eigene Werte\",\"Dawn\"],\n    align: [\"Links\",\"Mitte\",\"Rechts\"],\n    inset: [30,12,72],\n    dx: [0,-140,140],\n    dy: [0,-120,320],\n    gap: [3,0,24],\n    fit: true,\n    face: [\"System\",\"Rund\",\"Mono\",\"Avenir\",\"DIN\",\"Futura\",\"Didot\",\"Georgia\",\"Menlo\",\"Eigene\"],\n    postscript: \"\",\n    weight: [\"Fein\",\"Leicht\",\"Normal\",\"Halbfett\",\"Fett\",\"Schwarz\"],\n    size: [100,48,176],\n    timeStyle: [\"24 小时\",\"12 小时\",\"12 h mit AM/PM\"],\n    separator: [\"Doppelpunkt\",\"Punkt\",\"Abstand\",\"Kompakt\"],\n    padded: true,\n    seconds: false,\n    timeX: [0,-140,140],\n    timeY: [0,-100,100],\n    datePosition: [\"Über der Uhr\",\"Unter der Uhr\",\"Aus\",\"Apple\"],\n    dateStyle: [\"Lang\",\"Kurz\",\"Numerisch\",\"Wochentag\",\"Monat\",\"ISO\",\"Eigener Text\"],\n    caption: \"\",\n    week: false,\n    caps: false,\n    match: false,\n    dateSize: [19,12,36],\n    dateAlign: [\"Wie Uhr\",\"Links\",\"Mitte\",\"Rechts\"],\n    dateX: [0,-140,140],\n    dateY: [0,-100,100],\n    battery: [\"Balken\",\"Segmente\",\"Prozent\",\"Nur Balken\",\"Aus\"],\n    batteryAlign: [\"Wie Uhr\",\"Links\",\"Mitte\",\"Rechts\"],\n    barWidth: [100,44,240],\n    barSize: [6,3,14],\n    powerSize: [15,11,26],\n    charge: true,\n    warning: true,\n    powerX: [0,-140,140],\n    powerY: [0,-100,100],\n    palette: [\"Schnee\",\"Sand\",\"Eis\",\"Flieder\",\"Graphit\",\"Eigene\"],\n    ink: \"#FFFFFF\",\n    sub: \"#E5E9F0\",\n    accent: \"#78EDCA\",\n    panel: [\"Ohne\",\"Glas\",\"Dunkel\",\"Hell\"],\n    radius: [28,0,48],\n    opacity: [100,35,100],\n    shadow: true,\n  };\n\n  function settings() {\n    const out = {};\n    for (const key of Object.keys(schema)) {\n      const spec = schema[key], value = pref(key);\n      if (Array.isArray(spec)) {\n        if (typeof spec[0] === 'number') {\n          const n = value == null || value === '' ? NaN : Number(value);\n          out[key] = Number.isFinite(n) ? Math.min(spec[2], Math.max(spec[1], n)) : spec[0];\n        } else {\n          const fallback = key === 'weight' ? 'Halbfett' : spec[0];\n          out[key] = spec.includes(value) ? value : (value != null && spec[Number(value)]) || fallback;\n        }\n      } else if (typeof spec === 'boolean') {\n        out[key] = value == null ? spec : !!value && value !== 'false' && value !== '0';\n      } else out[key] = typeof value === 'string' ? value.trim() : spec;\n    }\n    // A non-destructive preset. The personal controls, including caption,\n    // are still available when switching back. Notification options are separate.\n    if (out.design === 'Dawn') Object.assign(out, {\n      align:'Links',inset:32,dx:0,dy:0,gap:2,fit:true,face:'System',weight:'Halbfett',size:122,\n      timeStyle:'24 小时',separator:'Doppelpunkt',padded:true,seconds:false,timeX:0,timeY:0,\n      datePosition:'Über der Uhr',dateStyle:'Lang',caption:'',week:false,caps:false,match:false,dateSize:18,\n      dateAlign:'Wie Uhr',dateX:0,dateY:0,battery:'Nur Balken',batteryAlign:'Wie Uhr',\n      barWidth:152,barSize:4,charge:false,warning:true,powerX:0,powerY:0,\n      palette:'Eigene',ink:'#F8F7FF',sub:'#DAD7F3',accent:'#BFB1FF',panel:'Ohne',opacity:100,shadow:false\n    });\n    return out;\n  }\n\n  const ui = cls('UIView'), fonts = cls('UIFont'), colors = cls('UIColor');\n  const notices = createNoticeTimes();\n  const same = (v,u) => v === u || !!v && !!u && v.isEqual_(u);\n  const rect = r => Array.isArray(r) && r.length === 4 && r.every(Number.isFinite) && r[2] > 0 && r[3] > 0;\n  let p = settings(), active = true, state = null, drawing = false, revision = 0;\n  let lastNotice = 0, running = false, scheduled = false, serial = 0;\n  let nextBattery = 0, lastBattery = null, deviceMonitor = null, ownedMonitor = false;\n  const reported = new Set(), restored = new WeakSet();\n\n  function warnOnce(message) {\n    if (!reported.has(message)) { reported.add(message); log('Dawn: ' + message); }\n  }\n  function call(obj, selector, ...args) {\n    try { return obj && obj.respondsToSelector_(selector) ? obj.call(selector,...args) : null; }\n    catch (_) { return null; }\n  }\n  function each(name) {\n    try { return cls(name) ? views(name) || [] : []; } catch (_) { return []; }\n  }\n  function shared(name) { return call(cls(name),'sharedInstance'); }\n  function sheetVisible() {\n    const cover = shared('SBCoverSheetPresentationManager');\n    const lock = shared('SBLockScreenManager');\n    const awake = call(shared('SBBacklightController'),'screenIsOn');\n    if (awake === false || awake === 0) return false;\n    return !!(call(lock,'isUILocked') || call(lock,'isLocked') ||\n      (call(cover,'isPresented') && !call(cover,'isTransitioning')));\n  }\n\n  function stopMonitor() {\n    if (ownedMonitor) call(deviceMonitor,'setBatteryMonitoringEnabled:',false);\n    ownedMonitor = false;\n    lastBattery = null;\n    nextBattery = 0;\n  }\n  function battery(now) {\n    if (p.battery === 'Aus') { stopMonitor(); return null; }\n    if (now < nextBattery && nextBattery - now <= 12000) return lastBattery;\n    const controller = shared('SBUIController');\n    let percent = call(controller,'batteryCapacityAsPercentage');\n    let charging = call(controller,'isOnAC');\n    if (!Number.isFinite(percent) || percent < 0 || percent > 100) {\n      // Only enable monitoring if we cannot read the existing percentage.\n      const phone = deviceMonitor || call(cls('UIDevice'),'currentDevice');\n      const monitoring = call(phone,'isBatteryMonitoringEnabled');\n      if (phone && (monitoring === false || monitoring === 0) && !ownedMonitor &&\n          phone.respondsToSelector_('setBatteryMonitoringEnabled:')) {\n        if (!deviceMonitor) whenGone(phone,'setBatteryMonitoringEnabled:',0);\n        deviceMonitor = phone;\n        ownedMonitor = true;\n        phone.setBatteryMonitoringEnabled_(true);\n      }\n      const level = call(phone,'batteryLevel');\n      percent = Number.isFinite(level) && level >= 0 && level <= 1 ? level * 100 : null;\n      charging = [2,3].includes(call(phone,'batteryState'));\n    }\n    lastBattery = percent == null ? null : {level:Math.round(percent),charging:!!charging};\n    nextBattery = now + (lastBattery ? 10000 : 2500);\n    return lastBattery;\n  }\n\n  function visiblePath(v,win) {\n    for (let i=0; v && i<32; i++, v=v.superview()) {\n      if (v.isHidden() || v.alpha() < 0.05) return false;\n      if (same(v,win)) return true;\n    }\n    return false;\n  }\n  function inWindow(v,win) {\n    if (!v || !same(call(v,'window'),win)) return null;\n    const r = v.convertRect_toView_(v.bounds(),win);\n    return rect(r) ? r : null;\n  }\n  function isView(v) {\n    return !!v && typeof v.isHidden === 'function' && typeof v.window === 'function' &&\n      (typeof v.isKindOfClass_ !== 'function' || v.isKindOfClass_(ui));\n  }\n  function displayFor(clock) {\n    const display = cls('CSProminentDisplayView');\n    if (!display) return null;\n    let item = clock.superview();\n    for (let i=0; item && i<10; i++, item=item.superview()) {\n      if (call(item,'isKindOfClass:',display)) return item;\n    }\n    return null;\n  }\n  // The date on iOS 27 is presented through a vibrancy portal. Its\n  // source view may have a transparent ancestor and need not be returned\n  // by a global search. Follow only the clock's own display subtree.\n  function prominentDate(host,clock,win) {\n    if (!host) return null;\n    const typeOf = v => String(call(call(v,'classForCoder'),'description') || '').split('.').pop();\n    const isDate = v => /^_?CSProminentSubtitleDateView$/.test(typeOf(v));\n    const good = v => {\n      if (!v || same(v,clock) || !isDate(v)) return false;\n      if (v.isHidden() && !(state && same(v,state.hiddenDate))) return false;\n      const f = v.convertRect_toView_(v.bounds(),win);\n      return rect(f) && f[1]>=0 && f[1]<win.bounds()[3]*0.55 && f[2]>=20 && f[3]>=7 && f[3]<=86;\n    };\n    if (state && same(host,state.host) && state.date && state.date.isDescendantOfView_(host) && good(state.date)) return state.date;\n    let left = 44;\n    function scan(parent,depth) {\n      if (!parent || depth>5 || left<=0) return null;\n      for (const child of parent.subviews() || []) {\n        if (--left<0) return null;\n        if (same(child,clock) || (canvas && same(child,canvas.root))) continue;\n        if (good(child)) return child;\n        if (child.isHidden()) continue;\n        const kind = typeOf(child);\n        if (/Notification|Widget|StatusBar|Button|ImageView|PageControl|Passcode|TimeView|Label/.test(kind)) continue;\n        const nested=scan(child,depth+1);\n        if (nested) return nested;\n      }\n      return null;\n    }\n    return scan(host,1);\n  }\n  function findDate(host,clock,win,cy,ch,display) {\n    // Limit this to known date elements. Never infer a date from arbitrary\n    // text, hide an entire date view, or touch a widget stack.\n    try {\n      const row = prominentDate(display || host,clock,win);\n      if (row) return row;\n      if (!display && !host) {\n        for (const owner of each('CSProminentDisplayView')) {\n          if (!same(owner.window(),win)) continue;\n          const linked = prominentDate(owner,clock,win);\n          if (linked) return linked;\n        }\n      }\n    } catch (_) { /* Older displays may only expose a subtitle getter. */ }\n    const options = [];\n    if (state && same(clock,state.clock) && state.date) options.push(state.date);\n    for (const owner of display && !same(display,host) ? [display,host] : [host]) {\n      for (const sel of ['subtitleView','dateSubtitleView','_dateSubtitleView','dateLabel','_dateLabel']) {\n        const v = call(owner,sel);\n        if (v) options.push(v);\n      }\n    }\n    function check(v) {\n      if (!isView(v) || same(v,clock) || same(v,host) || same(v,display) || (v.isHidden() && !(state && same(state.hiddenDate,v)))) return false;\n      const r = inWindow(v,win);\n      if (!r || r[2]<16 || r[3]<7 || r[3]>86 || r[1]<cy-98 || r[1]>cy+ch+42) return false;\n      if (clock.isDescendantOfView_(v) || v.isDescendantOfView_(clock)) return false;\n      return visiblePath(v.superview(),win);\n    }\n    function usable(v) { try { return check(v); } catch (_) { return false; } }\n    const known = options.find(usable);\n    if (known) return known;\n    // The prominent display can draw the date in a separate vibrancy\n    // branch without providing a subtitleView getter (iOS 27). Match\n    // only its actual date element and never conceal the entire branch.\n    for (const kind of ['CSProminentSubtitleDateView','SBFLockScreenDateSubtitleView','_SBFLockScreenDateStringView','CSProminentSubtitleView']) {\n      const match = each(kind).find(v => usable(v) && (!host || v.isDescendantOfView_(host) || (display && v.isDescendantOfView_(display))));\n      if (match) return match;\n    }\n    return null;\n  }\n  function inspect(clock,host) {\n    if (!isView(clock) || (clock.isHidden() && !(state && same(clock,state.clock)))) return null;\n    const win = clock.window(), parent = clock.superview();\n    if (!win || !parent || !visiblePath(parent,win) || clock.alpha() < 0.05) return null;\n    const [, ,width,height] = win.bounds(), r = inWindow(clock,win);\n    if (!r || width<280 || width>640 || height<=width || r[2]<55 || r[3]<35 ||\n        r[1]<0 || r[1]>height*0.55 || r[3]>height*0.58 || r[0]+r[2]/2<0 || r[0]+r[2]/2>width) return null;\n    if (host && !clock.isDescendantOfView_(host)) return null;\n    const display = displayFor(clock);\n    if (call(display,'usesEditingLayout') || call(host,'usesEditingLayout')) return null;\n    host = host || display;\n    const date = findDate(host,clock,win,r[1],r[3],display);\n    const d = inWindow(date,win);\n    const safe = call(win,'safeAreaInsets') || [0,0,0,0];\n    const env = {width,height,clock:r,date:d,top:Math.max(safe[0]||0,20),bottom:safe[2]||0};\n    return {clock,host,parent,win,date,env};\n  }\n  function locate() {\n    function candidate(clock,host) {\n      try { return inspect(clock,host); } catch (_) { return null; }\n    }\n    if (state) {\n      const current = candidate(state.clock,state.host);\n      if (current) return current;\n    }\n    const dates = [...each('CSProminentDisplayView'),...each('SBFLockScreenDateView')];\n    for (const host of dates) {\n      for (const sel of ['timeView','_timeLabel','timeLabel']) {\n        const c = candidate(call(host,sel),host);\n        if (c) return c;\n      }\n    }\n    for (const clock of each('CSProminentTimeView')) {\n      const c = candidate(clock,dates.find(d => clock.isDescendantOfView_(d)) || null);\n      if (c) return c;\n    }\n    return null;\n  }\n\n  function ink(hex,alpha) {\n    const n = parseInt(hex.slice(1),16);\n    return colors.colorWithRed_green_blue_alpha_((n>>16)/255,((n>>8)&255)/255,(n&255)/255,alpha);\n  }\n  function type(size, useFace, digits) {\n    const weight = useFace ? {Fein:-0.6,Leicht:-0.4,Normal:0,Halbfett:0.3,Fett:0.4,Schwarz:0.62}[p.weight] : 0.23;\n    if (useFace && p.face === 'Mono') {\n      const mono = call(fonts,'monospacedSystemFontOfSize:weight:',size,weight);\n      if (mono) return mono;\n    }\n    const names = {Rund:'ArialRoundedMTBold', Avenir:'AvenirNext-DemiBold', DIN:'DINAlternate-Bold',\n      Futura:'Futura-Medium', Didot:'Didot', Georgia:'Georgia', Menlo:'Menlo-Bold', Eigene:p.postscript};\n    if (useFace && names[p.face] && names[p.face].length<=96) {\n      const face = call(fonts,'fontWithName:size:',names[p.face],size);\n      if (face) return face;\n      warnOnce('Schrift nicht verfügbar. Verwende Systemschrift.');\n    }\n    return digits ? fonts.monospacedDigitSystemFontOfSize_weight_(size,weight) : fonts.systemFontOfSize_weight_(size,weight);\n  }\n  function make(kind,parent) {\n    const v = cls(kind).alloc().initWithFrame_([0,0,1,1]);\n    v.setUserInteractionEnabled_(false);\n    if (parent) parent.addSubview_(v);\n    return v;\n  }\n  function corner(v,r) {\n    v.layer().setCornerRadius_(r);\n    v.setClipsToBounds_(true);\n  }\n  let canvas = null;\n  function buildCanvas() {\n    const root = make('UIView',null);\n    root.setHidden_(true);\n    whenGone(root,'setHidden:',1);\n    whenGone(root,'removeFromSuperview',0);\n    const background = make('UIView',root);\n    const content = make('UIView',root);\n    const label = () => {\n      const v = make('UILabel',content);\n      v.setAdjustsFontSizeToFitWidth_(true);\n      v.setMinimumScaleFactor_(0.25);\n      v.setNumberOfLines_(1);\n      return v;\n    };\n    return {root,background,content,time:label(),date:label(),power:label(),tracks:[],glass:null};\n  }\n  function panel(box) {\n    const {background} = canvas;\n    if (canvas.glass) canvas.glass.setHidden_(true);\n    background.setHidden_(p.panel === 'Ohne');\n    if (p.panel === 'Ohne') return;\n    background.setFrame_(box);\n    corner(background,Math.min(p.radius,box[3]/2));\n    if (p.panel === 'Glas') {\n      if (!canvas.glass) {\n        const effect = call(cls('UIGlassEffect'),'effectWithStyle:',0);\n        if (effect) {\n          const glass = make('UIVisualEffectView',background);\n          try {\n            glass.setEffect_(effect);\n            canvas.glass = glass;\n          } catch (_) { glass.removeFromSuperview(); }\n        }\n      }\n      if (canvas.glass) {\n        background.setBackgroundColor_(colors.clearColor());\n        canvas.glass.setFrame_([0,0,box[2],box[3]]);\n        canvas.glass.setHidden_(false);\n        return;\n      }\n    }\n    background.setBackgroundColor_(p.panel === 'Hell' ? ink('#FFFFFF',0.68) : ink('#0C111C',0.5));\n  }\n  function paintLabel(v,row,isTime) {\n    v.setHidden_(!row);\n    if (!row) return;\n    const size = row.size;\n    v.setFont_(type(size,isTime || (same(v,canvas.date) && p.match),!same(v,canvas.date)));\n    v.setTextColor_(ink(row.color,1));\n    v.setTextAlignment_({Links:0,Mitte:1,Rechts:2}[row.align]);\n    v.setShadowColor_(p.shadow ? ink('#000000',0.35) : colors.clearColor());\n    v.setShadowOffset_([0,isTime ? 2 : 1]);\n    v.setText_(row.text);\n    // UILabel's intrinsic line box extends above and below the visible\n    // digits. Give it room while keeping the optical center at the anchor.\n    const [x,y,w,h] = row.frame;\n    const line = Math.max(h, Math.ceil(call(v.font(),'lineHeight') || size*1.25));\n    v.setFrame_([x,y-(line-h)/2,w,line]);\n  }\n  function drawMeter(bar) {\n    const {tracks,content} = canvas;\n    const n = bar ? bar.segments : 0;\n    for (let i=n; i<tracks.length; i++) tracks[i].track.setHidden_(true);\n    if (!bar) return;\n    const [x,y,w,h] = bar.frame;\n    const gap = n===1 ? 0 : Math.min(3,w/22);\n    const part = (w-(n-1)*gap)/n;\n    for (let i=0;i<n;i++) {\n      if (!tracks[i]) {\n        const track = make('UIView',content);\n        tracks.push({track,fill:make('UIView',track)});\n      }\n      const {track,fill} = tracks[i];\n      const width = Math.max(0,Math.min(1,bar.level*n/100-i))*part;\n      track.setFrame_([x+i*(part+gap),y,part,h]);\n      track.setBackgroundColor_(ink(bar.color,0.27));\n      corner(track,Math.min(part/2,h/2));\n      fill.setBackgroundColor_(ink(bar.color,1));\n      fill.setFrame_([0,0,width,h]);\n      corner(fill,Math.min(width/2,h/2));\n      track.setHidden_(false);\n    }\n  }\n\n  function hide(v) {\n    if (!v || v.isHidden()) return;\n    if (!restored.has(v)) { whenGone(v,'setHidden:',0); restored.add(v); }\n    v.setHidden_(true);\n  }\n  function releaseClock() {\n    if (canvas) {\n      call(canvas.root,'setHidden:',true);\n      call(canvas.root,'removeFromSuperview');\n    }\n    if (!state) return;\n    call(state.clock,'setHidden:',false);\n    call(state.hiddenDate,'setHidden:',false);\n    state = null;\n  }\n  function fitsAncestors(anchor,win,frames) {\n    for (let v=anchor,i=0; v && i<32; v=v.superview(),i++) {\n      if (same(v,win)) return true;\n      if (!call(v,'clipsToBounds')) continue;\n      const b = inWindow(v,win);\n      if (!b || frames.some(r => r[0]<b[0]-1 || r[1]<b[1]-1 ||\n          r[0]+r[2]>b[0]+b[2]+1 || r[1]+r[3]>b[1]+b[3]+1)) return false;\n    }\n    return false;\n  }\n  function paint(c,now) {\n    const {clock,host,parent,win,date,env} = c;\n    if (state && (!same(state.clock,clock) || !same(state.parent,parent) || !same(state.date,date))) releaseClock();\n    if (!canvas) canvas = buildCanvas();\n    const {root,content} = canvas;\n    // The clock may be a small subview of the full-screen date view.\n    // Mount in the date view where possible so x/y edits are not cropped.\n    const anchor = host || parent;\n    const box = win.convertRect_toView_([0,0,env.width,env.height],anchor);\n    if (!rect(box) || Math.abs(box[2]-env.width)>2 || Math.abs(box[3]-env.height)>2) {\n      releaseClock(); return;\n    }\n    const metrics = battery(now.getTime());\n    const key = JSON.stringify([revision,box,env,metrics]);\n    if (!state) state = {clock,host,date,parent,hiddenDate:null,key:null,minute:null};\n    const redraw = state.key !== key || !same(root.superview(),anchor);\n    const minute = Math.floor(now.getTime()/60000);\n    if (redraw || state.minute !== minute || p.seconds) {\n      // If the date is drawn by an unknown host, preserve it. Reserve the\n      // space above the clock so the two dates cannot sit on top of each other.\n      const options = date ? p : {...p,datePosition:'Apple'};\n      const dimensions = date ? {...env} : {...env,top:Math.max(env.top,env.clock[1]-6)};\n      // A tall stretched Apple clock is common on photo wallpapers. Place\n      // Dawn close to the original date instead of halfway down the image.\n      if (p.design === 'Dawn') {\n        dimensions.clock = env.clock.slice();\n        dimensions.clock[3] = Math.min(env.clock[3],160);\n      }\n      const plan = zeitwerkPlan(options,dimensions,now,metrics);\n      if (redraw) {\n        state.frames = [plan.time,plan.date,plan.bar,plan.power].filter(Boolean).map(row=>row.frame);\n        root.setFrame_(box);\n        content.setFrame_([0,0,box[2],box[3]]);\n        content.setAlpha_(plan.opacity);\n        panel(plan.back);\n        paintLabel(canvas.time,plan.time,true);\n        paintLabel(canvas.date,plan.date,false);\n        paintLabel(canvas.power,plan.power,false);\n        drawMeter(plan.bar);\n        if (!same(root.superview(),anchor)) anchor.addSubview_(root);\n        if (!same(root.superview(),anchor) || !same(root.window(),win)) throw Error('clock detached');\n        state.key = key;\n        if (!date) warnOnce('Die Datumszeile wird von iOS verwaltet.');\n        else if (p.datePosition !== 'Apple') warnOnce('Eigene Datumszeile aktiv.');\n      } else {\n        canvas.time.setText_(plan.time.text);\n        if (state.minute !== minute && plan.date) canvas.date.setText_(plan.date.text);\n      }\n      state.minute = minute;\n    }\n    // Never hide the original before a complete replacement is in its window.\n    if (!fitsAncestors(anchor,win,state.frames)) {\n      releaseClock();\n      warnOnce('Die eingestellte Position liegt außerhalb der iOS-Uhrfläche.');\n      return;\n    }\n    root.setHidden_(false);\n    hide(clock);\n    if (date && p.datePosition !== 'Apple') {\n      state.hiddenDate = date;\n      hide(date);\n    } else if (state.hiddenDate) {\n      state.hiddenDate.setHidden_(false);\n      state.hiddenDate = null;\n    }\n  }\n\n  function suspend() {\n    if (!running && !state && !ownedMonitor) return;\n    running = false;\n    releaseClock();\n    stopMonitor();\n    notices.clear();\n    lastNotice = 0;\n  }\n  function refresh() {\n    if (!active || drawing) return;\n    drawing = true;\n    try {\n      if (!sheetVisible()) { suspend(); return; }\n      running = true;\n      const now = new Date();\n      if (p.custom) {\n        try {\n          const candidate = locate();\n          if (candidate) paint(candidate,now);\n          else { if (state) releaseClock(); stopMonitor(); }\n        } catch (_) {\n          releaseClock();\n          stopMonitor();\n          warnOnce('Dieses Uhr-Layout wird nicht unterstützt. Die iOS-Uhr bleibt sichtbar.');\n        }\n      } else {\n        if (state) releaseClock();\n        stopMonitor();\n      }\n      if (p.noticeTime && (now.getTime()-lastNotice >= 1400 || now.getTime()<lastNotice)) {\n        notices.refresh();\n        lastNotice = now.getTime();\n      }\n    } catch (_) { suspend(); }\n    finally { drawing = false; }\n  }\n  function tick() {\n    const current = ++serial;\n    if (!active || !(p.custom || p.noticeTime)) return;\n    refresh();\n    // Always use wall time. Do not run a seconds ticker on the Home Screen.\n    const ms = running && state ? Math.min(p.seconds ? 1010-Date.now()%1000 : 60010-Date.now()%60000,1500)\n      : p.custom ? 650 : 1500;\n    after(Math.max(0.05,ms/1000),() => { if (active && current === serial) tick(); });\n  }\n  function changed() {\n    if (!active || scheduled || drawing) return;\n    scheduled = true;\n    after(0,() => { scheduled = false; if (active) tick(); });\n  }\n  onSwitch(on => {\n    active = !!on;\n    if (!active) { ++serial; suspend(); return; }\n    p = settings();\n    revision++;\n    tick();\n  });\n  onPrefs(() => {\n    p = settings();\n    revision++;\n    lastNotice = 0;\n    if (!p.noticeTime) notices.clear();\n    if (!p.custom) { releaseClock(); stopMonitor(); }\n    if (!p.custom && !p.noticeTime) suspend();\n    tick();\n  });\n  // Only watch attachment of the date view, never per-frame UIKit layout.\n  const viewType = cls('CSProminentDisplayView') ? 'CSProminentDisplayView' : 'SBFLockScreenDateView';\n  if (cls(viewType)) {\n    try { hook(viewType,'didMoveToWindow',(_,orig) => { orig(); changed(); }); } catch (_) {}\n  }\n  tick();\n})();\n"
+}

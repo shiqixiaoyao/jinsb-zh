@@ -1,0 +1,23 @@
+{
+ "id": "com.yan.hello",
+ "name": "示例 Tweak (Hello)",
+ "version": "1.0.1-zh1",
+ "author": "Yan · 007over汉化",
+ "description": "示例插件：加载时在日志里记一行。发布自己的插件时可以删掉它，或照着它改。",
+ "section": "系统",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "允许",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "message",
+   "title": "叙述消息",
+   "kind": "text",
+   "default": "来自 Yan 源的问候！"
+  }
+ ],
+ "script": "// Hello - jinsb 示例插件\n// tweak.js 里可用的全局函数：cls / views / hook / pref / onPrefs / onSwitch / every / after / whenGone / log / device\nfunction hello() {\n  if (!pref(\"enabled\")) return;\n  log(pref(\"message\") || \"Hello from Yan's source!\");\n}\nhello();\nonPrefs(hello);\nonSwitch(state => { if (state) hello(); });\n"
+}

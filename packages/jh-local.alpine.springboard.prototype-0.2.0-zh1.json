@@ -1,0 +1,15 @@
+{
+ "id": "local.alpine.springboard.prototype",
+ "name": "Alpine 风格",
+ "version": "0.2.0-zh1",
+ "author": "rmorozovs15 · 007over汉化",
+ "description": "⚠️实验性 · 在 SpringBoard 中请求 Apple TV 的操作样式（非原版 Alpine 插件）。",
+ "section": "界面",
+ "prefs": [
+  {
+   "kind": "note",
+   "title": "实验性。仅适用于使用受支持选择器的 SpringBoard 弹窗。"
+  }
+ ],
+ "script": "// Independent prototype based on the public Alpine README's example.\n// This bridge targets SpringBoard only. Leave the original style if unavailable.\nconst appleTVStyle = cls(\"UIInterfaceActionConcreteVisualStyle_AppleTV\");\nif (appleTVStyle) {\n  const installed = hook(\"UIInterfaceActionVisualStyle\", \"initWithConcreteVisualStyle:\", (self, orig, style) => {\n    const replacement = appleTVStyle.new();\n    return replacement ? orig(replacement) : orig(style);\n  });\n  log(\"Apple TV action style hook installed:\", installed);\n} else {\n  log(\"Apple TV action style class unavailable; no hook installed\");\n}\n"
+}

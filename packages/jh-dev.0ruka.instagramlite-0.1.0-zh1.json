@@ -1,0 +1,28 @@
+{
+ "id": "dev.0ruka.instagramlite",
+ "name": "Instagram Lite",
+ "version": "0.1.0-zh1",
+ "author": "Jamie · 007over汉化",
+ "description": "挡掉 Instagram 动态、Reels、限时动态与探索页的广告。",
+ "section": "应用",
+ "app": "com.burbn.instagram",
+ "prefs": [
+  {
+   "key": "noads",
+   "title": "拦截广告",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "noshop",
+   "title": "隐藏Reels购物入口",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "先打开 Instagram 并注入，然后下拉刷新。已加载的限动广告仍可能出现。"
+  }
+ ],
+ "script": "// Instagram Lite - runs in the Instagram app (\"app\" in package.json).\n// The places it hooks are the ones SCInsta found (https://github.com/SoCuul/SCInsta, GPL-3.0).\n\n// always() works on every thread and costs nothing: these objects only exist to fetch or show ads.\nconst groups = {\n  noads: [\n    [\"IGStoryAdPool\", \"initWithUserSession:\", 0],\n    [\"IGStoryAdsManager\", \"initWithUserSession:storyViewerLoggingContext:storyFullscreenSectionLoggingContext:viewController:\", 0],\n    [\"IGStoryAdsFetcher\", \"initWithUserSession:delegate:\", 0],\n    [\"IGStoryAdsResponseParser\", \"parsedObjectFromResponse:\", 0],\n    [\"IGStoryAdsResponseParser\", \"initWithReelStore:\", 0],\n    [\"IGStoryAdsOptInTextView\", \"initWithBrandedContentStyledString:sponsoredPostLabel:\", 0],\n    [\"IGSundialAdsResponseParser\", \"parsedObjectFromResponse:\", 0],\n    [\"IGSundialAdsResponseParser\", \"initWithMediaStore:userStore:\", 0]],\n  noshop: [\n    [\"_TtC35IGCommentThreadCommerceCarouselPill31IGCommentThreadCommerceCarousel\", \"initWithFrame:pillText:pillStyle:\", 0],\n    [\"_TtC27IGShoppableEverythingCommon23IGRapEntrypointResolver\", \"initWithLauncherSet:\", 0]],\n};\nconst switches = [];\nfor (const key in groups)\n  for (const [c, sel, value] of groups[key]) {\n    try { switches.push([always(c, sel, value), key]); } catch (e) { log(\"skipped \" + c + \" \" + sel + \": \" + e); }\n  }\n\n// What a class is gets asked once: every question costs a call into the app.\nconst kinds = {};\nfunction kindOf(item) {\n  const name = String(item.class());\n  if (kinds[name]) return kinds[name];\n  const is = c => { const k = cls(c); return !!(k && item.isKindOfClass_(k)); };\n  let kind = \"other\";\n  if (is(\"IGAdItem\")) kind = \"ad\";\n  else if (is(\"IGDiscoveryGridItem\")) kind = \"grid\";\n  else if (is(\"IGFeedItem\")) kind = \"post\";\n  return (kinds[name] = kind);\n}\nconst yes = (item, sel) => !!(item.respondsToSelector_(sel) && item[sel]());\nfunction isAd(item) {\n  try {\n    if (!item || typeof item !== \"object\") return false;\n    const kind = kindOf(item);\n    if (kind === \"ad\") return true;\n    if (kind === \"post\") return yes(item, \"isSponsored\") || yes(item, \"isSponsoredApp\");\n    if (kind === \"grid\") { const model = item.model(); return !!model && kindOf(model) === \"ad\"; }\n  } catch (e) { /* an item that cannot be read stays */ }\n  return false;\n}\n\n// Every list asks its data source for its items here, on the main thread.\nconst lists = [\"IGMainFeedListAdapterDataSource\", \"IGSundialFeedDataSource\", \"IGContextualFeedViewController\",\n  \"IGVideoFeedViewController\", \"IGChainingFeedViewController\", \"IGExploreListKitDataSource\",\n  \"_TtC28IGExploreViewControllerSwift26IGExploreListKitDataSource\"];\nfor (const c of lists) {\n  try {\n    hook(c, \"objectsForListAdapter:\", (self, orig, adapter) => {\n      const items = orig(adapter);\n      if (!pref(\"noads\") || !Array.isArray(items)) return items;\n      const kept = items.filter(item => !isAd(item));\n      if (kept.length === items.length) return items;\n      log(c + \": \" + (items.length - kept.length) + \" ads left out\");\n      return kept;\n    });\n  } catch (e) { log(\"skipped \" + c + \": \" + e); }\n}\n\nfunction apply() { for (const [turn, key] of switches) turn(!!pref(key)); }\napply();\nonPrefs(apply);\nlog(\"Instagram Lite loaded\");\n"
+}

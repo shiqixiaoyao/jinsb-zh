@@ -1,0 +1,33 @@
+{
+ "id": "io.github.jangcuber.jinsb.onehandios",
+ "name": "单手手势",
+ "version": "0.1.0-zh2",
+ "author": "jangcuber · 007over汉化",
+ "description": "从主屏幕右边缘向左滑动触发震动反馈，未经真机验证。",
+ "section": "手势",
+ "prefs": [
+  {
+   "kind": "slider",
+   "key": "width",
+   "title": "边缘宽度",
+   "min": 12,
+   "max": 48,
+   "default": 30,
+   "step": 1
+  },
+  {
+   "kind": "slider",
+   "key": "opacity",
+   "title": "模糊处理 (%)",
+   "min": 5,
+   "max": 60,
+   "default": 30,
+   "step": 1
+  },
+  {
+   "kind": "note",
+   "title": "手柄区域优先于主屏点按。"
+  }
+ ],
+ "script": "// Match the haptic-only prototype, scoped to the Home Screen.\n(function(){\n  let enabled=true, handles=[];\n  function clear(){for(const x of handles)x.view.removeFromSuperview();handles=[];}\n  function update(){\n    if(!enabled||!cls(\"SBRootFolderView\"))return;\n    handles=handles.filter(x=>{if(x.host.window())return true;x.view.removeFromSuperview();return false;});\n    for(const host of views(\"SBRootFolderView\")){\n      const [x,y,w,h]=host.bounds(), width=Number(pref(\"width\"));\n      if(!(w>width&&h>0))continue;\n      let row=handles.find(x=>x.host.isEqual_(host));\n      if(!row){\n        const view=cls(\"UIView\").new();\n        const generator=cls(\"UIImpactFeedbackGenerator\").alloc().initWithStyle_(1);\n        const swipe=cls(\"UISwipeGestureRecognizer\").alloc().initWithTarget_action_(generator,\"impactOccurred\");\n        swipe.setDirection_(2);\n        view.addGestureRecognizer_(swipe);\n        view.setBackgroundColor_(cls(\"UIColor\").colorWithWhite_alpha_(0,Number(pref(\"opacity\"))/100));\n        view.layer().setCornerRadius_(width/2);\n        whenGone(view,\"removeFromSuperview\",0);\n        host.addSubview_(view);\n        row={host,view,generator}; handles.push(row);\n      }\n      row.view.setFrame_([x+w-width,y+h/4,width,h/2]);\n    }\n  }\n  onPrefs(()=>{clear();update()});onSwitch(v=>{enabled=v;clear();update()});every(3,update);update();\n})();\n"
+}

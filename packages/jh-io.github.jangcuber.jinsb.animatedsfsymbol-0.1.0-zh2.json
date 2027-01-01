@@ -1,0 +1,20 @@
+{
+ "id": "io.github.jangcuber.jinsb.animatedsfsymbol",
+ "name": "SF 图标效果",
+ "version": "0.1.0-zh2",
+ "author": "jangcuber · 007over汉化",
+ "description": "为主屏幕 SF Symbols 添加弹跳效果，未经真机验证。",
+ "section": "主屏",
+ "prefs": [
+  {
+   "kind": "slider",
+   "key": "limit",
+   "title": "最大同时运行 App 数量",
+   "min": 1,
+   "max": 40,
+   "default": 12,
+   "step": 1
+  }
+ ],
+ "script": "// Bounded, keyed animations avoid removing other tweaks' or Apple's effects.\n(function(){\n  const key=\"jangcuber.symbol.bounce\";\n  let active=true,previous=[];\n  function clear(){for(const v of previous)v.layer().removeAnimationForKey_(key);previous=[]}\n  function animate(){\n    if(!active)return;\n    clear();\n    const limit=Number(pref(\"limit\"));\n    for(const v of views(\"UIImageView\")){\n      if(previous.length>=limit)break;\n      if(v.isHidden()||v.alpha()<0.05)continue;\n      const image=v.image();\n      if(!image||!image.respondsToSelector_(\"isSymbolImage\")||!image.isSymbolImage())continue;\n      const [, ,w,h]=v.bounds();\n      if(w<10||h<10||w>128||h>128)continue;\n      const a=cls(\"CAKeyframeAnimation\").animationWithKeyPath_(\"transform.translation.y\");\n      const d=Math.min(7,h/5);\n      a.setValues_([0,-d,0,-d/3,0,0,0,0,0,0,0]);\n      a.setDuration_(1.5);a.setRepeatCount_(2);\n      v.layer().addAnimation_forKey_(a,key);previous.push(v);\n    }\n  }\n  onSwitch(on=>{active=on;clear();animate()});onPrefs(animate);every(3,animate);animate();\n})();\n"
+}

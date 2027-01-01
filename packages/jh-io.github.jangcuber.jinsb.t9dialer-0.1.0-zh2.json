@@ -1,0 +1,28 @@
+{
+ "id": "io.github.jangcuber.jinsb.t9dialer",
+ "name": "T9 搜索",
+ "version": "0.1.0-zh2",
+ "author": "jangcuber · 007over汉化",
+ "description": "电话键盘显示韩文首音并可搜索手动登记的收藏联系人，未经真机验证。",
+ "section": "应用",
+ "app": "com.apple.mobilephone",
+ "prefs": [
+  {
+   "kind": "switch",
+   "key": "labels",
+   "title": "韩文缩写显示在数字下方",
+   "default": true
+  },
+  {
+   "kind": "text",
+   "key": "favorites",
+   "title": "收藏（名称=数字，以逗号分隔）",
+   "default": ""
+  },
+  {
+   "kind": "note",
+   "title": "格式示例：홍길동=01000000000,김민수=01011111111。不访问设备通讯录、不自动拨号，并以明文保存。"
+  }
+ ],
+ "script": "// Phone keypad. Only search the user-supplied, local list. No address book, calls or logging.\n(function(){\n  const keys=[\"ㅍ ㅎ\",\"ㄱ ㄲ ㅋ\",\"ㄴ\",\"ㄷ ㄸ ㅌ\",\"ㄹ\",\"ㅁ\",\"ㅂ ㅃ\",\"ㅅ ㅆ\",\"ㅇ\",\"ㅈ ㅉ ㅊ\"];\n  const initial=\"ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ\";\n  const groups=[\"\",\"\",\"abc\",\"def\",\"ghi\",\"jkl\",\"mno\",\"pqrs\",\"tuv\",\"wxyz\"];\n  function encode(s){\n    let out=\"\";\n    for(let c of s.toLowerCase()){\n      const n=c.charCodeAt(0)-44032;\n      if(n>=0&&n<11172)c=initial[Math.floor(n/588)];\n      if(/[0-9]/.test(c)){out+=c;continue}\n      if(c===\" \")continue;\n      const i=(/[a-z]/.test(c)?groups:keys).findIndex(g=>g.includes(c));\n      if(i>=0)out+=i;\n    }\n    return out;\n  }\n  let enabled=true,rows=[],favorites=[];\n  function read(){\n    favorites=String(pref(\"favorites\")||\"\").split(/[,\\n]/).slice(0,100).map(s=>{\n      const [name,num]=s.split(\"=\").map(x=>x.trim());\n      return {name,num,code:encode(name)};\n    }).filter(x=>x.name&&/^\\+?[\\d -]{3,22}$/.test(x.num||\"\")&&/\\d/.test(x.num));\n  }\n  function add(v){\n    const l=cls(\"UILabel\").new();\n    l.setTextAlignment_(1);l.setUserInteractionEnabled_(false);l.setIsAccessibilityElement_(false);\n    l.setTextColor_(cls(\"UIColor\").labelColor());\n    l.setAdjustsFontSizeToFitWidth_(true);l.setMinimumScaleFactor_(0.6);\n    whenGone(l,\"removeFromSuperview\",0);v.addSubview_(l);\n    return l;\n  }\n  function dispose(r){for(const item of r.labels)item.l.removeFromSuperview();if(r.result)r.result.removeFromSuperview()}\n  function clear(){rows.forEach(dispose);rows=[]}\n  function query(pad){\n    let v=pad.superview();\n    for(let i=0;v&&i<5;i++,v=v.superview()){\n      const field=v.respondsToSelector_(\"numberTextField\")?v.numberTextField():null;\n      const lcd=v.respondsToSelector_(\"lcdView\")?v.lcdView():null;\n      const f=field||(lcd&&lcd.respondsToSelector_(\"numberTextField\")?lcd.numberTextField():lcd);\n      if(f&&f.respondsToSelector_(\"text\"))return String(f.text()||\"\").replace(/[^0-9]/g,\"\");\n    }\n    return \"\";\n  }\n  function tick(){\n    if(!enabled||!cls(\"TPDialerNumberPad\"))return;\n    rows=rows.filter(r=>{if(r.pad.window())return true;dispose(r);return false});\n    for(const pad of views(\"TPDialerNumberPad\")){\n      let r=rows.find(x=>x.pad.isEqual_(pad));\n      if(!r){r={pad,labels:[]};rows.push(r)}\n      if(pref(\"labels\"))for(const key of pad.subviews()){\n        const digit=String(key.accessibilityLabel()||\"\");\n        if(!/^[0-9]$/.test(digit))continue;\n        const circle=key.subviews().find(c=>String(c.class())===\"_TPNumberPadCircleBackgroundView\");\n        const [x,y,w,h]=circle?circle.frame():key.bounds();\n        if(w<25||h<25)continue;\n        let item=r.labels.find(x=>x.key.isEqual_(key));\n        if(!item){item={key,l:add(key)};r.labels.push(item)}\n        item.l.setFont_(cls(\"UIFont\").systemFontOfSize_(Math.min(13,h*0.15)));\n        item.l.setText_(keys[+digit]);item.l.setFrame_([x,y+h*0.75,w,h*0.22]);\n      }\n      if(!favorites.length)continue;\n      const q=query(pad);\n      const hits=q?favorites.filter(x=>x.code.startsWith(q)||x.num.replace(/\\D/g,\"\").includes(q)):[];\n      if(!hits.length){if(r.result)r.result.setHidden_(true);continue}\n      const parent=pad.superview();if(!parent)continue;\n      if(!r.result){r.result=add(parent);r.result.setFont_(cls(\"UIFont\").systemFontOfSize_(15));}\n      const [x,y,w]=pad.frame();\n      r.result.setFrame_([x,Math.max(0,y-26),w,24]);\n      r.result.setText_(hits.slice(0,2).map(x=>x.name+\" \"+x.num).join(\"   ·   \"));\n      r.result.setHidden_(pad.isHidden());\n    }\n  }\n  function reload(){clear();read();tick()}\n  onSwitch(on=>{enabled=on;reload()});onPrefs(reload);every(0.6,tick);reload();\n})();\n"
+}

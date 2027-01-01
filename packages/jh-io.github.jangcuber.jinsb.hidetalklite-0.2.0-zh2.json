@@ -1,0 +1,122 @@
+{
+ "id": "io.github.jangcuber.jinsb.hidetalklite",
+ "name": "KakaoTalk 隐藏设置",
+ "version": "0.2.0-zh2",
+ "author": "jangcuber · 007over汉化",
+ "description": "⚠️实验性 · 专用于 KakaoTalk 26.11.2，基于 HideTalk v2 提供 17 项界面与链接设置（未经真机验证）。",
+ "section": "应用",
+ "app": "com.iwilab.KakaoTalk",
+ "prefs": [
+  {
+   "kind": "note",
+   "title": "仅适用于 KakaoTalk 原生应用 26.11.2 (2026.12.22.1)，默认全部关闭。请在好友或聊天标签页中设置。"
+  },
+  {
+   "kind": "switch",
+   "key": "shopping",
+   "title": "隐藏底部购物标签",
+   "default": false
+  },
+  {
+   "kind": "switch",
+   "key": "now",
+   "title": "隐藏底部“打开的聊天”标签",
+   "default": false
+  },
+  {
+   "kind": "switch",
+   "key": "more",
+   "title": "隐藏底部“更多”标签",
+   "default": false
+  },
+  {
+   "kind": "switch",
+   "key": "banner",
+   "title": "隐藏底部带气泡的购物横幅",
+   "default": false
+  },
+  {
+   "kind": "switch",
+   "key": "market",
+   "title": "隐藏打开的聊天中的推荐商品横幅",
+   "default": false
+  },
+  {
+   "kind": "switch",
+   "key": "chips",
+   "title": "隐藏短视频·打开聊天选择时的品牌按钮",
+   "default": false
+  },
+  {
+   "kind": "switch",
+   "key": "wallet",
+   "title": "隐藏“更多”中的钱包按钮",
+   "default": false
+  },
+  {
+   "kind": "switch",
+   "key": "game",
+   "title": "隐藏“更多”中的游戏按钮",
+   "default": false
+  },
+  {
+   "kind": "switch",
+   "key": "skip",
+   "title": "跳过短视频广告页（实验性）",
+   "default": false
+  },
+  {
+   "kind": "switch",
+   "key": "listAds",
+   "title": "隐藏列表广告入口",
+   "default": false
+  },
+  {
+   "kind": "switch",
+   "key": "shortFeed",
+   "title": "隐藏好友动态短视频",
+   "default": false
+  },
+  {
+   "kind": "switch",
+   "key": "preferOpen",
+   "title": "进入 Now 标签页时勾选 Open Chat",
+   "default": false
+  },
+  {
+   "kind": "switch",
+   "key": "community",
+   "title": "隐藏打开的聊天中的社区活动项目",
+   "default": false
+  },
+  {
+   "kind": "switch",
+   "key": "unfold",
+   "title": "自动展开打开的聊天“查看更多”",
+   "default": false
+  },
+  {
+   "kind": "switch",
+   "key": "moreNow",
+   "title": "在“更多”里直接隐藏",
+   "default": false
+  },
+  {
+   "kind": "switch",
+   "key": "pay",
+   "title": "隐藏“更多”中的支付",
+   "default": false
+  },
+  {
+   "kind": "switch",
+   "key": "browser",
+   "title": "普通网页链接用默认浏览器打开",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "实验功能可能因界面结构不同而无效或为空。若链接打不开，请关闭外部浏览器选项。"
+  }
+ ],
+ "script": "// HideTalk Lite. Scoped, reversible UI changes for the stock KakaoTalk app.\n// No message storage, account state or network requests.\n(function(){\n  // v2-m0, targets/26.11.2/profile.json. Unknown targets do not install timers.\n  try{\n    const bundle=cls(\"NSBundle\").mainBundle();\n    if(String(bundle.bundleIdentifier())!==\"com.iwilab.KakaoTalk\"||\n       String(bundle.objectForInfoDictionaryKey_(\"CFBundleShortVersionString\"))!==\"26.11.2\"||\n       String(bundle.objectForInfoDictionaryKey_(\"CFBundleVersion\"))!==\"2026.12.22.1\"){\n      log(\"HideTalk Lite · 카카오톡 26.11.2 (2026.12.22.1) 기본 앱 전용입니다.\");return;\n    }\n  }catch(_){log(\"HideTalk Lite · 앱 버전 확인 실패. 적용하지 않았습니다.\");return}\n\n  const tabs=\"_TtC9KakaoTalk14MainTabBarView\", more=\"_TtC9KakaoTalk18MoreTabChipTabView\";\n  const header=\"_TtC11TalkAppBase29NowTabHeaderChipSelectionView\";\n  const banners=[\"_TtC9KakaoTalk20FullBottomBannerView\",\"_TtC9KakaoTalk21LightBottomBannerView\"];\n  const adCells=[\"_TtC24ShortFormTabPresentation25ShortFormTabContentADCell\"];\n  const web=\"_TtC9KakaoTalk36OpenChatWebBannerNoticeContainerView\";\n  const barKeys=[\"shopping\",\"now\",\"more\"];\n  let enabled=true, changed=[], lastAd=null, lastMove=0;\n  const failures=new Set();\n  function safe(group,fn){\n    try{fn()}catch(_){if(!failures.has(group)){failures.add(group);log(\"HideTalk Lite · unsupported UI: \"+group)}}\n  }\n  function list(type){return cls(type)?views(type):[]}\n  function is(v,t){const c=cls(t);return !!v&&!!c&&v.isKindOfClass_(c)}\n  function same(x,y){return !!x&&!!y&&x.isEqual_(y)}\n  function children(root){\n    const all=[],queue=[[root,0]];\n    for(let i=0;i<queue.length&&i<100;i++){\n      const [v,d]=queue[i];all.push(v);\n      if(d<8)for(const c of v.subviews())queue.push([c,d+1]);\n    }\n    return all;\n  }\n  function tabButtons(bar,hide){\n    const map={};\n    for(const v of children(bar)){\n      if(!is(v,\"UIControl\"))continue;\n      const id=String(v.accessibilityIdentifier()||\"\");\n      const m=/^com\\.kakao\\.tabbaritem\\.(shopping|now|more|friends|chats)$/.exec(id);\n      if(m)map[m[1]]=v;\n    }\n    if(!map.friends||!map.chats||map.friends.isHidden()||map.chats.isHidden())return;\n    for(const key of barKeys){\n      const v=map[key];if(v&&pref(key)&&!v.isSelected())hide(v);\n    }\n  }\n  function moreButtons(root,hide){\n    for(const v of children(root)){\n      if(!is(v,\"UIControl\")&&!is(v,\"UICollectionViewCell\"))continue;\n      const text=String(v.accessibilityLabel()||\"\").trim();\n      if(!((pref(\"wallet\")&&/^(지갑|Wallet)$/i.test(text))||(pref(\"game\")&&/^(게임|Game|Games)$/i.test(text))))continue;\n      if(!v.isSelected())hide(v);\n    }\n  }\n  function nowButtons(root,hide){\n    const all=children(root),open=all.find(v=>is(v,\"_TtC11TalkAppBase22OpenChatChipRenderable\"));\n    if(!open||open.isHidden()||!(Number(open.accessibilityTraits())&8))return;\n    for(const v of all)if(same(v.superview(),open.superview())&&\n      (is(v,\"_TtC11TalkAppBase23ShortFormChipRenderable\")||is(v,\"_TtC11TalkAppBase19BrandChipRenderable\")))hide(v);\n  }\n  function marketBanner(card,hide){\n    const pages=children(card).filter(v=>is(v,\"WKWebView\"));\n    if(!pages.length||!pages.every(v=>{\n      const url=v.URL();\n      return url&&String(url.host())===\"openchat-market.kakao.com\"&&String(url.path())===\"/gift-affiliate/banner\";\n    }))return;\n    hide(card);\n  }\n  function skip(){\n    if(!enabled||!pref(\"skip\")){lastAd=null;return}\n    let centered=null;\n    for(const type of adCells)for(const cell of list(type)){\n      if(!cell.window()||cell.isHidden())continue;\n      let cv=cell.superview();\n      for(let i=0;i<3&&cv&&!is(cv,\"UICollectionView\");i++)cv=cv.superview();\n      if(!cv||!is(cv,\"UICollectionView\")||cv.isHidden()||cv.isDragging()||cv.isDecelerating())continue;\n      const [x,y,w,h]=cv.bounds(), path=cv.indexPathForCell_(cell);\n      if(!path||h<100||!same(path,cv.indexPathForItemAtPoint_([x+w/2,y+h/2])))continue;\n      centered=cell;\n      if(same(lastAd,cell)||Date.now()-lastMove<1300)continue;\n      const section=path.section(),item=path.item();\n      if(item+1>=cv.numberOfItemsInSection_(section))continue;\n      const next=cls(\"NSIndexPath\").indexPathForItem_inSection_(item+1,section);\n      cv.scrollToItemAtIndexPath_atScrollPosition_animated_(next,2,true);\n      lastMove=Date.now();lastAd=cell;return;\n    }\n    if(!centered)lastAd=null;\n  }\n  // Cell names in the original UI implementation. Do not suppress generic cells.\n  const adTypes=[\n    \"_TtC23FriendsFeedPresentation16FriendFeedADCell\",\n    \"_TtC23FriendsFeedPresentation18FeedADContentsCell\",\n    \"_TtC23FriendsFeedPresentation36RecommendListPlusFriendADSectionCell\",\n    \"_TtC23FriendsFeedPresentation29RecommendListPlusFriendAdCell\",\n    \"_TtC23FriendsFeedPresentation31FriendsBirthdayListBizboardCell\",\n    \"_TtC7Friends16PlusFriendAdCell\",\"_TtC7Friends26BirthdayFriendBizboardCell\",\n    \"_TtC11TalkAppBase22BizboardCollectionCell\",\"_TtC11TalkAppBase28GlobalBizboardCollectionCell\",\n    \"_TtC11TalkAppBase41BizboardCollectionCellWithoutSoundManager\",\"_TtC8OpenLink14OpenChatAdCell\",\n    \"_TtC9KakaoTalk18GlobalBizBoardCell\",\"_TtC9KakaoTalk15ChatsListAdCell\",\n    \"_TtC9KakaoTalk24ChatListADCollectionCell\",\"_TtC11TalkAppBase12BizboardCell\",\n    \"_TtC11TalkAppBase23ChatsGlobalBizboardCell\",\"_TtC7AdFitPM14BizBoardAdView\"\n  ];\n  const shortTypes=[\"_TtC23FriendsFeedPresentation17ShortFormPostCell\",\"_TtC23FriendsFeedPresentation22ShortFormSuggestCellV2\"];\n  const footer=\"_TtC8OpenLink31OpenChatsChatListMoreFooterView\";\n  let attempted=[],expanded=[];\n  function visible(v){\n    for(let a=v;a;a=a.superview())if(a.isHidden()||a.alpha()<0.01)return false;\n    return !!v.window();\n  }\n  function unfold(){\n    const current=[];\n    for(const row of list(footer)){\n      if(!visible(row))continue;\n      const button=children(row).find(v=>is(v,\"UIButton\")&&v.isEnabled()&&visible(v)&&\n        /^(더보기|더 보기|채팅방 더보기|오픈채팅 더보기|Show more|See more|More)$/i.test(String(v.currentTitle()||v.accessibilityLabel()||\"\").trim()));\n      if(!button)continue;\n      current.push(button);\n      if(!expanded.some(x=>same(x,button)))button.accessibilityActivate();\n    }\n    expanded=current;\n  }\n  // Match view types only, never a chat title, message or user-provided text.\n  function community(hide){\n    const owner=\"_TtC9KakaoTalk28OpenChatsTableViewController\";\n    if(!cls(owner))return;\n    for(const table of list(\"UITableView\")){\n      if(!is(table.delegate(),owner))continue;\n      for(const cell of table.visibleCells()){\n        const type=String(cell.class());\n        if(/^(OpenLink\\.|_TtC8OpenLink\\d+)(OpenChats?|OpenLink)(Community|FeedRecommend|EventFeed|FeedEvent)\\w*Cell$/.test(type))hide(cell);\n      }\n    }\n  }\n  function moreHome(hide){\n    const owner=\"_TtC9KakaoTalk25MoreTabHomeViewController\";\n    if(!cls(owner))return;\n    for(const type of [\"UICollectionView\",\"UITableView\"])for(const container of list(type)){\n      let a=container;\n      for(let n=0;n<14&&a&&!is(a,\"UIViewController\");n++)a=a.nextResponder();\n      if(!a||!is(a,owner))continue;\n      for(const cell of container.visibleCells()){\n        const name=String(cell.class());\n        if(pref(\"moreNow\")&&/MoreTab(Home)?Now\\w*Cell$/.test(name)){hide(cell);continue}\n        if(pref(\"pay\")&&/MoreTab(Home)?(Kakao)?Pay\\w*Cell$/.test(name)){hide(cell);continue}\n        for(const b of children(cell)){\n          if(!is(b,\"UIButton\")||b.isSelected())continue;\n          const t=String(b.accessibilityLabel()||b.currentTitle()||\"\").trim();\n          if((pref(\"moreNow\")&&/^(NOW|지금)$/i.test(t))||(pref(\"pay\")&&/^(카카오페이|페이|Kakao ?Pay|Pay)$/i.test(t)))hide(b);\n        }\n      }\n    }\n  }\n  function preferOpenChat(){\n    const current=[];\n    for(const h of list(header)){\n      if(!visible(h))continue;\n      const open=children(h).find(v=>is(v,\"_TtC11TalkAppBase22OpenChatChipRenderable\")&&visible(v));\n      if(!open)continue;\n      current.push(open);\n      if(!(Number(open.accessibilityTraits())&8)&&!attempted.some(x=>same(x,open)))open.accessibilityActivate();\n    }\n    attempted=current;\n  }\n  // Only ordinary Talk browser loads. Keep sign-in, service and private scheme URLs inside.\n  const browser=\"_TtC9KakaoTalk28TalkBrowserWebViewController\";\n  let installed=false;\n  function external(){\n    if(installed||!cls(browser)||!cls(browser).instancesRespondToSelector_(\"loadUrl:\"))return;\n    installed=hook(browser,\"loadUrl:\",(self,orig,value)=>{\n      if(enabled&&pref(\"browser\"))try{\n        const url=typeof value===\"string\"?cls(\"NSURL\").URLWithString_(value):value;\n        if(url&&is(url,\"NSURL\")&&/^https?$/i.test(String(url.scheme()))&&!url.user()&&!url.password()){\n          const host=String(url.host()||\"\").toLowerCase().replace(/\\.+$/,\"\");\n          const internal=/(^|\\.)(kakao\\.com|kakaotalk\\.com|kakao\\.co\\.kr|daum\\.net|kakaoent\\.com|kakaoenterprise\\.com|kakaopay\\.com|kakao\\.link|kko\\.to)$/;\n          const auth=/(?:oauth|sign[-_]?in|login|callback|[?&](?:token|code|access_token)=)/i;\n          if(host&&!internal.test(host)&&!auth.test(String(url.absoluteString()))){\n            const app=cls(\"UIApplication\").sharedApplication();\n            if(app.canOpenURL_(url)){\n              app.openURL_options_completionHandler_(url,{},null);\n              return;\n            }\n          }\n        }\n      }catch(_){}\n      return orig(value);\n    });\n  }\n\n  function tick(){\n    const wanted=[];\n    function hide(v){if(!wanted.some(x=>same(x,v)))wanted.push(v)}\n    if(!enabled||!pref(\"preferOpen\"))attempted=[];\n    if(!enabled||!pref(\"unfold\"))expanded=[];\n    if(enabled){\n      if(pref(\"listAds\"))safe(\"ads\",()=>adTypes.forEach(c=>list(c).forEach(hide)));\n      if(pref(\"shortFeed\"))safe(\"shortFeed\",()=>shortTypes.forEach(c=>list(c).forEach(hide)));\n      if(pref(\"community\"))safe(\"community\",()=>community(hide));\n      if(pref(\"unfold\"))safe(\"unfold\",unfold);\n      if(pref(\"preferOpen\"))safe(\"preferOpen\",preferOpenChat);\n      if(pref(\"moreNow\")||pref(\"pay\"))safe(\"moreHome\",()=>moreHome(hide));\n      if(pref(\"browser\"))safe(\"browser\",external);\n      if(barKeys.some(k=>pref(k)))safe(\"tabs\",()=>list(tabs).forEach(v=>tabButtons(v,hide)));\n      if(pref(\"banner\"))safe(\"banner\",()=>banners.forEach(c=>list(c).forEach(hide)));\n      if(pref(\"market\"))safe(\"market\",()=>list(web).forEach(v=>marketBanner(v,hide)));\n      if(pref(\"chips\"))safe(\"chips\",()=>list(header).forEach(v=>nowButtons(v,hide)));\n      if(pref(\"wallet\")||pref(\"game\"))safe(\"more\",()=>list(more).forEach(v=>moreButtons(v,hide)));\n    }\n    changed=changed.filter(v=>{\n      if(wanted.some(x=>same(x,v)))return true;\n      safe(\"restore\",()=>v.setHidden_(false));return false;\n    });\n    for(const v of wanted)safe(\"visibility\",()=>{\n      if(v.isHidden())return;\n      if(!changed.some(x=>same(x,v))){whenGone(v,\"setHidden:\",0);changed.push(v)}\n      v.setHidden_(true);\n    });\n    safe(\"shortform\",skip);\n  }\n  onPrefs(tick);onSwitch(on=>{enabled=!!on;tick()});every(1,tick);tick();\n})();\n"
+}

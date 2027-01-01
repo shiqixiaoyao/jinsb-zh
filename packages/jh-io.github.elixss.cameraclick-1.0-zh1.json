@@ -1,0 +1,67 @@
+{
+ "id": "io.github.elixss.cameraclick",
+ "name": "相机控制键",
+ "version": "1.0-zh1",
+ "author": "elixss · 007over汉化",
+ "description": "相机控制按键的单击、双击、三击可分别设为操作按钮动作（如快捷指令）、手电筒、相机或静音模式，锁屏和熄屏时也可用。（同类「相机键动作」5 选 1，勿同时启用）",
+ "section": "手势",
+ "prefs": [
+  {
+   "key": "one",
+   "title": "点按",
+   "kind": "choice",
+   "default": "操作按钮",
+   "options": [
+    "无",
+    "操作按钮",
+    "手电筒",
+    "相机",
+    "静音模式"
+   ]
+  },
+  {
+   "key": "two",
+   "title": "双击",
+   "kind": "choice",
+   "default": "手电筒",
+   "options": [
+    "无",
+    "操作按钮",
+    "手电筒",
+    "相机",
+    "静音模式"
+   ]
+  },
+  {
+   "key": "three",
+   "title": "三次打击",
+   "kind": "choice",
+   "default": "无",
+   "options": [
+    "无",
+    "操作按钮",
+    "手电筒",
+    "相机",
+    "静音模式"
+   ]
+  },
+  {
+   "key": "wait",
+   "title": "等待下一次点按（毫秒）",
+   "kind": "slider",
+   "default": 350,
+   "min": 200,
+   "max": 600,
+   "step": 25
+  },
+  {
+   "kind": "note",
+   "title": "在 iOS“设置 → 相机 → 相机控制”中选择“无”，否则 iOS 也会打开其自带应用。"
+  },
+  {
+   "kind": "note",
+   "title": "操作按钮需要机型带有该按钮，或已启用此功能的 iPhone Duo。"
+  }
+ ],
+ "script": "// 汉化：choice 中文新值映射回原值，旧值直通（双值兼容）\ntry{var __zhO=pref;pref=function(k){var v=__zhO(k);var m={\"one\": {\"无\": \"Nothing\", \"操作按钮\": \"Action Button\", \"手电筒\": \"Flashlight\", \"相机\": \"Camera\", \"静音模式\": \"Silent Mode\"}, \"two\": {\"无\": \"Nothing\", \"操作按钮\": \"Action Button\", \"手电筒\": \"Flashlight\", \"相机\": \"Camera\", \"静音模式\": \"Silent Mode\"}, \"three\": {\"无\": \"Nothing\", \"操作按钮\": \"Action Button\", \"手电筒\": \"Flashlight\", \"相机\": \"Camera\", \"静音模式\": \"Silent Mode\"}};return (m[k]&&m[k][v]!==undefined)?m[k][v]:v;};}catch(e){}\n// CameraClick - one, two and three clicks of Camera Control.\n// The hook sits on the action of the button's own gesture recognizer, so a click is seen on the Lock Screen and with\n// the display off too. iOS handles every press first; an open camera app keeps its button.\nconst app = cls(\"UIApplication\").sharedApplication();\nconst SLOTS = [\"one\", \"two\", \"three\"];\nlet clicks = 0, turn = 0, held = false, waiting = null, shown = 0;\nconst ivar = (obj, key) => obj.call(\"valueForKey:\", key);\nconst last = () => pref(\"three\") !== \"Nothing\" ? 3 : pref(\"two\") !== \"Nothing\" ? 2 : 1;     // the longest click that means something\n\n// iPhone Duo: iOS marks a previewed action as \"prominent\", and that pill is too narrow for the camera of the closed\n// phone and beside it. Without the mark iOS draws it around the camera, as for everything else.\nif (device.duo) always(\"SBSystemActionPreviewAssertion\", \"isProminent\", 0);\n\n// iOS shows the action, in the Dynamic Island or as a banner, from Down to Up: hold the button for a second. On iPhone\n// Duo the picture stays for two seconds by itself.\nfunction actionButton() {\n  const b = app.call(\"actionHardwareButton\");\n  if (!b) return log(\"SpringBoard has no Action Button\");\n  const mine = ++shown;\n  if (ivar(b, \"buttonActiveAssertion\")) b.call(\"performActionsForButtonUp:\", null);\n  b.call(\"performActionsForButtonDown:\", null);\n  try { b.call(\"performActionsForButtonLongPress:\", null); }\n  finally {\n    if (device.duo) b.call(\"performActionsForButtonUp:\", null);\n    else after(1, () => { if (mine === shown) b.call(\"performActionsForButtonUp:\", null); });\n  }\n}\nfunction flashlight() {\n  ivar(app.call(\"appIntentsCoordinator\"), \"flashlightActivityManager\").call(\"flashlightActivityElementRequestsTogglingFlashlight:\", null);\n}\nfunction silentMode() {\n  const ringer = ivar(app.call(\"appIntentsCoordinator\"), \"ringerControl\");\n  const muted = !Number(ivar(ringer, \"ringerMuted\"));\n  // iOS's own picture in the Dynamic Island. The ringer control takes it back; while one is there it is only updated.\n  const Picture = cls(\"SBRingerAlertElement\");\n  try {\n    if (Picture && !ivar(ringer, \"ringerAlertElement\")) {\n      const p = Picture.call(\"alloc\").call(\"initWithSource:ringerSilent:forPreviewing:\", 0, muted, false);\n      p.call(\"setDelegate:\", ringer);\n      ringer.call(\"setValue:forKey:\", p, \"ringerAlertElement\");\n      p.call(\"presentForMuteChange:\", true);\n    }\n  } catch (e) { log(\"no picture for Silent Mode: \" + e); }\n  ringer.call(\"setRingerMuted:withFeedback:reason:clientType:\", muted, true, \"CameraClick\", 1);\n}\n// Goes the way of a real click, so also on the Lock Screen. Two rules of iOS: the button must be released, and with the\n// display off one click only turns the display on - then a second one opens the camera.\nfunction camera(button) {\n  const open = () => button.call(\"simulateClickActivationLaunchForBundleIdentifier:completion:\", \"com.apple.camera\", null);\n  const scene = button.call(\"_captureButtonWindowScene\"), light = scene && scene.call(\"backlightController\");\n  const dark = light && !Number(light.call(\"screenIsOn\"));\n  open();\n  if (dark) after(0.5, open);\n}\nfunction perform(count, button) {\n  const what = pref(SLOTS[count - 1]);\n  if (what === \"Action Button\") actionButton();\n  else if (what === \"Flashlight\") flashlight();\n  else if (what === \"Silent Mode\") silentMode();\n  else if (what === \"Camera\") { if (held) waiting = () => camera(button); else camera(button); }\n}\nfunction clicked(button) {\n  const mine = ++turn, count = ++clicks;\n  const act = () => { if (mine !== turn) return; clicks = 0; perform(count, button); };\n  if (count >= last()) act(); else after(Number(pref(\"wait\")) / 1000, act);\n}\n\nconst ok = hook(\"SBCaptureHardwareButton\", \"_captureButtonGestureRecognizerAction:\", (self, orig, recognizer) => {\n  const state = Number(recognizer.call(\"state\"));       // 1 pressed, 3 released, 4 cancelled\n  orig();\n  if (state === 1) {\n    held = true;\n    // iOS counts a press down, except when an open camera app takes it\n    if (Number(ivar(self, \"remainingClicksDownToActivateApp\")) !== Number(ivar(self, \"clickCountToActivateApp\"))) clicked(self);\n  } else if (state === 3 || state === 4) {\n    held = false;\n    const go = waiting; waiting = null;\n    if (go) after(0.05, go);\n  }\n});\nif (!ok) log(\"no Camera Control on this iPhone\");\n"
+}

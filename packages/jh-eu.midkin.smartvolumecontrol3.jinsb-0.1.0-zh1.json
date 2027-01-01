@@ -1,0 +1,120 @@
+{
+ "id": "eu.midkin.smartvolumecontrol3.jinsb",
+ "name": "调整音量 HUD",
+ "version": "0.1.0-zh1",
+ "author": "midkin、Nnnnnnn274 · 007over汉化",
+ "description": "自定义硬件音量 HUD，提供胶囊、仪表、轨道三种样式，可调玻璃效果、不透明度和消失时间。",
+ "section": "系统",
+ "prefs": [
+  {
+   "key": "style",
+   "title": "HUD 样式",
+   "kind": "choice",
+   "options": [
+    "胶囊形状",
+    "米",
+    "轨道形状"
+   ],
+   "default": "胶囊形"
+  },
+  {
+   "key": "position",
+   "title": "HUD 位置",
+   "kind": "choice",
+   "options": [
+    "自动",
+    "顶部",
+    "底部",
+    "左侧",
+    "右侧",
+    "中心"
+   ],
+   "default": "自动"
+  },
+  {
+   "key": "skin",
+   "title": "HUD 皮肤",
+   "kind": "choice",
+   "options": [
+    "跟随系统",
+    "亮色",
+    "暗黑",
+    "OLED"
+   ],
+   "default": "跟随系统"
+  },
+  {
+   "key": "background",
+   "title": "背景材质",
+   "kind": "choice",
+   "options": [
+    "仅着色",
+    "液态玻璃",
+    "透明玻璃"
+   ],
+   "default": "仅着色"
+  },
+  {
+   "key": "opacity",
+   "title": "背景颜色不透明度 (%)",
+   "kind": "slider",
+   "min": 0,
+   "max": 100,
+   "step": 1,
+   "default": 88
+  },
+  {
+   "key": "accent",
+   "title": "乐器强调色（#RRGGBB）",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "percent",
+   "title": "显示音量百分比",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "duration",
+   "title": "自动消失（几秒后）",
+   "kind": "slider",
+   "min": 0.6,
+   "max": 5,
+   "step": 0.1,
+   "default": 1.8
+  },
+  {
+   "key": "keepStock",
+   "title": "保持系统音量 HUD 显示",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "lockScreen",
+   "title": "当 iOS 显示锁屏 HUD 时显示",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "haptics",
+   "title": "音量变化时触感反馈",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "steps",
+   "title": "音量步数（0 使用系统设置）",
+   "kind": "slider",
+   "min": 0,
+   "max": 48,
+   "step": 1,
+   "default": 0
+  },
+  {
+   "kind": "note",
+   "title": "覆盖音量步进需要系统步进方法可用。"
+  }
+ ],
+ "script": "// SmartVolumeControl3 for jinsb, adapted from midkin's SmartVolumeControl3. MIT, see LICENSE.\n(() => {\n  \"use strict\";\n\n  const viewClass = cls(\"UIView\"), labelClass = cls(\"UILabel\"), imageViewClass = cls(\"UIImageView\");\n  const colorClass = cls(\"UIColor\"), fontClass = cls(\"UIFont\"), iconClass = cls(\"UIImage\");\n  const applicationClass = cls(\"UIApplication\"), windowClass = cls(\"UIWindow\"), controllerClass = cls(\"UIViewController\");\n  const basicClass = cls(\"CABasicAnimation\"), keyframeClass = cls(\"CAKeyframeAnimation\");\n  const effectViewClass = cls(\"UIVisualEffectView\"), glassClass = cls(\"UIGlassEffect\");\n  const hapticClass = cls(\"UISelectionFeedbackGenerator\");\n  const keys = { panel: \"svc3.panel\", stock: \"svc3.stock\" };\n  const logged = new Set(), watched = new Set();\n  let settings, stage, originalLayer, latestController, pending, lastLevel, haptic;\n  let active = true;\n  let queued = false;\n  let hasPresentationHook = false;\n  let generation = 0;\n  let palette;\n\n  function reportOnce(key, message) {\n    if (logged.has(key)) return;\n    logged.add(key);\n    log(\"SmartVolumeControl3: \" + message);\n  }\n\n  function read(object, selector) {\n    try { return object && object.respondsToSelector_(selector) ? object.call(selector) : null; }\n    catch (_) { return null; }\n  }\n\n  function isKind(object, name) {\n    return !!object && !!object.isKindOfClass_(name);\n  }\n\n  function same(first, second) {\n    return first === second || (!!first && !!second && !!first.isEqual_(second));\n  }\n\n  function choice(key, options) {\n    const value = pref(key);\n    return options.includes(value) ? value : options[0];\n  }\n\n  function number(key, fallback, min, max) {\n    const value = Number(pref(key) ?? fallback);\n    return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;\n  }\n\n  function config() {\n    const raw = String(pref(\"accent\") || \"\").trim().replace(/^#/, \"\");\n    return {\n      style: choice(\"style\", [\"胶囊形\", \"仪表\", \"轨道形\"]),\n      position: choice(\"position\", [\"自动\", \"顶部\", \"底部\", \"左侧\", \"右侧\", \"居中\"]),\n      skin: choice(\"skin\", [\"跟随系统\", \"浅色\", \"深色\", \"OLED\"]),\n      background: choice(\"background\", [\"仅着色\", \"液态玻璃\", \"透明玻璃\"]),\n      opacity: number(\"opacity\", 88, 0, 100) / 100,\n      accent: /^[0-9a-f]{6}$/i.test(raw) ? raw : \"\",\n      percent: pref(\"percent\") !== false,\n      duration: number(\"duration\", 1.8, 0.6, 5),\n      keepStock: !!pref(\"keepStock\"), lockScreen: pref(\"lockScreen\") !== false,\n      haptics: !!pref(\"haptics\"), steps: Math.round(number(\"steps\", 0, 0, 48))\n    };\n  }\n\n  function volume(value) {\n    if (typeof value !== \"number\" || !Number.isFinite(value) || value < -0.01 || value > 1.01) return null;\n    return Math.max(0, Math.min(1, value));\n  }\n\n  function color(hex, opacity = 1) {\n    return colorClass.colorWithRed_green_blue_alpha_(parseInt(hex.slice(0, 2), 16) / 255,\n      parseInt(hex.slice(2, 4), 16) / 255, parseInt(hex.slice(4, 6), 16) / 255, opacity);\n  }\n\n  function colors(host) {\n    const skin = settings.skin === \"跟随系统\"\n      ? Number(read(read(host, \"traitCollection\"), \"userInterfaceStyle\")) === 1 ? \"浅色\" : \"深色\" : settings.skin;\n    if (palette?.settings === settings && palette.skin === skin) return palette;\n    const light = skin === \"浅色\";\n    const base = skin === \"OLED\" ? \"000000\" : light ? \"F2F6FB\" : \"18202C\";\n    palette = {\n      settings, skin, body: color(base, settings.opacity), foreground: color(light ? \"172334\" : \"F5F8FC\"),\n      accent: color(settings.accent || (light ? \"0679AC\" : \"7DDBFF\")),\n      track: color(light ? \"34536C\" : \"CADCED\", light ? 0.20 : 0.23)\n    };\n    return palette;\n  }\n\n  function canvas(rect) {\n    return Array.isArray(rect) && rect.length === 4 && rect.every(Number.isFinite) && rect[2] >= 146 && rect[3] >= 146;\n  }\n\n  function nativeHUD(control) {\n    const controller = read(control, \"volumeHUDViewController\") || read(control, \"hudViewController\") || latestController;\n    if (isKind(controller, \"SBElasticVolumeViewController\")) {\n      const view = read(controller, \"viewIfLoaded\") || (read(controller, \"isViewLoaded\") ? read(controller, \"view\") : null);\n      if (view && view.window()) return { view, window: view.window() };\n    }\n    if (cls(\"SBElasticSliderView\")) {\n      for (const view of views(\"SBElasticSliderView\")) {\n        const owner = read(view, \"_viewControllerForAncestor\");\n        const window = view.window();\n        if (window && (isKind(owner, \"SBElasticVolumeViewController\")\n          || /^(SB|_SB).*(Volume|HUD).*Window/.test(String(window.class())))) return { view, window };\n      }\n    }\n    return null;\n  }\n\n  function ordinaryWindow(window) {\n    return isKind(window, \"UIWindow\") && !same(window, stage?.window) && !window.isHidden() && canvas(window.bounds())\n      && !/(Passcode|Emergency|Secure|Keyboard|TextEffects)/i.test(String(window.class()));\n  }\n\n  function context(control) {\n    const native = nativeHUD(control);\n    const app = read(applicationClass, \"sharedApplication\");\n    let scene = read(native?.window, \"windowScene\");\n    let fallback = ordinaryWindow(native?.window) ? native.window : null;\n    const keyWindow = read(app, \"keyWindow\");\n    if (!fallback && ordinaryWindow(keyWindow)) fallback = keyWindow;\n    if (!scene) scene = read(fallback, \"windowScene\");\n    if (!scene) {\n      const scenes = read(read(app, \"connectedScenes\"), \"allObjects\");\n      if (Array.isArray(scenes)) {\n        const available = scenes.filter(item => isKind(item, \"UIWindowScene\"));\n        scene = available.find(item => read(item, \"activationState\") === 0) || available.find(item => read(item, \"activationState\") === 1);\n      }\n    }\n    if (!fallback) {\n      const windows = read(scene, \"windows\") || read(app, \"windows\");\n      if (Array.isArray(windows)) fallback = windows.find(ordinaryWindow);\n    }\n    return { native, scene, fallback };\n  }\n\n  function passive(view) {\n    view.setUserInteractionEnabled_(false);\n    view.setIsAccessibilityElement_(false);\n    view.setAccessibilityElementsHidden_(true);\n    return view;\n  }\n\n  function parts() {\n    const panel = passive(viewClass.new());\n    const layer = panel.layer();\n    layer.setOpacity_(0);\n    panel.setClipsToBounds_(true);\n    const effect = effectViewClass && glassClass ? passive(effectViewClass.new()) : null;\n    if (effect) panel.addSubview_(effect);\n    const tint = passive(viewClass.new());\n    const track = passive(viewClass.new());\n    const fill = passive(viewClass.new());\n    const icon = passive(imageViewClass.new());\n    icon.setContentMode_(1);\n    const label = passive(labelClass.new());\n    label.setTextAlignment_(1);\n    label.setFont_(fontClass.monospacedDigitSystemFontOfSize_weight_(13, 0.30));\n    for (const item of [tint, track, fill, icon, label]) panel.addSubview_(item);\n    const segments = Array.from({ length: 12 }, () => passive(viewClass.new()));\n    for (const item of segments) panel.addSubview_(item);\n    return { panel, layer, effect, tint, track, fill, icon, label, segments };\n  }\n\n  function destroyStage() {\n    if (!stage) return;\n    const old = stage;\n    stage = null;\n    try {\n      old.hud.layer.removeAnimationForKey_(keys.panel);\n      if (old.window) old.window.setHidden_(true);\n      old.hud.panel.removeFromSuperview();\n    } catch (_) { reportOnce(\"cleanup\", \"the HUD host was already being dismissed.\"); }\n  }\n\n  function getStage(scene, fallback) {\n    if (stage && (stage.window ? same(stage.scene, scene) : same(stage.host, fallback) && ordinaryWindow(fallback))) return stage;\n    destroyStage();\n    let window = null, host = fallback;\n    if (scene && windowClass && controllerClass) {\n      try {\n        window = windowClass.alloc().initWithWindowScene_(scene);\n        const controller = controllerClass.new();\n        host = passive(viewClass.new());\n        const bounds = read(read(scene, \"coordinateSpace\"), \"bounds\");\n        if (canvas(bounds)) host.setFrame_(bounds);\n        host.setAutoresizingMask_(18);\n        controller.setView_(host);\n        window.setRootViewController_(controller);\n        window.setWindowLevel_(1001);\n        window.setUserInteractionEnabled_(false);\n        window.setAccessibilityElementsHidden_(true);\n        whenGone(window, \"setHidden:\", 1);\n        window.setHidden_(false);\n      } catch (_) {\n        if (window) window.setHidden_(true);\n        window = null;\n        host = fallback;\n      }\n    }\n    if (!host) return null;\n    try {\n      const hud = parts();\n      whenGone(hud.panel, \"removeFromSuperview\", 0);\n      host.addSubview_(hud.panel);\n      stage = { scene, host, window, hud };\n      return stage;\n    } catch (error) {\n      if (window) window.setHidden_(true);\n      throw error;\n    }\n  }\n\n  function layout(host) {\n    let bounds = host.bounds();\n    if (!canvas(bounds)) bounds = read(read(stage.scene, \"coordinateSpace\"), \"bounds\");\n    if (!canvas(bounds)) return null;\n    const [x, y, width, height] = bounds;\n    const insets = read(host, \"safeAreaInsets\");\n    const [up, left, down, right] = Array.isArray(insets) && insets.length === 4 ? insets : [20, 0, 12, 0];\n    const rail = settings.style === \"轨道形\", meter = settings.style === \"仪表\";\n    const position = settings.position === \"自动\" ? rail ? \"左侧\" : \"顶部\" : settings.position;\n    const w = Math.min(rail ? 54 : meter ? 224 : 207, width - left - right - 24);\n    const h = Math.min(rail ? 156 : meter ? 83 : 47, height - up - down - 24);\n    if (w < 42 || h < 44) return null;\n    let px = x + left + (width - left - right - w) / 2;\n    let py = y + up + (height - up - down - h) / 2;\n    if (position === \"顶部\") py = y + up + 12;\n    else if (position === \"底部\") py = y + height - down - h - 12;\n    else if (position === \"左侧\") px = x + left + 12;\n    else if (position === \"右侧\") px = x + width - right - w - 12;\n    return { frame: [px, py, w, h], w, h, rail, meter };\n  }\n\n  function paint(hud, host, box, level) {\n    const { frame, w, h, rail, meter } = box, theme = colors(host);\n    const iconName = level === 0 ? \"speaker.slash.fill\" : level < 0.34 ? \"speaker.wave.1.fill\"\n      : level < 0.67 ? \"speaker.wave.2.fill\" : \"speaker.wave.3.fill\";\n    const prefsChanged = hud.settings !== settings || hud.theme !== theme;\n    hud.panel.setFrame_(frame);\n    hud.layer.setCornerRadius_(rail ? 24 : meter ? 20 : 23.5);\n    hud.tint.setFrame_([0, 0, w, h]);\n    if (hud.effect) hud.effect.setFrame_([0, 0, w, h]);\n    if (prefsChanged) {\n      hud.tint.setBackgroundColor_(theme.body);\n      paintGlass(hud.effect);\n      hud.icon.setTintColor_(theme.foreground);\n      hud.label.setTextColor_(theme.foreground);\n      hud.track.setBackgroundColor_(theme.track);\n      hud.fill.setBackgroundColor_(theme.accent);\n      hud.label.setHidden_(!settings.percent);\n    }\n    if (hud.iconName !== iconName) {\n      const image = iconClass.systemImageNamed_(iconName);\n      hud.icon.setImage_(image ? image.imageWithRenderingMode_(2) : null);\n      hud.iconName = iconName;\n    }\n    hud.label.setText_(Math.round(level * 100) + \"%\");\n    hud.track.setHidden_(meter);\n    hud.fill.setHidden_(meter || level <= 0);\n    if (rail) {\n      const top = settings.percent ? 32 : 14, length = Math.max(0, h - top - 37), trackX = w / 2 - 4;\n      hud.icon.setFrame_([w / 2 - 11, h - 30, 22, 18]);\n      hud.label.setFrame_([0, 8, w, 20]);\n      hud.track.setFrame_([trackX, top, 8, length]);\n      hud.fill.setFrame_([trackX, top + length * (1 - level), 8, length * level]);\n    } else if (meter) {\n      hud.icon.setFrame_([15, 13, 22, 18]);\n      hud.label.setFrame_([w - 65, 12, 49, 20]);\n    } else {\n      const end = settings.percent ? 55 : 16, length = Math.max(0, w - 44 - end);\n      hud.icon.setFrame_([14, h / 2 - 9, 21, 18]);\n      hud.label.setFrame_([w - 53, h / 2 - 10, 43, 20]);\n      hud.track.setFrame_([44, h / 2 - 3, length, 6]);\n      hud.fill.setFrame_([44, h / 2 - 3, length * level, 6]);\n    }\n    hud.track.layer().setCornerRadius_(rail ? 4 : 3);\n    hud.fill.layer().setCornerRadius_(rail ? 4 : 3);\n    const segmentWidth = Math.max(2, (w - 32 - 11 * 3) / 12);\n    for (let index = 0; index < hud.segments.length; index += 1) {\n      const segment = hud.segments[index];\n      segment.setHidden_(!meter);\n      if (!meter) continue;\n      const size = 14 + (index % 4) * 3;\n      segment.setFrame_([16 + (segmentWidth + 3) * index, h - 16 - size, segmentWidth, size]);\n      segment.layer().setCornerRadius_(Math.min(3, segmentWidth / 2));\n      segment.setBackgroundColor_(index < Math.round(level * 12) ? theme.accent : theme.track);\n    }\n    hud.settings = settings;\n    hud.theme = theme;\n  }\n\n  function paintGlass(view) {\n    if (!view) return;\n    try {\n      const effect = settings.background === \"仅着色\" ? null : glassClass.effectWithStyle_(settings.background === \"透明玻璃\" ? 1 : 0);\n      view.setEffect_(effect);\n      view.setHidden_(!effect);\n    } catch (_) {\n      view.setHidden_(true);\n      reportOnce(\"glass\", \"system glass is unavailable for this HUD; using the tint.\");\n    }\n  }\n\n  function opacityAnimation(from, duration) {\n    const animation = basicClass.animationWithKeyPath_(\"opacity\");\n    animation.setFromValue_(from);\n    animation.setToValue_(from);\n    animation.setDuration_(duration);\n    animation.setRemovedOnCompletion_(true);\n    return animation;\n  }\n\n  function animatePanel(layer, duration) {\n    if (keyframeClass) {\n      try {\n        const animation = keyframeClass.animationWithKeyPath_(\"opacity\");\n        animation.setValues_([0, 1, 1, 0]);\n        animation.setKeyTimes_([0, 0.08, 0.83, 1]);\n        animation.setDuration_(duration);\n        animation.setRemovedOnCompletion_(true);\n        layer.addAnimation_forKey_(animation, keys.panel);\n        return;\n      } catch (_) {\n        reportOnce(\"fade\", \"the HUD fade could not be animated on this device.\");\n      }\n    }\n    layer.addAnimation_forKey_(opacityAnimation(1, duration), keys.panel);\n  }\n\n  function restoreStock() {\n    const layer = originalLayer;\n    originalLayer = null;\n    try { if (layer) layer.removeAnimationForKey_(keys.stock); }\n    catch (_) { reportOnce(\"stock-cleanup\", \"the stock volume view was already being dismissed.\"); }\n  }\n\n  function muteStock(native, duration) {\n    const layer = !settings.keepStock && native?.view ? native.view.layer() : null;\n    if (!same(originalLayer, layer)) restoreStock();\n    if (!layer) return;\n    originalLayer = layer;\n    layer.addAnimation_forKey_(opacityAnimation(0, Math.max(duration, 2.2)), keys.stock);\n  }\n\n  function isLocked() {\n    return !!read(read(cls(\"SBLockScreenManager\"), \"sharedInstance\"), \"isLockScreenActive\");\n  }\n\n  function maybeHaptic(level) {\n    if (settings.haptics && hapticClass && level !== lastLevel) {\n      try {\n        if (!haptic) haptic = hapticClass.new();\n        haptic.selectionChanged();\n      } catch (_) { reportOnce(\"haptics\", \"haptic feedback is unavailable on this device.\"); }\n    }\n    lastLevel = level;\n  }\n\n  function display(level, control, fromVolumeEvent) {\n    if (!active || (!settings.lockScreen && isLocked())) return;\n    try {\n      const target = context(control);\n      const panel = getStage(target.scene, target.fallback);\n      const box = panel && layout(panel.host);\n      if (!box) {\n        destroyStage();\n        restoreStock();\n        reportOnce(\"no-host\", \"could not locate a drawable volume HUD window.\");\n        return;\n      }\n      paint(panel.hud, panel.host, box, level);\n      panel.level = level;\n      renderDuration(panel, target.native, control);\n      if (fromVolumeEvent) maybeHaptic(level);\n      reportOnce(\"render\", \"showed the custom volume HUD.\");\n    } catch (_) {\n      destroyStage();\n      restoreStock();\n      reportOnce(\"display-error\", \"the replacement HUD could not be displayed; using the system HUD.\");\n    }\n  }\n\n  function renderDuration(panel, native, control) {\n    const duration = settings.duration;\n    animatePanel(panel.hud.layer, duration);\n    muteStock(native, duration);\n    const token = ++generation;\n    if (!settings.keepStock && !native) after(0.17, () => {\n      if (token !== generation || stage !== panel || settings.keepStock) return;\n      try { muteStock(nativeHUD(control), Math.max(0, duration - 0.17)); }\n      catch (_) { restoreStock(); }\n    });\n    after(duration + 0.05, () => { if (token === generation) destroyStage(); });\n    after(Math.max(duration, 2.2) + 0.1, () => { if (token === generation) restoreStock(); });\n  }\n\n  function volumeEvent(value, control) {\n    const level = volume(value);\n    if (!active || level == null) return;\n    pending = { level, control: control || pending?.control };\n    if (queued) return;\n    queued = true;\n    after(0.035, () => {\n      queued = false;\n      const event = pending;\n      pending = null;\n      if (event) display(event.level, event.control, true);\n    });\n  }\n\n  function register() {\n    if (cls(\"SBVolumeControl\") && !watched.has(\"SBVolumeControl\")) {\n      watched.add(\"SBVolumeControl\");\n      hasPresentationHook = hook(\"SBVolumeControl\", \"_presentVolumeHUDWithVolume:\", (self, original, level) => {\n        const result = original();\n        volumeEvent(level, self);\n        return result;\n      });\n      if (hasPresentationHook) reportOnce(\"present-hook\", \"attached to the system volume HUD presentation event.\");\n      for (const name of [\"volumeStepUp\", \"volumeStepDown\"]) {\n        hook(\"SBVolumeControl\", name, (_, original) => {\n          if (!settings?.steps) return original();\n          reportOnce(\"steps\", \"applied the configured volume step size.\");\n          return 1 / settings.steps;\n        });\n      }\n    }\n    if (cls(\"SBElasticVolumeViewController\") && !watched.has(\"SBElasticVolumeViewController\")) {\n      watched.add(\"SBElasticVolumeViewController\");\n      hook(\"SBElasticVolumeViewController\", \"viewDidLayoutSubviews\", (self, original) => {\n        original();\n        if (isKind(self, \"SBElasticVolumeViewController\")) latestController = self;\n      });\n      hook(\"SBElasticVolumeViewController\", \"updateVolumeLevel:\", (self, original, level) => {\n        original();\n        latestController = self;\n        if (!hasPresentationHook) volumeEvent(level, null);\n      });\n    }\n  }\n\n  if (!viewClass || !labelClass || !imageViewClass || !colorClass || !fontClass || !iconClass || !basicClass) {\n    log(\"SmartVolumeControl3: UIKit or Core Animation is unavailable.\");\n    return;\n  }\n  log(\"SmartVolumeControl3 0.1.0: running on iOS \" + device.system + \".\");\n  settings = config();\n  register();\n  onPrefs(() => {\n    settings = config();\n    if (stage && !settings.lockScreen && isLocked()) {\n      generation += 1;\n      destroyStage();\n      restoreStock();\n    } else if (stage) display(stage.level, null, false);\n  });\n  onSwitch(enabled => {\n    active = enabled;\n    if (enabled) {\n      settings = config();\n      register();\n    } else {\n      generation += 1;\n      pending = null;\n      queued = false;\n      destroyStage();\n      restoreStock();\n    }\n  });\n  every(5, register);\n})();\n"
+}

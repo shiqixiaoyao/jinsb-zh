@@ -1,0 +1,15 @@
+{
+ "id": "local.appdata.native",
+ "name": "复制应用路径",
+ "version": "1.1-zh2",
+ "author": "rmorozovs15 · 007over汉化",
+ "description": "⚠️实验性 · 在主屏幕添加快捷方式，用于复制应用数据容器路径（实验性）。（同类「AppData 应用数据」8 选 1，勿同时启用）",
+ "section": "系统",
+ "prefs": [
+  {
+   "kind": "note",
+   "title": "长按 App 图标并选择“复制 App 数据路径”。不包含删除数据。"
+  }
+ ],
+ "script": "// AppData feature for SpringBoard: copy an installed app's data container path.\nconst shortcutType = 'local.jinsb.appdata.copy-path';\nhook('SBIconView', 'applicationShortcutItems', (self, orig) => {\n  const items = orig() || [];\n  let bid = null;\n  try { bid = self.applicationBundleIdentifier(); } catch (_) {}\n  if (!bid) { try { bid = self.applicationBundleIdentifierForShortcuts(); } catch (_) {} }\n  const shortcut = cls('SBSApplicationShortcutItem');\n  if (!bid || !shortcut) return items;\n  const item = shortcut.new();\n  if (!item) return items;\n  item.setLocalizedTitle_('复制应用数据路径');\n  item.setBundleIdentifierToLaunch_(bid);\n  item.setType_(shortcutType);\n  return items.concat([item]);\n});\nhook('+SBIconView', 'activateShortcut:withBundleIdentifier:forIconView:', (self, orig, item, bid, icon) => {\n  if (!item || item.type() !== shortcutType) { orig(); return; }\n  const proxyClass = cls('LSApplicationProxy');\n  const pasteboardClass = cls('UIPasteboard');\n  if (!proxyClass || !pasteboardClass || !bid) { log('AppData: required class unavailable'); return; }\n  const proxy = proxyClass.applicationProxyForIdentifier_(bid);\n  const url = proxy && proxy.dataContainerURL();\n  const path = url && url.path();\n  if (!path) { log('AppData: no data container for app'); return; }\n  pasteboardClass.generalPasteboard().setString_(path);\n  log('AppData: data path copied');\n});\n"
+}

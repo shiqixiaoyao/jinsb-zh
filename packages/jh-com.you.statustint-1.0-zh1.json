@@ -1,0 +1,42 @@
+{
+ "id": "com.you.statustint",
+ "name": "状态栏染色",
+ "version": "1.0-zh1",
+ "author": "R71il · 007over汉化",
+ "description": "把 SpringBoard 状态栏染成你选的颜色。",
+ "section": "状态栏",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "允许",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "color",
+   "title": "颜色 (hex)",
+   "kind": "text",
+   "default": "#1E88E5"
+  },
+  {
+   "key": "opacity",
+   "title": "不透明度",
+   "kind": "slider",
+   "default": 100,
+   "min": 0,
+   "max": 100,
+   "step": 5
+  },
+  {
+   "key": "clsname",
+   "title": "状态栏图层（可选）",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "kind": "note",
+   "title": "为 SpringBoard 绘制的状态栏着色（主屏、锁屏、控制中心）。如果没有变化，请打开日志查看哪个类有 view，并将名称输入上方字段。"
+  }
+ ],
+ "script": "// StatusTint - tints SpringBoard's status bar a colour of your choice.\n// jinsb injects into SpringBoard only, so this tints the status bar SpringBoard\n// itself draws (Home Screen, Lock Screen, Control Centre). A status bar that\n// belongs to another app's process is not reachable from here.\n\n// Status-bar view classes seen across iOS versions. The right one depends on your\n// build; whichever exists and has views on screen gets tinted. Set \"clsname\" in\n// the tweak's settings to force one, and read the log to see which matched.\nconst CANDIDATES = [\"_UIStatusBar\", \"UIStatusBar_Modern\", \"UIStatusBar\"];\n\nfunction hexColor(hex, a) {\n  const m = /^#?([0-9a-fA-F]{6})$/.exec((hex || \"\").trim());\n  const n = m ? parseInt(m[1], 16) : 0x1e88e5;\n  const r = ((n >> 16) & 255) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;\n  return cls(\"UIColor\").colorWithRed_green_blue_alpha_(r, g, b, a);\n}\n\nfunction statusViews() {\n  const forced = (pref(\"clsname\") || \"\").trim();\n  const names = forced ? [forced] : CANDIDATES;\n  const out = [];\n  for (const name of names) {\n    if (!cls(name)) continue;\n    for (const v of views(name)) out.push(v);\n  }\n  return out;\n}\n\nfunction apply() {\n  const color = pref(\"enabled\")\n    ? hexColor(pref(\"color\"), Number(pref(\"opacity\")) / 100)\n    : cls(\"UIColor\").clearColor();            // switched off -> transparent again\n  for (const v of statusViews()) {\n    v.setClipsToBounds_(true);                // keep the tint inside the bar\n    v.setBackgroundColor_(color);\n  }\n}\n\n// One-time discovery: which candidate class exists and has views right now.\n(function discover() {\n  const forced = (pref(\"clsname\") || \"\").trim();\n  for (const name of (forced ? [forced] : CANDIDATES)) {\n    const exists = !!cls(name);\n    log(\"[StatusTint] class\", name, exists ? \"exists\" : \"missing\",\n        \"- views on screen:\", exists ? views(name).length : 0);\n  }\n})();\n\napply();\nonPrefs(apply);\nonSwitch(() => apply());\n// The system rebuilds the status bar often (time, rotation, entering apps),\n// so re-apply on a light 1s timer. setBackgroundColor on a couple of views is cheap.\nevery(1, apply);\n"
+}

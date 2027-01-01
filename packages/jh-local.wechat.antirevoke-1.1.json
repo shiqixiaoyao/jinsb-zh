@@ -1,0 +1,29 @@
+{
+ "id": "local.wechat.antirevoke",
+ "name": "微信防撤回",
+ "version": "1.1",
+ "author": "after chunqing-ios anti-revoke hooks (MIT)",
+ "description": "对方撤回后原消息保留。v1.1 排查版：默认只挂主入口 MessageRevokeMgr，备用入口 CMessageMgr 默认关且不安装，主入口无效再开。自己撤回在本地也会被拦，没有自制提示和高亮。微信关闭后需重新 Inject。（同类「微信防撤回」4 选 1，勿同时启用）",
+ "section": "应用",
+ "app": "com.tencent.xin",
+ "prefs": [
+  {
+   "default": true,
+   "key": "primary",
+   "kind": "switch",
+   "title": "MessageRevokeMgr 主入口（先只开这个）"
+  },
+  {
+   "default": false,
+   "key": "fallback",
+   "kind": "switch",
+   "title": "CMessageMgr 备用入口（主入口无效，已重新打开）"
+  },
+  {
+   "key": "n1",
+   "kind": "note",
+   "title": "目标：微信 8.0.81。先用小号测试；若崩溃，关闭插件，划掉微信再重新打开即可恢复，并记录打开时哪个 Hook 出错。"
+  }
+ ],
+ "script": "// WeChat anti-revoke (core) v1.1 for jinsb.\n// Hook points after chunqing-ios (MIT): MessageRevokeMgr / CMessageMgr onRevokeMsg:\n// always() is the documented way to make a method do nothing on every thread.\n// v1.1 diagnostic split: only the primary hook installs by default.\n// The fallback hook is not even installed until its switch is turned on,\n// so a crash can be attributed to one hook at a time.\n\nconst hooks = [\n  { name: \"MessageRevokeMgr\", key: \"primary\" },\n  { name: \"CMessageMgr\", key: \"fallback\" }\n];\nconst turns = {};\n\nfunction ensure(name) {\n  if (turns[name]) return true;\n  if (!cls(name)) {\n    log(\"WeChatAntiRevoke: class missing: \" + name);\n    return false;\n  }\n  turns[name] = always(name, \"onRevokeMsg:\", 0);\n  log(\"WeChatAntiRevoke: hooked \" + name + \" onRevokeMsg:\");\n  return true;\n}\n\nfunction apply() {\n  for (const h of hooks) {\n    const on = !!pref(h.key);\n    if (on) ensure(h.name);\n    if (turns[h.name]) turns[h.name](on);\n  }\n}\n\napply();\nonPrefs(apply);\n"
+}

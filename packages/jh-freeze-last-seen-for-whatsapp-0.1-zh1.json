@@ -1,0 +1,32 @@
+{
+ "id": "freeze-last-seen-for-whatsapp",
+ "name": "隐藏 WhatsApp 在线状态",
+ "version": "0.1-zh1",
+ "author": "jinsbTweaks、yedhu-afk · 007over汉化",
+ "description": "⚠️实验性 · 阻止 WhatsApp 上报在线状态（早期测试版、非官方，使用有账号受限风险）。",
+ "section": "应用",
+ "app": "net.whatsapp.WhatsApp",
+ "prefs": [
+  {
+   "key": "freeze",
+   "title": "冻结上次在线时间",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "注入后打开 WhatsApp，开启飞行模式 20 秒再关闭。在此之前你可能仍显示在线。"
+  },
+  {
+   "key": "typing",
+   "title": "隐藏输入与录制状态",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "两者都会在 WhatsApp 关闭时结束。每次重新加载，并用第二台手机检查。"
+  }
+ ],
+ "script": "// Freeze Last Seen for WhatsApp - runs in the WhatsApp app (\"app\" in package.json).\n//\n// WhatsApp reports \"available\" and \"unavailable\" to its server through one method. While the switch is on that method\n// does nothing, on every thread, so the server hears neither. always() needs no code of jinsb during the call: it stays\n// in place when jinsb stops, and ends when WhatsApp is closed.\n// The idea comes from BetterW (https://github.com/pr0crustes/BetterW). Nothing about chats or contacts is read or logged.\n\nconst parts = {\n  freeze: [\"XMPPPresenceControllerMain\", \"reallySendPresenceWithNickname:presence:\"],\n  typing: [\"XMPPPresenceControllerMain\", \"reportChatState:forJID:needsChatStateUpdate:isMetaAIMentioned:mentionedAgentJID:\"],\n};\nconst turns = {}, there = {};\nfor (const key in parts) {\n  const [name, sel] = parts[key], c = cls(name);\n  there[key] = !!c && !!c.instancesRespondToSelector_(sel);\n  log(`${key}: ${there[key] ? \"the method is there\" : \"NOT in this WhatsApp version, the switch does nothing\"}`);\n}\nfunction apply() {\n  for (const key in parts) {\n    if (!there[key]) continue;\n    const on = !!pref(key);\n    if (turns[key]) turns[key](on); else if (on) turns[key] = always(parts[key][0], parts[key][1], 0);      // untouched until first switched on\n    log(`${key} is ${on ? \"ON\" : \"off\"}`);\n  }\n}\napply();\nonPrefs(apply);\nlog(\"Freeze Last Seen for WhatsApp 0.1 started\");\n"
+}

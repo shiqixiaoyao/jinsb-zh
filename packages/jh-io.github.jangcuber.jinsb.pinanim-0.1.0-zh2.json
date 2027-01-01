@@ -1,0 +1,35 @@
+{
+ "id": "io.github.jangcuber.jinsb.pinanim",
+ "name": "密码圆点效果",
+ "version": "0.1.0-zh2",
+ "author": "jangcuber · 007over汉化",
+ "description": "为密码输入圆点添加动画效果（未经真机验证）。",
+ "section": "界面",
+ "prefs": [
+  {
+   "kind": "switch",
+   "key": "scale",
+   "title": "放大效果（关闭则弹跳）",
+   "default": false
+  },
+  {
+   "kind": "slider",
+   "key": "duration",
+   "title": "时长（毫秒）",
+   "min": 100,
+   "max": 800,
+   "default": 320,
+   "step": 1
+  },
+  {
+   "kind": "slider",
+   "key": "strength",
+   "title": "强度",
+   "min": 1,
+   "max": 10,
+   "default": 5,
+   "step": 1
+  }
+ ],
+ "script": "// PinAnim (sourcelocation) visual port. Only animate the indicator layer.\n// No keypad, entered digits, field values or authentication results are read.\n(function(){\n  const installed=new Set();\n  let enabled=true;\n  const selectors=[\"setRevealed:animated:delay:\",\"_setRevealed:animated:delay:\",\"setRevealed:animated:\",\"_setRevealed:animated:\",\"setRevealed:\",\"_setRevealed:\"];\n  function pulse(dot){\n    const scale=!!pref(\"scale\"), k=Number(pref(\"strength\"));\n    const a=cls(\"CAKeyframeAnimation\").animationWithKeyPath_(scale?\"transform.scale\":\"transform.translation.y\");\n    a.setValues_(scale?[1,1+k/16,0.96,1]:[0,-k*1.6,k*0.35,0]);\n    a.setDuration_(Number(pref(\"duration\"))/1000);\n    dot.layer().addAnimation_forKey_(a,\"jangcuber.pinanim\");\n  }\n  function register(type){\n    if(installed.has(type)||!/passcode|entryfield|pinindicator/i.test(type))return;\n    const c=cls(type); if(!c)return;\n    installed.add(type);\n    for(const sel of selectors){\n      if(!c.instancesRespondToSelector_(sel))continue;\n      hook(type,sel,(dot,orig,...args)=>{\n        const result=orig(...args);\n        if(enabled)try{pulse(dot)}catch(_){}\n        return result;\n      });\n    }\n  }\n  function discover(){\n    if(!enabled)return;\n    let remaining=60;\n    function walk(v,depth){\n      if(--remaining<0)return;\n      register(String(v.class()));\n      if(depth>0)for(const child of v.subviews())walk(child,depth-1);\n    }\n    for(const root of [\"SBUIPasscodeEntryField\",\"SBUIPasscodePillView\",\"SBUIPasscodeLockViewSimpleFixedDigitKeypad\",\"SBUIFixedDigitPasscodeEntryField\"]){\n      if(cls(root))for(const v of views(root))walk(v,4);\n    }\n  }\n  for(const type of [\"SBUIPasscodeEntryFieldIndicator\",\"SBUIPasscodeEntryFieldIndicatorView\",\"SBUIPasscodeIndicatorView\",\"SBUIPasscodePillView\",\"SBUIFixedDigitPasscodeEntryFieldIndicatorView\"])register(type);\n  onSwitch(on=>{enabled=on;if(on)discover()});every(2,discover);discover();\n})();\n"
+}

@@ -1,0 +1,20 @@
+{
+ "id": "local.aion.native",
+ "name": "多任务卡片圆角",
+ "version": "1.1-zh1",
+ "author": "rmorozovs15 · 007over汉化",
+ "description": "⚠️实验性 · 调整 App 切换器卡片圆角的实验性视觉适配。（同类「多任务卡片」7 选 1，勿同时启用）",
+ "section": "Dock",
+ "prefs": [
+  {
+   "key": "radius",
+   "title": "卡片圆角半径",
+   "kind": "slider",
+   "default": 24,
+   "min": 0,
+   "max": 48,
+   "step": 1
+  }
+ ],
+ "script": "// Aion inspired switcher card styling for SpringBoard.\nconst originalRadii = new Map();\nfunction styleCard(view) {\n  const layer = view.layer();\n  if (!layer) return;\n  const key = String(view);\n  if (!originalRadii.has(key)) {\n    if (originalRadii.size >= 128) return;\n    originalRadii.set(key, {layer: layer, radius: layer.cornerRadius()});\n  }\n  layer.setCornerRadius_(Number(pref('radius')));\n}\nhook('SBAppSwitcherPageView', 'layoutSubviews', (self, orig) => {\n  orig();\n  styleCard(self);\n});\nfunction refreshCards() {\n  for (const card of views('SBAppSwitcherPageView')) styleCard(card);\n}\nonPrefs(refreshCards);\nonSwitch(on => {\n  if (on) { refreshCards(); return; }\n  for (const entry of originalRadii.values()) entry.layer.setCornerRadius_(entry.radius);\n  originalRadii.clear();\n});\nrefreshCards();\n"
+}

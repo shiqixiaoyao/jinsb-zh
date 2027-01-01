@@ -1,0 +1,45 @@
+{
+ "id": "io.github.jangcuber.jinsb.knockcontrol",
+ "name": "轻点锁屏",
+ "version": "0.1.0-zh2",
+ "author": "jangcuber · 007over汉化",
+ "description": "双击或三击锁定屏幕（不含点亮/解锁），未经真机验证。（同类「双击/敲击锁屏」6 选 1，勿同时启用）",
+ "section": "手势",
+ "prefs": [
+  {
+   "kind": "switch",
+   "key": "home",
+   "title": "主屏",
+   "default": true
+  },
+  {
+   "kind": "switch",
+   "key": "lock",
+   "title": "锁屏",
+   "default": true
+  },
+  {
+   "kind": "switch",
+   "key": "bar",
+   "title": "状态栏",
+   "default": true
+  },
+  {
+   "kind": "switch",
+   "key": "triple",
+   "title": "改为三击",
+   "default": false
+  },
+  {
+   "kind": "switch",
+   "key": "feedback",
+   "title": "触感反馈",
+   "default": true
+  },
+  {
+   "kind": "note",
+   "title": "两个锁屏插件只能启用一个，KnockControl 优先。"
+  }
+ ],
+ "script": "// Inspired by CydiaGeek's DoubleTapToLock and the local KnockControl fork.\n// UIKit handles the tap count. No global event listener.\n(function(){\n  const knock=true, key=\"io.jangcuber.tap.\", name=key+(knock?\"knock\":\"double\");\n  const app=cls(\"UIApplication\").sharedApplication();\n  const surfaces=[[\"home\",\"SBRootFolderView\"],[\"bar\",\"_UIStatusBar\"],[\"lock\",\"CSMainPageView\"]];\n  let active=true, owned=[], warned=false;\n  function remove(row){ row.g.setEnabled_(false); row.v.removeGestureRecognizer_(row.g); }\n  function clear(){for(const row of owned)try{remove(row)}catch(_){} owned=[];}\n  function scan(){\n    if(!active)return;\n    if(!app.respondsToSelector_(\"_simulateLockButtonPress\")){\n      if(!warned)log(\"잠금 동작을 지원하지 않는 환경입니다.\");\n      warned=true;return;\n    }\n    owned=owned.filter(row=>{if(row.v.window()&&row.g.isEnabled())return true; remove(row);return false;});\n    for(const [option,type] of surfaces){\n      if(!pref(option)||!cls(type))continue;\n      for(const v of views(type)){\n        const existing=(v.gestureRecognizers()||[]).filter(g=>String(g.name()||\"\").startsWith(key));\n        if(existing.some(g=>g.isEnabled()&&(g.name()===name||!knock)))continue;\n        const g=cls(\"UITapGestureRecognizer\").alloc().initWithTarget_action_(app,\"_simulateLockButtonPress\");\n        g.setName_(name);\n        g.setNumberOfTapsRequired_(knock&&pref(\"triple\")?3:2);\n        g.setCancelsTouchesInView_(false);g.setDelaysTouchesBegan_(false);g.setDelaysTouchesEnded_(false);\n        let h=null;\n        if(knock&&pref(\"feedback\")){\n          h=cls(\"UIImpactFeedbackGenerator\").alloc().initWithStyle_(1);\n          g.addTarget_action_(h,\"impactOccurred\");\n        }\n        whenGone(g,\"setEnabled:\",0);\n        for(const old of existing){old.setEnabled_(false);v.removeGestureRecognizer_(old);}\n        v.addGestureRecognizer_(g);owned.push({v,g,h});\n      }\n    }\n  }\n  onSwitch(value=>{active=value;clear();scan()});onPrefs(()=>{clear();scan()});\n  every(4,scan);scan();\n})();\n"
+}
