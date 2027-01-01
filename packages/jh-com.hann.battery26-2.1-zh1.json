@@ -1,0 +1,36 @@
+{
+ "id": "com.hann.battery26",
+ "name": "iOS 26 电池样式",
+ "version": "2.1-zh1",
+ "author": "Hann · 007over汉化",
+ "description": "把状态栏电池换成 iOS 26 样式：描边圆角胶囊、按比例填充、内部无数字；充电绿色、低电量模式黄色、低电红色。（同类「电池变色/样式」11 选 1，勿同时启用）",
+ "section": "状态栏",
+ "prefs": [
+  {
+   "default": false,
+   "key": "percent",
+   "kind": "switch",
+   "title": "在电池内显示百分比（关闭 = iOS 26 样式）"
+  },
+  {
+   "default": true,
+   "key": "colors",
+   "kind": "switch",
+   "title": "状态颜色（充电绿色/低电量模式黄色/低电量红色）"
+  },
+  {
+   "default": 100,
+   "key": "alpha",
+   "kind": "slider",
+   "max": 100,
+   "min": 30,
+   "step": 5,
+   "title": "电池不透明度 (%)"
+  },
+  {
+   "kind": "note",
+   "title": "关闭插件以恢复系统电池样式。"
+  }
+ ],
+ "script": "// Battery26 - iOS 26 status bar battery, exactly as in the reference:\n// outlined rounded pill, proportional fill inset inside the outline,\n// small pin on the right, no number inside. Fill colour by state:\n// green charging, yellow Low Power Mode, red low, label colour otherwise.\n\nlet on = true;\n\nfunction style(v) {\n  try {\n    const UIColor = cls(\"UIColor\");\n    if (!on) { v.setAlpha_(1); return; }\n    if (v.respondsToSelector_(\"setRounded:\")) v.setRounded_(true);\n    // iOS 26 shows no number inside the battery.\n    if (v.respondsToSelector_(\"setShowsPercentage:\"))\n      v.setShowsPercentage_(!!pref(\"percent\"));\n    // Outline + pin: translucent label colour, like iOS 26.\n    // Exact colours/geometry from the supplied battery26 assets.\n    const outline = UIColor.colorWithRed_green_blue_alpha_(0x8E/255, 0x93/255, 0xA3/255, 0.7);\n    if (v.respondsToSelector_(\"setBodyColor:\")) v.setBodyColor_(outline);\n    if (v.respondsToSelector_(\"setPinColor:\")) v.setPinColor_(outline);\n    if (v.respondsToSelector_(\"setInactiveColor:\"))\n      v.setInactiveColor_(UIColor.labelColor().colorWithAlphaComponent_(0.18));\n    // Fill: state colour, otherwise plain label colour.\n    if (v.respondsToSelector_(\"setFillColor:\")) {\n      let color = UIColor.labelColor();\n      if (pref(\"colors\")) {\n        if (v.saverModeActive && v.saverModeActive()) color = UIColor.colorWithRed_green_blue_alpha_(0xF7/255, 0xCE/255, 0x46/255, 1);\n        else if (v.isLowBattery && v.isLowBattery()) color = UIColor.colorWithRed_green_blue_alpha_(0xE5/255, 0x34/255, 0x2E/255, 1);\n        else if (v.chargingState && v.chargingState() !== 0) color = UIColor.colorWithRed_green_blue_alpha_(0x4C/255, 0xAF/255, 0x5A/255, 1);\n      }\n      v.setFillColor_(color);\n    }\n    // Asset geometry scaled to status-bar size: 3pt outline on an 80pt\n    // canvas, fill corner radius 7/40 of the height.\n    try {\n      const body = v.bodyShapeLayer && v.bodyShapeLayer();\n      if (body) { body.setStrokeColor_(outline.CGColor()); body.setLineWidth_(1); }\n      const fill = v.percentFillShapeLayer && v.percentFillShapeLayer();\n      if (fill) fill.setCornerRadius_(3.5);\n      const bolt = v.boltShapeLayer && v.boltShapeLayer();\n      if (bolt) {\n        bolt.setFillColor_(UIColor.whiteColor().CGColor());\n        bolt.setStrokeColor_(UIColor.colorWithRed_green_blue_alpha_(0x1B/255, 0x24/255, 0x44/255, 1).CGColor());\n        bolt.setLineWidth_(0.7);\n      }\n    } catch (e) {}\n    v.setAlpha_(Number(pref(\"alpha\")) / 100);\n  } catch (e) { log(\"Battery26: \" + e); }\n}\n\nfunction apply() {\n  let n = 0;\n  for (const v of views(\"_UIBatteryView\")) { style(v); n++; }\n  if (n) log(\"Battery26: styled \" + n + \" battery views\");\n}\n\nfor (const sel of [\"setChargePercent:\", \"setChargingState:\", \"setSaverModeActive:\", \"layoutSubviews\"]) {\n  hook(\"_UIBatteryView\", sel, (self, orig, value) => { orig(value); style(self); });\n}\n\napply();\nafter(2, apply);\nonPrefs(apply);\nonSwitch(state => { on = state; apply(); });\nevery(5, apply);\nlog(\"Battery26 loaded on iOS\", device.system);\n"
+}

@@ -1,0 +1,30 @@
+{
+ "id": "com.hann.noglassborder",
+ "name": "去除液态玻璃黑边",
+ "version": "1.0-zh1",
+ "author": "Hann · 007over汉化",
+ "description": "在 iOS 27.0–27.2.1 上去除主屏幕液态玻璃悬浮控件的深色黑边（未聚焦边框）。",
+ "section": "主屏",
+ "prefs": [
+  {
+   "default": 0,
+   "key": "border",
+   "kind": "slider",
+   "max": 100,
+   "min": 0,
+   "step": 5,
+   "title": "黑边不透明度（%）"
+  },
+  {
+   "default": false,
+   "key": "shadow",
+   "kind": "switch",
+   "title": "同时去除阴影"
+  },
+  {
+   "kind": "note",
+   "title": "0 = 无黑边。关闭插件以恢复系统黑色边缘。"
+  }
+ ],
+ "script": "// NoGlassBorder - removes the dark edge of Liquid Glass floating controls.\n//\n// The floating glass controls (tab bars, buttons, panels) are\n// _UIFloatingContentView. Their dark rim is the \"unfocused border\"\n// (unfocusedBorderOpacity, system default 0.05, drawn by _unfocusedBorderView),\n// and the dark halo under them is the shadow (shadowOpacity /\n// unfocusedShadowOpacity). We force the border opacity to the setting\n// (0 by default) on every such view, existing and future, and optionally\n// zero the shadow too. Turning the tweak off restores the system defaults.\n\nlet on = true;\n\nfunction borderValue() {\n  return on ? Number(pref(\"border\")) / 100 : 0.05;\n}\nfunction shadowOff() {\n  return on && !!pref(\"shadow\");\n}\n\n// Future views: whatever SpringBoard sets, the border stays at our value.\nhook(\"_UIFloatingContentView\", \"setUnfocusedBorderOpacity:\", (self, orig, value) => {\n  orig(borderValue());\n});\nhook(\"_UIFloatingContentView\", \"setShadowOpacity:\", (self, orig, value) => {\n  orig(shadowOff() ? 0 : value);\n});\nhook(\"_UIFloatingContentView\", \"setUnfocusedShadowOpacity:\", (self, orig, value) => {\n  orig(shadowOff() ? 0 : value);\n});\n\n// Views already on screen, and any made later (another display, a rotation,\n// a panel opened after the tweak started).\nfunction apply() {\n  let n = 0;\n  for (const v of views(\"_UIFloatingContentView\")) {\n    try {\n      if (Math.abs(v.unfocusedBorderOpacity() - borderValue()) > 0.0001) {\n        v.setUnfocusedBorderOpacity_(borderValue());\n        n++;\n      }\n      if (shadowOff()) {\n        v.setShadowOpacity_(0);\n        v.setUnfocusedShadowOpacity_(0);\n      }\n    } catch (e) { /* a view that is going away */ }\n  }\n  if (n) log(\"NoGlassBorder: border set on \" + n + \" glass controls\");\n}\napply();\nonPrefs(apply);\nonSwitch(state => { on = state; apply(); });\nevery(5, apply);\nlog(\"NoGlassBorder loaded on iOS\", device.system);\n"
+}

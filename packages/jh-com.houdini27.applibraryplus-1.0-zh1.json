@@ -1,0 +1,26 @@
+{
+ "id": "com.houdini27.applibraryplus",
+ "name": "增强 App 资源库",
+ "version": "1.0-zh1",
+ "author": "Houdini27 · 007over汉化",
+ "description": "⚠️实验性 · 调节 App 资源库背景不透明度，可隐藏搜索框（视系统支持）。（同类「App 资源库」4 选 1，勿同时启用）",
+ "section": "主屏",
+ "prefs": [
+  {
+   "key": "opacity",
+   "title": "背景模糊",
+   "kind": "slider",
+   "default": 0.9,
+   "min": 0.2,
+   "max": 1,
+   "step": 0.05
+  },
+  {
+   "key": "hideSearch",
+   "title": "隐藏搜索框",
+   "kind": "switch",
+   "default": false
+  }
+ ],
+ "script": "// AppLibraryPlus — target real App Library view classes.\nlet enabled=true,saved=[];\nconst search=\"SBHSearchBar\",folder=\"SBHLibraryPodFolderView\";\nfunction remember(v){if(saved.some(x=>x.v.isEqual_(v)))return;let h=false,a=1;try{h=!!v.isHidden()}catch(e){}try{a=Number(v.alpha())}catch(e){}saved.push({v,h,a});}\nfunction restore(){for(const x of saved){try{x.v.setHidden_(x.h);x.v.setAlpha_(x.a)}catch(e){}}saved=[];}\nfunction apply(){if(!enabled)return;let bars=[];try{bars=views(search)||[]}catch(e){}for(const v of bars){try{remember(v);v.setHidden_(!!pref(\"hideSearch\"))}catch(e){}}let pods=[];try{pods=views(folder)||[]}catch(e){}for(const v of pods){try{remember(v);v.setAlpha_(Math.max(.2,Math.min(1,Number(pref(\"opacity\"))||.9)))}catch(e){}}}\nfor(const n of [search,folder]){try{if(cls(n))hook(n,\"layoutSubviews\",(s,o)=>{const r=o();after(.02,apply);return r})}catch(e){}}\napply();every(1.5,apply);onPrefs(()=>{restore();apply()});onSwitch(s=>{enabled=s;if(s)apply();else restore()});\n"
+}

@@ -1,0 +1,24 @@
+{
+ "id": "com.example.roundicons",
+ "name": "圆形图标",
+ "version": "1.1-zh1",
+ "author": "Tirzuu · 007over汉化",
+ "description": "把主屏幕上的 App 图标变成圆形。（同类「图标形状/圆角」7 选 1，勿同时启用）",
+ "section": "主屏",
+ "prefs": [
+  {
+   "key": "radius",
+   "title": "圆角半径",
+   "kind": "slider",
+   "default": 35,
+   "min": 0,
+   "max": 35,
+   "step": 1
+  },
+  {
+   "kind": "note",
+   "title": "35 为圆形。更低的值可能更接近系统图标的形状。"
+  }
+ ],
+ "script": "// RoundIcons - round app icons in SpringBoard.\nconst ImageView = cls(\"SBIconImageView\");\nconst FolderView = cls(\"SBFolderIconImageView\");\nlet on = true;\n\n// The original values are kept on the layer itself, so they live exactly as long as the view.\nconst KEY = \"roundIconsOriginal\";\n\n// Rounds one view. Its mask is removed, because a mask would keep cutting the old shape.\nfunction round(view) {\n  const bounds = view.bounds();                      // [x, y, width, height]\n  const half = Math.min(bounds[2], bounds[3]) / 2;\n  if (half <= 0) return;                             // not laid out yet\n  const layer = view.layer();\n  if (!layer.valueForKey_(KEY))\n    layer.setValue_forKey_([layer.cornerRadius(), view.clipsToBounds() ? 1 : 0, String(layer.cornerCurve()), layer.mask()], KEY);\n  layer.setMask_(null);\n  // More than half of the side is not a rounder circle, so the radius stops there.\n  layer.setCornerCurve_(\"circular\");                 // \"continuous\" would not give a true circle\n  layer.setCornerRadius_(Math.min(Number(pref(\"radius\")), half));\n  view.setClipsToBounds_(true);\n}\n\nfunction unround(view) {\n  const layer = view.layer();\n  const original = layer.valueForKey_(KEY);\n  if (!original) return;\n  layer.setCornerRadius_(original[0]);\n  view.setClipsToBounds_(original[1] !== 0);\n  layer.setCornerCurve_(original[2]);\n  layer.setMask_(original[3]);\n  layer.setValue_forKey_(null, KEY);\n}\n\n// The view and everything inside it.\nfunction walk(view, change) {\n  change(view);\n  for (const child of view.subviews()) walk(child, change);\n}\n\nfunction apply(view) {\n  if (!on || (FolderView && view.isKindOfClass_(FolderView))) return;   // folders keep their shape\n  walk(view, round);\n}\n\nconst restore = view => walk(view, unround);\n\nconst applyAll = () => { for (const view of views(\"SBIconImageView\")) apply(view); };\n\nif (!ImageView) {\n  log(\"RoundIcons: SBIconImageView not found, nothing to do\");\n} else {\n  // New, reused and resized icons.\n  hook(\"SBIconImageView\", \"layoutSubviews\", (self, orig) => {\n    orig();\n    apply(self);\n  });\n\n  onPrefs(applyAll);\n  onSwitch(state => {\n    on = state;\n    if (state) applyAll();\n    else for (const view of views(\"SBIconImageView\")) restore(view);\n  });\n\n  applyAll();\n  every(2, () => { if (on) applyAll(); });           // catches icons the hook did not see\n  log(\"RoundIcons: started,\", views(\"SBIconImageView\").length, \"icon views on screen\");\n}\n"
+}

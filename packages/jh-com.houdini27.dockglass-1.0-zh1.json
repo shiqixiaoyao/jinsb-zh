@@ -1,0 +1,29 @@
+{
+ "id": "com.houdini27.dockglass",
+ "name": "Dock玻璃效果",
+ "version": "1.0-zh1",
+ "author": "Houdini27 · 007over汉化",
+ "description": "⚠️实验性 · 自定义 Dock 透明度、模糊呈现与圆角。（同类「Dock 背景透明」8 选 1，勿同时启用）",
+ "section": "Dock",
+ "prefs": [
+  {
+   "key": "opacity",
+   "title": "底座不透明度",
+   "kind": "slider",
+   "default": 0.35,
+   "min": 0,
+   "max": 1,
+   "step": 0.05
+  },
+  {
+   "key": "radius",
+   "title": "Dock 圆角半径",
+   "kind": "slider",
+   "default": 30,
+   "min": 0,
+   "max": 60,
+   "step": 1
+  }
+ ],
+ "script": "// DockGlass — customize the actual dock background views.\nlet enabled=true,saved=[];\nconst targets=[\"SBDockBackgroundView\",\"SBDockView\"];\nfunction remember(v){if(saved.some(x=>x.v.isEqual_(v)))return;let a=1,r=0,m=false;try{a=Number(v.alpha())}catch(e){}try{r=Number(v.layer().cornerRadius())}catch(e){}try{m=!!v.layer().masksToBounds()}catch(e){}saved.push({v,a,r,m});}\nfunction restore(){for(const x of saved){try{x.v.setAlpha_(x.a);x.v.layer().setCornerRadius_(x.r);x.v.layer().setMasksToBounds_(x.m)}catch(e){}}saved=[];}\nfunction apply(){if(!enabled)return;const a=Math.max(0,Math.min(1,Number(pref(\"opacity\"))));const r=Math.max(0,Math.min(60,Number(pref(\"radius\"))));for(const n of targets){let list=[];try{list=views(n)||[]}catch(e){}for(const v of list){try{remember(v);v.setAlpha_(a);v.layer().setCornerRadius_(r);v.layer().setMasksToBounds_(true)}catch(e){}}}}\nfor(const n of targets){try{if(cls(n))hook(n,\"layoutSubviews\",(s,o)=>{const r=o();after(.02,apply);return r})}catch(e){}}\napply();onPrefs(()=>{restore();apply()});onSwitch(s=>{enabled=s;if(s)apply();else restore()});\n"
+}

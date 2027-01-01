@@ -1,0 +1,111 @@
+{
+ "id": "com.custom.sbsize",
+ "name": "状态栏大小",
+ "version": "2.2-zh1",
+ "author": "H250604 · 007over汉化",
+ "description": "调整时钟、4G/5G/LTE 字号与全部 iOS 27 状态栏图标（Wi-Fi、信号、电量、专注、定位、VPN 等），支持整体缩放与横向偏移，快速路径 0ms，打开 App 流畅且不影响控制中心。",
+ "section": "状态栏",
+ "prefs": [
+  {
+   "key": "globalScale",
+   "title": "状态栏整体比例（%）",
+   "kind": "slider",
+   "default": 100,
+   "min": 60,
+   "max": 130,
+   "step": 1
+  },
+  {
+   "key": "leftOffset",
+   "title": "时钟向内 (+)/向外 (-) 移动 (pt)",
+   "kind": "slider",
+   "default": 0,
+   "min": -20,
+   "max": 20,
+   "step": 0.5
+  },
+  {
+   "key": "rightOffset",
+   "title": "电池/信号/Wi-Fi 组向内 (+)/向外 (-) 移动 (pt)",
+   "kind": "slider",
+   "default": 0,
+   "min": -20,
+   "max": 20,
+   "step": 0.5
+  },
+  {
+   "key": "clockEnabled",
+   "title": "调整时钟",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "clockSize",
+   "title": "时钟字号 (pt)",
+   "kind": "slider",
+   "default": 15,
+   "min": 8,
+   "max": 20,
+   "step": 0.5
+  },
+  {
+   "key": "clockWeight",
+   "title": "时钟粗细",
+   "kind": "choice",
+   "options": [
+    "繁体",
+    "中等",
+    "半粗",
+    "加粗"
+   ],
+   "default": "半粗"
+  },
+  {
+   "key": "otherTextEnabled",
+   "title": "调整 4G/5G/LTE 等文本",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "otherTextSize",
+   "title": "4G/5G/LTE及其他字号（pt）",
+   "kind": "slider",
+   "default": 12,
+   "min": 6,
+   "max": 18,
+   "step": 0.5
+  },
+  {
+   "key": "otherTextWeight",
+   "title": "4G/5G/LTE 文字粗细",
+   "kind": "choice",
+   "options": [
+    "繁体",
+    "中等",
+    "半粗",
+    "加粗"
+   ],
+   "default": "半粗"
+  },
+  {
+   "key": "iconsEnabled",
+   "title": "调整状态栏所有图标",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "iconScale",
+   "title": "全部图标比例 (%)",
+   "kind": "slider",
+   "default": 91,
+   "min": 50,
+   "max": 130,
+   "step": 1
+  },
+  {
+   "kind": "note",
+   "title": "2.2 版：对所有 iOS 27 状态栏使用 applyStyleAttribut 快速路径，打开 App 如原版般流畅。"
+  }
+ ],
+ "script": "// 汉化：choice 中文新值映射回原值，旧值直通（双值兼容）\ntry{var __zhO=pref;pref=function(k){var v=__zhO(k);var m={\"clockWeight\": {\"常规\": \"Regular\", \"中等\": \"Medium\", \"半粗\": \"Semibold\", \"粗体\": \"Bold\"}, \"otherTextWeight\": {\"常规\": \"Regular\", \"中等\": \"Medium\", \"半粗\": \"Semibold\", \"粗体\": \"Bold\"}};return (m[k]&&m[k][v]!==undefined)?m[k][v]:v;};}catch(e){}\n// SBSize v2.2 - Fast-path applyStyleAttributes: cho tat ca thanh phan iOS 27 (Dong ho, 4G/5G, Wi-Fi SignalIconView, DualCellularSignalView, StaticBatteryView, Focus/Location ImageView)\nconst UIFont = cls(\"UIFont\");\nlet enabled = true;\nlet stockClockFont = null;\nlet stockOtherFont = null;\n\nlet fgExcludedCache = Object.create(null);\nlet fgCacheCount = 0;\nlet activeFgs = Object.create(null);\nlet clsCache = Object.create(null);\nlet sideCache = Object.create(null);\nlet viewCacheCount = 0;\n\nlet cfg = {\n  globalFactor: 1.0,\n  leftDx: 0,\n  rightDx: 0,\n  clockEnabled: true,\n  clockSize: 15,\n  clockWeight: 0.3,\n  otherTextEnabled: true,\n  otherTextSize: 12,\n  otherTextWeight: 0.3,\n  iconsEnabled: true,\n  iconScale: 0.91,\n  clockFont: null,\n  otherFont: null\n};\n\nfunction parseWeight(w) {\n  if (w === \"Regular\" || w === 0) return 0.0;\n  if (w === \"Medium\" || w === 1) return 0.23;\n  if (w === \"Bold\" || w === 3) return 0.4;\n  return 0.3;\n}\n\nfunction clamp(v, lo, hi) {\n  return v < lo ? lo : (v > hi ? hi : v);\n}\n\nfunction reloadPrefs() {\n  const gRaw = Number(pref(\"globalScale\"));\n  const g = gRaw > 0 ? clamp(gRaw / 100, 0.5, 1.5) : 1.0;\n\n  const lRaw = Number(pref(\"leftOffset\"));\n  const rRaw = Number(pref(\"rightOffset\"));\n  const cSzRaw = Number(pref(\"clockSize\"));\n  const oSzRaw = Number(pref(\"otherTextSize\"));\n  const iRaw = Number(pref(\"iconScale\"));\n\n  cfg.globalFactor = g;\n  cfg.leftDx = isNaN(lRaw) ? 0 : clamp(lRaw, -30, 30);\n  cfg.rightDx = isNaN(rRaw) ? 0 : -clamp(rRaw, -30, 30);\n  cfg.clockEnabled = !!pref(\"clockEnabled\");\n  cfg.clockSize = clamp((cSzRaw >= 6 ? cSzRaw : 15) * g, 5, 30);\n  cfg.clockWeight = parseWeight(pref(\"clockWeight\"));\n  cfg.otherTextEnabled = !!pref(\"otherTextEnabled\");\n  cfg.otherTextSize = clamp((oSzRaw >= 5 ? oSzRaw : 12) * g, 5, 30);\n  cfg.otherTextWeight = parseWeight(pref(\"otherTextWeight\"));\n  cfg.iconsEnabled = !!pref(\"iconsEnabled\");\n  const baseIcon = cfg.iconsEnabled ? (iRaw > 0 ? iRaw / 100 : 0.91) : 1.0;\n  cfg.iconScale = clamp(baseIcon * g, 0.4, 1.5);\n\n  cfg.clockFont = UIFont.systemFontOfSize_weight_(cfg.clockSize, cfg.clockWeight);\n  cfg.otherFont = UIFont.systemFontOfSize_weight_(cfg.otherTextSize, cfg.otherTextWeight);\n}\n\nfunction objId(v) {\n  try { return String(v.hash()); } catch (e) { return null; }\n}\n\nfunction classNameOf(v, id) {\n  const key = id || objId(v);\n  if (key && clsCache[key]) return clsCache[key];\n  let cn = \"\";\n  try { cn = String(v.class()); } catch (e) { cn = \"\"; }\n  if (key && cn) {\n    if (viewCacheCount > 500) {\n      clsCache = Object.create(null);\n      sideCache = Object.create(null);\n      viewCacheCount = 0;\n    }\n    clsCache[key] = cn;\n    viewCacheCount++;\n  }\n  return cn;\n}\n\nfunction getLabelText(v) {\n  try {\n    const t = v.text();\n    if (t) return String(t);\n    const a = v.attributedText();\n    if (a) {\n      const s = a.string();\n      if (s) return String(s);\n    }\n  } catch (e) {}\n  return \"\";\n}\n\nfunction isClock(s) {\n  if (!s || s.length < 4 || s.length > 20) return false;\n  if (s.indexOf(\"\\n\") !== -1 || s.indexOf(\"%\") !== -1 || s.indexOf(\"/\") !== -1) return false;\n  return /^[^0-9]{0,8}\\d{1,2}[:.]\\d{2}([:.]\\d{2})?[^0-9]{0,8}$/.test(s);\n}\n\nfunction isCCName(name) {\n  const lo = name.toLowerCase();\n  return (\n    lo.indexOf(\"ccui\") !== -1 ||\n    lo.indexOf(\"controlcenter\") !== -1 ||\n    lo.indexOf(\"headerpocket\") !== -1 ||\n    lo.indexOf(\"statusbarheader\") !== -1 ||\n    lo.indexOf(\"expanded\") !== -1\n  );\n}\n\nfunction isSkipContainerName(name) {\n  const lo = name.toLowerCase();\n  return (\n    lo === \"uiview\" ||\n    lo.indexOf(\"pill\") !== -1 ||\n    lo.indexOf(\"background\") !== -1 ||\n    lo.indexOf(\"platter\") !== -1 ||\n    lo.indexOf(\"backdrop\") !== -1 ||\n    lo.indexOf(\"visualeffect\") !== -1 ||\n    lo.indexOf(\"portal\") !== -1\n  );\n}\n\nfunction isKnownIconClass(name) {\n  if (isSkipContainerName(name)) return false;\n  const lo = name.toLowerCase();\n  return (\n    lo.indexOf(\"battery\") !== -1 ||\n    lo.indexOf(\"signal\") !== -1 ||\n    lo.indexOf(\"imageview\") !== -1 ||\n    lo.indexOf(\"symbol\") !== -1 ||\n    lo.indexOf(\"wifi\") !== -1 ||\n    lo.indexOf(\"badge\") !== -1 ||\n    lo.indexOf(\"indicator\") !== -1 ||\n    lo.indexOf(\"focus\") !== -1 ||\n    lo.indexOf(\"location\") !== -1 ||\n    lo.indexOf(\"icon\") !== -1\n  );\n}\n\nfunction screenPointOf(v) {\n  try {\n    const win = v.window();\n    if (!win) return null;\n    const b = v.bounds();\n    if (!b || b.length < 4) return null;\n    const pt = v.convertPoint_toView_([b[2] / 2, b[3] / 2], win);\n    if (!pt || pt.length < 2) return null;\n    const wb = win.bounds();\n    const w = (wb && wb.length >= 4 && wb[2] > 0) ? wb[2] : device.width;\n    return { x: pt[0], y: pt[1], w: b[2], h: b[3], mid: w / 2 };\n  } catch (e) {\n    return null;\n  }\n}\n\nfunction fgHasPercentLabel(fg) {\n  try {\n    const subs = fg.subviews();\n    if (!subs) return false;\n    for (const s of subs) {\n      const cn = classNameOf(s);\n      if (cn.indexOf(\"StringView\") !== -1) {\n        const txt = getLabelText(s);\n        if (txt && txt.indexOf(\"%\") !== -1) return true;\n      }\n      const sub2 = s.subviews();\n      if (sub2 && sub2.length > 0 && sub2.length <= 16) {\n        for (const s2 of sub2) {\n          if (classNameOf(s2).indexOf(\"StringView\") !== -1) {\n            const txt2 = getLabelText(s2);\n            if (txt2 && txt2.indexOf(\"%\") !== -1) return true;\n          }\n        }\n      }\n    }\n  } catch (e) {}\n  return false;\n}\n\nfunction computeFgExcluded(fg) {\n  const win = fg.window();\n  if (!win) return -1;\n  if (isCCName(String(win.class()))) return 1;\n\n  const fb = fg.bounds();\n  if (fb && fb.length >= 4 && fb[3] > 64) return 1;\n  if (fgHasPercentLabel(fg)) return 1;\n\n  let p = fg.superview();\n  for (let i = 0; i < 16 && p; i++) {\n    const cn = String(p.class());\n    if (isCCName(cn)) return 1;\n    if (cn === \"STUIStatusBar\" || cn === \"_UIStatusBar\") {\n      const sb = p.bounds();\n      if (sb && sb.length >= 4 && sb[3] > 64) return 1;\n      try {\n        if (p.respondsToSelector_(\"mode\") && Number(p.mode()) === 1) return 1;\n      } catch (e) {}\n      try {\n        if (p.respondsToSelector_(\"visualProvider\")) {\n          const vp = p.visualProvider();\n          if (vp && String(vp.class()).toLowerCase().indexOf(\"expanded\") !== -1) return 1;\n        }\n      } catch (e) {}\n    }\n    p = p.superview();\n  }\n\n  const sp = screenPointOf(fg);\n  if (sp && sp.y > 75) return 1;\n  return 0;\n}\n\nfunction isFgExcluded(fg, fgId) {\n  const id = fgId || objId(fg);\n  if (id && id in fgExcludedCache) return fgExcludedCache[id];\n  const res = computeFgExcluded(fg);\n  if (res === -1) return true;\n  const ex = res === 1;\n  if (id) {\n    if (fgCacheCount > 100) {\n      fgExcludedCache = Object.create(null);\n      fgCacheCount = 0;\n    }\n    fgExcludedCache[id] = ex;\n    fgCacheCount++;\n  }\n  return ex;\n}\n\n// Kiem tra nhanh chi 1-2 lenh IPC nho cache theo STUIStatusBarForegroundView\nfunction findFgFast(v) {\n  let p = v.superview();\n  for (let i = 0; i < 4 && p; i++) {\n    if (classNameOf(p).indexOf(\"ForegroundView\") !== -1) return p;\n    p = p.superview();\n  }\n  return null;\n}\n\nfunction isAllowedInHook(v) {\n  const fg = findFgFast(v);\n  if (!fg) return false;\n  const fgId = objId(fg);\n  if (!fgId) return false;\n  if (isFgExcluded(fg, fgId)) return false;\n  activeFgs[fgId] = fg;\n  return true;\n}\n\nfunction sideOfView(v, knownSide, id) {\n  if (knownSide) return knownSide;\n  const key = id || objId(v);\n  if (key && sideCache[key]) return sideCache[key];\n  const sp = screenPointOf(v);\n  if (sp && sp.x > 5 && sp.w > 0) {\n    const side = sp.x < sp.mid ? \"left\" : \"right\";\n    if (key) sideCache[key] = side;\n    return side;\n  }\n  const c = v.center();\n  if (c && c.length >= 1 && c[0] > 5) {\n    return c[0] < device.width / 2 ? \"left\" : \"right\";\n  }\n  return \"right\";\n}\n\nfunction offsetForView(v, knownSide, id) {\n  if (!enabled) return 0;\n  if (cfg.leftDx === 0 && cfg.rightDx === 0) return 0;\n  return sideOfView(v, knownSide, id) === \"left\" ? cfg.leftDx : cfg.rightDx;\n}\n\nfunction applyClockDirect(v, forceFont) {\n  if (!stockClockFont) {\n    const cur = v.font();\n    if (cur) stockClockFont = cur;\n  }\n  let wantFont = null;\n  let wantSize = -1;\n  if (!enabled) {\n    wantFont = stockClockFont || UIFont.systemFontOfSize_weight_(15, 0.3);\n    wantSize = Number(wantFont.pointSize());\n  } else if (cfg.clockEnabled) {\n    wantFont = cfg.clockFont;\n    wantSize = cfg.clockSize;\n  } else if (Math.abs(cfg.globalFactor - 1.0) > 0.005) {\n    const base = stockClockFont ? Number(stockClockFont.pointSize()) : 15;\n    wantSize = clamp(base * cfg.globalFactor, 5, 30);\n    wantFont = UIFont.systemFontOfSize_weight_(wantSize, 0.3);\n  } else {\n    wantFont = stockClockFont || UIFont.systemFontOfSize_weight_(15, 0.3);\n    wantSize = Number(wantFont.pointSize());\n  }\n\n  if (wantFont) {\n    const curF = v.font();\n    const curPt = curF ? Number(curF.pointSize()) : -1;\n    if (forceFont || Math.abs(curPt - wantSize) > 0.08) {\n      v.setFont_(wantFont);\n      v.invalidateIntrinsicContentSize();\n    }\n  }\n\n  const dx = enabled ? cfg.leftDx : 0;\n  const cur = v.transform();\n  if (cur && (Math.abs(cur[1]) > 0.001 || Math.abs(cur[2]) > 0.001 || Math.abs(cur[5]) > 1.0)) return;\n  if (!cur || Math.abs(cur[4] - dx) > 0.08) {\n    v.setTransform_([cur ? cur[0] : 1, 0, 0, cur ? cur[3] : 1, dx, 0]);\n  }\n}\n\nfunction applyStringView(v, id, forceFont) {\n  const s = getLabelText(v);\n  if (!s || s.indexOf(\"%\") !== -1) return;\n\n  const isTwoLine = s.indexOf(\"\\n\") !== -1;\n  if (!isTwoLine && isClock(s)) {\n    applyClockDirect(v, forceFont);\n    return;\n  }\n\n  if (!isTwoLine) {\n    if (!stockOtherFont) {\n      const cur = v.font();\n      if (cur) stockOtherFont = cur;\n    }\n    let wantFont = null;\n    let wantSize = -1;\n    if (!enabled) {\n      wantFont = stockOtherFont || UIFont.systemFontOfSize_weight_(13, 0.3);\n      wantSize = Number(wantFont.pointSize());\n    } else if (cfg.otherTextEnabled) {\n      wantFont = cfg.otherFont;\n      wantSize = cfg.otherTextSize;\n    } else if (Math.abs(cfg.globalFactor - 1.0) > 0.005) {\n      const base = stockOtherFont ? Number(stockOtherFont.pointSize()) : 13;\n      wantSize = clamp(base * cfg.globalFactor, 5, 30);\n      wantFont = UIFont.systemFontOfSize_weight_(wantSize, 0.3);\n    } else {\n      wantFont = stockOtherFont || UIFont.systemFontOfSize_weight_(13, 0.3);\n      wantSize = Number(wantFont.pointSize());\n    }\n\n    if (wantFont) {\n      const curF = v.font();\n      const curPt = curF ? Number(curF.pointSize()) : -1;\n      if (forceFont || Math.abs(curPt - wantSize) > 0.08) {\n        v.setFont_(wantFont);\n        v.invalidateIntrinsicContentSize();\n      }\n    }\n  }\n\n  const dx = offsetForView(v, isTwoLine ? \"left\" : null, id);\n  const cur = v.transform();\n  if (cur && (Math.abs(cur[1]) > 0.001 || Math.abs(cur[2]) > 0.001 || Math.abs(cur[5]) > 1.0)) return;\n  if (!cur || Math.abs(cur[4] - dx) > 0.08) {\n    v.setTransform_([cur ? cur[0] : 1, 0, 0, cur ? cur[3] : 1, dx, 0]);\n  }\n}\n\nfunction applyIconView(v, id, cn) {\n  const s = enabled ? cfg.iconScale : 1.0;\n  const lo = cn.toLowerCase();\n  const ks = (lo.indexOf(\"signal\") !== -1 || lo.indexOf(\"battery\") !== -1 || lo.indexOf(\"wifi\") !== -1) ? \"right\" : null;\n  const dx = offsetForView(v, ks, id);\n  const cur = v.transform();\n  if (cur && (Math.abs(cur[1]) > 0.001 || Math.abs(cur[2]) > 0.001 || Math.abs(cur[5]) > 1.0)) return;\n  if (!cur || Math.abs(cur[0] - s) > 0.005 || Math.abs(cur[3] - s) > 0.005 || Math.abs(cur[4] - dx) > 0.08) {\n    v.setTransform_([s, 0, 0, s, dx, 0]);\n  }\n}\n\nfunction walkFg(node, depth, forceFont) {\n  const subs = node.subviews();\n  if (!subs || subs.length === 0) return;\n  for (const child of subs) {\n    const id = objId(child);\n    const cn = classNameOf(child, id);\n    if (!cn) continue;\n\n    if (cn.indexOf(\"StringView\") !== -1) {\n      applyStringView(child, id, forceFont);\n      continue;\n    }\n\n    if (isKnownIconClass(cn)) {\n      applyIconView(child, id, cn);\n      continue;\n    }\n\n    const sub2 = child.subviews();\n    if ((!sub2 || sub2.length === 0) && !isSkipContainerName(cn)) {\n      const b = child.bounds();\n      if (b && b.length >= 4 && b[2] >= 6 && b[2] <= 52 && b[3] >= 6 && b[3] <= 40) {\n        applyIconView(child, id, cn);\n        continue;\n      }\n    }\n\n    if (depth < 6 && sub2 && sub2.length > 0) {\n      walkFg(child, depth + 1, forceFont);\n    }\n  }\n}\n\nfunction registerAndApplyFg(fg, forceFont) {\n  if (!fg) return;\n  const id = objId(fg);\n  if (!id) return;\n  if (isFgExcluded(fg, id)) return;\n  activeFgs[id] = fg;\n  try {\n    walkFg(fg, 0, forceFont);\n  } catch (e) {}\n}\n\nfunction refreshActiveFgs(forceFont) {\n  for (const id in activeFgs) {\n    const fg = activeFgs[id];\n    try {\n      if (!fg || !fg.window()) {\n        delete activeFgs[id];\n        continue;\n      }\n      walkFg(fg, 0, forceFont);\n    } catch (e) {\n      delete activeFgs[id];\n    }\n  }\n}\n\nfunction discoverFgs(forceFont) {\n  const list = views(\"STUIStatusBarForegroundView\");\n  for (const fg of list) {\n    registerAndApplyFg(fg, forceFont);\n  }\n}\n\n// === FAST-PATH 0ms qua applyStyleAttributes: (KHONG hook setTransform: de mo app muot nhu goc) ===\n\n// 1) Chu: Dong ho (0ms truc tiep kieu 2nd) + 4G/5G/LTE/Nha mang (0ms qua cache fg)\nhook(\"STUIStatusBarStringView\", \"applyStyleAttributes:\", (self, orig, attrs) => {\n  orig(attrs);\n  if (!enabled) return;\n  const s = getLabelText(self);\n  if (!s || s.indexOf(\"%\") !== -1) return;\n  if (isClock(s)) {\n    applyClockDirect(self, false);\n  } else if (isAllowedInHook(self)) {\n    applyStringView(self, objId(self), false);\n  }\n});\n\nhook(\"STUIStatusBarStringView\", \"setText:\", (self, orig, text) => {\n  orig(text);\n  if (!enabled || !text) return;\n  const s = String(text);\n  if (s.indexOf(\"%\") !== -1) return;\n  if (isClock(s)) {\n    applyClockDirect(self, false);\n  } else if (isAllowedInHook(self)) {\n    applyStringView(self, objId(self), false);\n  }\n});\n\nhook(\"STUIStatusBarStringView\", \"setAttributedText:\", (self, orig, attr) => {\n  orig(attr);\n  if (!enabled || !attr) return;\n  const raw = attr.string();\n  if (!raw) return;\n  const s = String(raw);\n  if (s.indexOf(\"%\") !== -1) return;\n  if (isClock(s)) {\n    applyClockDirect(self, false);\n  } else if (isAllowedInHook(self)) {\n    applyStringView(self, objId(self), false);\n  }\n});\n\n// 2) Icon iOS 27: Song (SignalView), Wi-Fi (WifiSignalIconView), Pin (StaticBatteryView), Tap trung/Dinh vi (ImageView), VPN (BadgeView)\nfunction hookIconStyle(cname) {\n  return hook(cname, \"applyStyleAttributes:\", (self, orig, attrs) => {\n    orig(attrs);\n    if (!enabled) return;\n    if (isAllowedInHook(self)) {\n      applyIconView(self, objId(self), cname);\n    }\n  });\n}\n\nhookIconStyle(\"STUIStatusBarSignalView\");\nhookIconStyle(\"STUIStatusBarWifiSignalIconView\");\nhookIconStyle(\"STUIStatusBarImageView\");\nhookIconStyle(\"STUIStatusBarBadgeView\");\nif (!hookIconStyle(\"STUIStatusBarStaticBatteryView\")) {\n  hook(\"_UIBatteryView\", \"didMoveToWindow\", (self, orig) => {\n    orig();\n    if (enabled && isAllowedInHook(self)) {\n      applyIconView(self, objId(self), \"_UIBatteryView\");\n    }\n  });\n}\n\n// 3) Hook sieu nhe tren ForegroundView (0 IPC trong hook) -> cap nhat ngay khi dong Control Center / mo app\nhook(\"STUIStatusBarForegroundView\", \"didMoveToWindow\", (self, orig) => {\n  orig();\n  if (enabled) {\n    after(0.02, () => registerAndApplyFg(self, false));\n    after(0.12, () => registerAndApplyFg(self, false));\n  }\n});\n\nhook(\"STUIStatusBarForegroundView\", \"setHidden:\", (self, orig, hidden) => {\n  orig(hidden);\n  if (enabled && !hidden) {\n    after(0.02, () => registerAndApplyFg(self, false));\n  }\n});\n\nreloadPrefs();\ndiscoverFgs(true);\n\nonPrefs(() => {\n  reloadPrefs();\n  discoverFgs(true);\n  refreshActiveFgs(true);\n});\n\nonSwitch(state => {\n  enabled = !!state;\n  reloadPrefs();\n  discoverFgs(true);\n  refreshActiveFgs(true);\n});\n\n// Quet nhanh 0.25s chi tren 1-2 ForegroundView dang hoat dong (tu dong nghi khi tat man hinh)\nevery(0.25, () => {\n  if (enabled) refreshActiveFgs(false);\n});\n\nevery(1.5, () => {\n  if (enabled) discoverFgs(false);\n});\n\nlog(\"SBSize v2.2 ready (full iOS 27 fast-path)\");\n"
+}

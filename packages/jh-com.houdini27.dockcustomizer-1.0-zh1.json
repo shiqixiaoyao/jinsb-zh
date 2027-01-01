@@ -1,0 +1,29 @@
+{
+ "id": "com.houdini27.dockcustomizer",
+ "name": "调整 Dock 背景",
+ "version": "1.0-zh1",
+ "author": "Houdini27 · 007over汉化",
+ "description": "⚠️实验性 · 调节主屏幕 Dock 背景不透明度与圆角。（同类「Dock 背景透明」8 选 1，勿同时启用）",
+ "section": "Dock",
+ "prefs": [
+  {
+   "key": "opacity",
+   "title": "底座不透明度",
+   "kind": "slider",
+   "default": 0.72,
+   "min": 0.15,
+   "max": 1,
+   "step": 0.05
+  },
+  {
+   "key": "radius",
+   "title": "Dock 圆角半径",
+   "kind": "slider",
+   "default": 28,
+   "min": 0,
+   "max": 60,
+   "step": 1
+  }
+ ],
+ "script": "// DockCustomizer - tune the Home Screen dock background without changing icons.\nlet on = true;\nlet saved = [];\n\nconst backgroundClasses = [\"SBDockBackgroundView\", \"SBDockView\"];\n\nfunction remember(view) {\n  for (let i = 0; i < saved.length; i++) {\n    if (saved[i].view.isEqual_(view)) return saved[i];\n  }\n  const item = { view: view, alpha: 1, radius: 0, masks: false };\n  try { item.alpha = Number(view.alpha()); } catch (e) {}\n  try { item.radius = Number(view.layer().cornerRadius()); } catch (e) {}\n  try { item.masks = !!view.layer().masksToBounds(); } catch (e) {}\n  saved.push(item);\n  return item;\n}\n\nfunction restore() {\n  for (let i = saved.length - 1; i >= 0; i--) {\n    const item = saved[i];\n    try { item.view.setAlpha_(item.alpha); } catch (e) {}\n    try { item.view.layer().setCornerRadius_(item.radius); } catch (e) {}\n    try { item.view.layer().setMasksToBounds_(item.masks); } catch (e) {}\n  }\n  saved = [];\n}\n\nfunction apply() {\n  if (!on) return;\n  const alpha = Math.max(0.15, Math.min(1, Number(pref(\"opacity\")) || 0.72));\n  const radius = Math.max(0, Math.min(60, Number(pref(\"radius\")) || 28));\n  for (const name of backgroundClasses) {\n    let list;\n    try { list = views(name); } catch (e) { continue; }\n    if (!list) continue;\n    for (let i = 0; i < list.length; i++) {\n      const view = list[i];\n      try {\n        remember(view);\n        view.setAlpha_(alpha);\n        view.layer().setCornerRadius_(radius);\n        view.layer().setMasksToBounds_(true);\n      } catch (e) {}\n    }\n  }\n}\n\nfor (const name of backgroundClasses) {\n  try {\n    if (!cls(name)) continue;\n    hook(name, \"layoutSubviews\", (self, orig) => {\n      const result = orig();\n      after(0.02, apply);\n      return result;\n    });\n  } catch (e) {}\n}\n\napply();\nevery(1.5, apply);\nonPrefs(() => { restore(); apply(); });\nonSwitch(state => {\n  on = state;\n  if (on) apply(); else restore();\n});\n"
+}

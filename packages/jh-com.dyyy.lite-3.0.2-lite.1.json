@@ -1,0 +1,214 @@
+{
+ "id": "com.dyyy.lite",
+ "name": "Douyin Lite（抖音极速版）",
+ "version": "3.0.2-lite.1",
+ "author": "huami1314、cz2028",
+ "description": "⚠️实验性 · 抖音去广告、屏蔽更新与青少年模式弹窗、自动播放等。",
+ "section": "应用",
+ "app": "com.ss.iphone.ugc.Aweme",
+ "prefs": [
+  {
+   "key": "DYYYNoAds",
+   "title": "去除广告（开屏/搜索广告卡/信息流广告）",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "DYYYNoUpdates",
+   "title": "拦截版本更新提示",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "DYYYHideTeenMode",
+   "title": "拦截青少年模式弹窗",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "autoplay",
+   "title": "动态页/主页详情自动播放",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "watermark",
+   "title": "关闭隐形模糊",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "luckycat",
+   "title": "隐藏招财猫横幅",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "DYYYDisableCastVPNCheck",
+   "title": "绕过录屏 VPN 检测",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "DYYYDisableAutoEnterLive",
+   "title": "禁止自动进入直播间",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "DYYYHideHotspot",
+   "title": "隐藏热点/热榜",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "DYYYHideFeedAnchorContainer",
+   "title": "隐藏视频末尾标签/锚点",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "DYYYHidePauseVideoRelatedWord",
+   "title": "与隐藏暂停页相关的推荐词",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "DYYYHideGongChuang",
+   "title": "隐藏共创信息",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "DYYYHideQuqishuiting",
+   "title": "隐藏汽水音乐入口",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "DYYYHideChallengeStickers",
+   "title": "隐藏主题标签",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "DYYYHideBottomRelated",
+   "title": "隐藏下方相关视频",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "DYYYHideAvatarRing",
+   "title": "隐藏头像故事圈",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "DYYYHideCommentViews",
+   "title": "隐藏评论区 POI 入口和搜索词",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "DYYYHideInteractionSearch",
+   "title": "隐藏发现页搜索项",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "DYYYHideButton",
+   "title": "隐藏个人主页导航按钮",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "DYYYHidePostView",
+   "title": "隐藏个人主页发布指南",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "DYYYHideConcernCapsuleView",
+   "title": "隐藏直播关注胶囊",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "DYYYHideBottomInteraction",
+   "title": "隐藏底部互动模板按钮",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "DYYYHideHisShop",
+   "title": "隐藏“他的店铺”",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "DYYYHideCommentLongPressSearch",
+   "title": "隐藏评论区长按搜索锚点",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "DYYYHideAntiAddictedNotice",
+   "title": "隐藏防沉迷提示",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "DYYYHideEditTag",
+   "title": "隐藏编辑标签页",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "DYYYHideTemplateLabel",
+   "title": "隐藏示例卡片",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "DYYYHidePlusButton",
+   "title": "隐藏下方加号按钮",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "DYYYDefaultEnterWorks",
+   "title": "个人主页默认为工作页",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "DYYYDisableSidebarGesture",
+   "title": "关闭侧边栏滑动手势",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "DYYYEnableLiveRealCount",
+   "title": "直播间显示真人数",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "DYYYCommentExactTime",
+   "title": "评论显示具体时间戳（实验）",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "DYYYCommentShowDanmaku",
+   "title": "评论栏始终显示",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "仅“开关类”功能已移植到 jinsb（可用常开/hook 表示）。DYYY 的设置界面、下载/保存、长按面板、悬浮按钮、ABTest 注入、颜色 hook 与布局尚未移植。开关键与 DYYY 原生 NSUserDefaults 键同名，便于对照。"
+  }
+ ],
+ "script": "// DYYYLite —— huami1314/DYYY（抖音 UI tweak，MIT）的 jinsb 脚本移植版\n// 原项目：https://github.com/huami1314/DYYY （Theos/Logos，适配抖音 41.2.0，版本 3.0.2）\n// 目标 App：抖音 com.ss.iphone.ugc.Aweme，以及抖音 Lite com.ss.iphone.ugc.aweme.lite\n//          （DYYY.plist 里两个 bundle id 都挂了，jinsb 一个 tweak 只能填一个 app，这里填的是 Aweme）\n//\n// 原 DYYY 有 268 个 %hook、466 个 hook 方法，另外还有：抖音设置页里的 DYYY 设置界面、下载/保存管理器\n// （DYYYManager）、长按面板（DYYYLongPressPanel）、悬浮按钮、ABTest 远程配置注入、一大堆改 frame/颜色/\n// 透明度的 UI hook。jinsb 的脚本运行时只有 hook() / always() / filter() / cls()，不能新建类、不能传 block、\n// 不能自己画设置界面，所以这里只移植了能用它们表达的“开关型”hook：\n//   1) 去广告、去更新提示、去青少年模式弹窗（让对象建不出来 / 返回 nil / NO）\n//   2) 隐藏一大票 UI 数据入口（返回 nil / NO / @\"\" / @[] / @{}，或让 void 方法什么都不做）\n//   3) 评论区具体时间、直播间真实人数、评论弹幕常显、投屏 VPN 检测绕过、禁止自动进直播间、详情页自动播放\n// 没移植的清单见 README。所有开关的 key 和 DYYY 的 NSUserDefaults key 同名（DYYYNoAds → DYYYNoAds），方便对照。\n\n// ============================ 1. always()：把方法换成返回常量 ============================\n// 这些方法在原 DYYY 里都是 `if (DYYYGetBool(@\"KEY\")) return 常量; return %orig;` 的形状。\n// jinsb 的 always() 正是“把方法换成返回常量的函数”：全线程生效、没有脚本开销；开关用 turn() 控制，\n// 关掉开关方法就恢复原实现。0 = NO / nil / 空操作，1 = YES（只对返回 BOOL 的方法有效）。\nconst alwaysTable = [\n  // ---- 去广告（DYYYNoAds）----\n  ['+TTAdSplashModel', 'alloc', 0, 'DYYYNoAds'],                              // 开屏广告模型不让创建实例\n  ['AWEOriginalAdModel', 'init', 0, 'DYYYNoAds'],\n  ['AWEOriginalAdModel', 'initWithDictionary:error:', 0, 'DYYYNoAds'],\n  ['AWEAwesomeSplashFeedCellOldAccessoryView', 'ddExtraView', 0, 'DYYYNoAds'], // 开屏视频广告挂件\n\n  // ---- 屏蔽版本更新（DYYYNoUpdates）----\n  ['AWEVersionUpdateManager', 'workflow', 0, 'DYYYNoUpdates'],\n  ['AWEVersionUpdateManager', 'badgeModule', 0, 'DYYYNoUpdates'],\n\n  // ---- 屏蔽青少年模式弹窗（DYYYHideTeenMode）----\n  ['AWETeenModeAlertView', 'show', 0, 'DYYYHideTeenMode'],\n  ['AWETeenModeSimpleAlertView', 'show', 0, 'DYYYHideTeenMode'],\n\n  // ---- 详情页 / 主页作品自动播放（原 DYYY 直接改成 YES，这里给它一个开关）----\n  ['AWEAwemeDetailTableViewController', 'hasIphoneAutoPlaySwitch', 1, 'autoplay'],\n  ['AWEAwemeDetailContainerPlayControlConfig', 'enableUserProfilePostAutoPlay', 1, 'autoplay'],\n  ['AWEFeedIPhoneAutoPlayManager', 'isAutoPlayOpen', 1, 'autoplay'],\n  ['AWEFeedModuleService', 'getFeedIphoneAutoPlayState', 1, 'autoplay'],\n\n  // ---- 关闭不可见水印（原 DYYY 无条件返回 NO）----\n  ['AWEHPChannelInvisibleWaterMarkModel', 'isEnter', 0, 'watermark'],\n  ['AWEHPChannelInvisibleWaterMarkModel', 'isAppear', 0, 'watermark'],\n\n  // ---- 隐藏幸运猫横幅（原 DYYY 无条件返回 nil）----\n  ['AWELuckyCatBannerView', 'init', 0, 'luckycat'],\n  ['AWELuckyCatBannerView', 'initWithFrame:', 0, 'luckycat'],\n\n  // ---- 绕过投屏的 VPN 检测（DYYYDisableCastVPNCheck）----\n  ['+BDByteCastUtils', 'netVPNStatus', 0, 'DYYYDisableCastVPNCheck'],\n  ['BDByteCastNetUtilities', 'getVPNStatus', 0, 'DYYYDisableCastVPNCheck'],\n  ['BDByteCastMonitorManager', 'netVPNStatus', 0, 'DYYYDisableCastVPNCheck'],\n  ['BDByteCastEnvInfo', 'isVPNActive', 0, 'DYYYDisableCastVPNCheck'],\n  ['BDByteScreenCastContext', 'isVPNActive', 0, 'DYYYDisableCastVPNCheck'],\n\n  // ---- 禁止自动进入直播间（DYYYDisableAutoEnterLive）----\n  ['AWELiveGuideElement', 'enableAutoEnterRoom', 0, 'DYYYDisableAutoEnterLive'],\n  ['AWELiveGuideElement', 'enableNewAutoEnter', 0, 'DYYYDisableAutoEnterLive'],\n\n  // ---- 隐藏热点 / 热榜（DYYYHideHotspot）----\n  ['AWEAwemeModel', 'hotSpotRawData', 0, 'DYYYHideHotspot'],\n  ['AWEAwemeModel', 'hotSpotListModel', 0, 'DYYYHideHotspot'],\n  ['AWEHotSpotListModel', 'disableDisplay', 1, 'DYYYHideHotspot'],\n  ['AWEHotSpotListModel', 'disableDisplayInner', 1, 'DYYYHideHotspot'],\n  ['AWEHotSpotListModel', 'tipSchema', 0, 'DYYYHideHotspot'],\n\n  // ---- 隐藏视频底部标签 / 锚点（DYYYHideFeedAnchorContainer）----\n  ['AWEAwemeModel', 'anchorInfo', 0, 'DYYYHideFeedAnchorContainer'],\n  ['AWEAwemeModel', 'localLifeAnchorInfo', 0, 'DYYYHideFeedAnchorContainer'],\n  ['AWEAwemeModel', 'nearbyFeedDualAnchorInfo', 0, 'DYYYHideFeedAnchorContainer'],\n  ['AWEAwemeModel', 'minorAnchorInfo', 0, 'DYYYHideFeedAnchorContainer'],\n  ['AWEAwemeModel', 'commonAnchor', 0, 'DYYYHideFeedAnchorContainer'],\n\n  // ---- 隐藏暂停页“相关推荐词”（DYYYHidePauseVideoRelatedWord）----\n  ['AWEFeedPauseRelatedWordComponent', 'updateViewWithModel:', 0, 'DYYYHidePauseVideoRelatedWord'],\n  ['AWEFeedPauseRelatedWordComponent', 'pauseContentWithModel:', 0, 'DYYYHidePauseVideoRelatedWord'],\n  ['AWEFeedPauseRelatedWordComponent', 'recommendsWords', 0, 'DYYYHidePauseVideoRelatedWord'],\n  ['AWEFeedPauseRelatedWordComponent', 'showRelatedRecommendPanelControllerWithSelectedText:', 0, 'DYYYHidePauseVideoRelatedWord'],\n\n  // ---- 隐藏共创信息（DYYYHideGongChuang）----\n  ['AWEAwemeModel', 'acceptedCoCreatorsNums', 0, 'DYYYHideGongChuang'],\n  ['AWEAwemeModel', 'awe_coCreatorPoster', 0, 'DYYYHideGongChuang'],\n  ['AWEAwemeModel', 'awe_coCreatorFromAuthor', 0, 'DYYYHideGongChuang'],\n\n  // ---- 隐藏汽水音乐入口（DYYYHideQuqishuiting）----\n  ['AWEAwemeModel', 'relatedMusicAnchor', 0, 'DYYYHideQuqishuiting'],\n  ['AWERelatedMusicAnchorModel', 'init', 0, 'DYYYHideQuqishuiting'],\n  ['AWERelatedMusicAnchorModel', 'initWithDictionary:error:', 0, 'DYYYHideQuqishuiting'],\n  ['AWEMusicExtraModel', 'commentTopBarInfo', 0, 'DYYYHideQuqishuiting'],\n\n  // ---- 隐藏话题贴纸（DYYYHideChallengeStickers）----\n  ['AWEInteractionHashtagStickerModel', 'hashtagInfo', 0, 'DYYYHideChallengeStickers'],\n  ['AWEInteractionHashtagStickerModel', 'hashtagId', 0, 'DYYYHideChallengeStickers'],\n  ['AWEInteractionHashtagStickerModel', 'hashtagName', 0, 'DYYYHideChallengeStickers'],\n\n  // ---- 隐藏底部相关视频（DYYYHideBottomRelated）----\n  ['AWEAwemeModel', 'relatedVideoExtra', 0, 'DYYYHideBottomRelated'],\n  ['AWEAwemeModel', 'relatedVideo', 0, 'DYYYHideBottomRelated'],\n\n  // ---- 隐藏头像故事环（DYYYHideAvatarRing）----\n  ['AWEUserModel', 'storyRing', 0, 'DYYYHideAvatarRing'],\n\n  // ---- 隐藏评论区 POI 入口（DYYYHideCommentViews）----\n  ['AWEPOIEntryAnchorView', 'p_addViews', 0, 'DYYYHideCommentViews'],\n\n  // ---- 隐藏发现页搜索入口（DYYYHideInteractionSearch）----\n  ['AWEDiscoverFeedEntranceView', 'init', 0, 'DYYYHideInteractionSearch'],\n\n  // ---- 隐藏个人页导航按钮（DYYYHideButton）----\n  ['AWEProfileNavigationButton', 'setupUI', 0, 'DYYYHideButton'],\n\n  // ---- 隐藏发布引导（DYYYHidePostView）----\n  ['AWEUserProfileUGCTaskCardStyleListCollectionViewCell', 'shouldShowPublishGuide', 0, 'DYYYHidePostView'],\n\n  // ---- 隐藏直播“关注”胶囊（DYYYHideConcernCapsuleView）----\n  ['AWELiveSkylightViewModel', 'dataSource', 0, 'DYYYHideConcernCapsuleView'],\n\n  // ---- 隐藏底部互动模板按钮（DYYYHideBottomInteraction）----\n  ['AWEPlayInteractionTemplateButton', 'button', 0, 'DYYYHideBottomInteraction'],\n\n  // ---- 隐藏“他的小店”（DYYYHideHisShop）----\n  ['AWEAwemeModel', 'ecommerceBelowLabel', 0, 'DYYYHideHisShop'],\n\n  // ---- 隐藏评论区长按搜索锚点（DYYYHideCommentLongPressSearch）----\n  ['AWEAwemeModel', 'commonSearchAnchor', 0, 'DYYYHideCommentLongPressSearch'],\n\n  // ---- 隐藏防沉迷提示（DYYYHideAntiAddictedNotice）----\n  ['AWEAwemeModel', 'riskInfoModel', 0, 'DYYYHideAntiAddictedNotice'],\n\n  // ---- 隐藏编辑标签（DYYYHideEditTag）----\n  ['AWEInteractionEditTagStickerModel', 'editTagInfo', 0, 'DYYYHideEditTag'],\n\n  // ---- 隐藏底部加号按钮（DYYYHidePlusButton）----\n  ['+AWENormalModeTabBarGeneralPlusInnerButton', 'buttonWithParams:', 0, 'DYYYHidePlusButton'],\n\n  // ---- 个人页默认进作品页（DYYYDefaultEnterWorks）----\n  ['AWEUserTabListModel', 'profileLandingTab', 0, 'DYYYDefaultEnterWorks'],\n];\n\n// ============================ 2. 返回空串 / 空数组 / 空字典的（always() 只能返回 0/1/nil，这些用 hook） ============================\n// [类名, 选择器, 常量（'' / [] / {}）, 开关 key]\nconst constHooks = [\n  ['AWEAwemeModel', 'templateBarsString', '', 'DYYYHideHotspot'],\n  ['AWEHotSpotListModel', 'hotSpotTipTitleHeader', '', 'DYYYHideHotspot'],\n  ['AWEHotSpotListModel', 'hotSpotTipTitle', '', 'DYYYHideHotspot'],\n  ['AWEHotSpotListModel', 'hotSpotTipTitleFooter', '', 'DYYYHideHotspot'],\n  ['AWEHotSpotListModel', 'hotInfoWord', '', 'DYYYHideHotspot'],\n  ['AWEHotSpotListModel', 'i18NTipTitle', '', 'DYYYHideHotspot'],\n  ['AWEHotSpotListModel', 'extraDictionary', {}, 'DYYYHideHotspot'],\n  ['AWEHotSpotListModel', 'relativityExtra', {}, 'DYYYHideHotspot'],\n  ['AWEAwemeModel', 'unAcceptedCoCreators', [], 'DYYYHideGongChuang'],\n  ['AWECodeGenStoryRingInfoModel', 'storyRingsModelArray', [], 'DYYYHideAvatarRing'],\n  ['AWETemplateStaticLabelInfoModel', 'containers', [], 'DYYYHideTemplateLabel'],\n];\n\n// ============================ 3. 需要判断的逻辑 ============================\n\n// ---- 搜索广告卡（DYYYNoAds）：+initWithDictionary:error: 创建完再看 commonDynamicPatchModel.is_ad == 1 ----\nhook('AWEGeneralSearchModel', 'initWithDictionary:error:', (self, orig, dict, err) => {\n  const o = orig();\n  if (!o || !pref('DYYYNoAds')) return o;\n  try {\n    const v = o.valueForKeyPath_('commonDynamicPatchModel.is_ad');\n    if (Number(v) === 1) return null;\n  } catch (e) {}\n  return o;\n});\n\n// ---- 信息流广告（DYYYNoAds）：AWEAwemeModel 初始化完，是广告就返回 nil（原 DYYY 的 -contentFilter 里的 shouldFilterAds）----\nhook('AWEAwemeModel', 'initWithDictionary:error:', (self, orig, dict, err) => {\n  const o = orig();\n  if (!o || !pref('DYYYNoAds')) return o;\n  let ad = false;\n  try { if (o.respondsToSelector_('isAds')) ad = !!o.isAds(); } catch (e) {}\n  return ad ? null : o;\n});\n\n// ---- 评论区搜索词隐藏（DYYYHideCommentViews 的另一半）：原实现就是直接返回开关值 ----\nhook('AWESearchAnchorListModel', 'hideWords', (self, orig) => {\n  return !!pref('DYYYHideCommentViews');\n});\n\n// ---- 禁用侧边栏滑动手势（DYYYDisableSidebarGesture）：开关打开时直接吞掉手势回调 ----\nhook('AWELeftSideBarAddChildTransitionObject', 'handleShowSliderPanGesture:', (self, orig, gr) => {\n  if (pref('DYYYDisableSidebarGesture')) return;   // void 方法：不调 orig 就是不执行\n  return orig();\n});\n\n// ---- 直播间真实人数（DYYYEnableLiveRealCount）：把真实人数同时当两个文本参数传回去 ----\nhook('IESLiveUserSeqlistFragment', 'refreshVerticalUserCount:horizontalUserCount:trueValue:', (self, orig, a, b, trueValue) => {\n  const v = Number(trueValue);\n  if (pref('DYYYEnableLiveRealCount') && v > 0) {\n    const s = String(Math.round(v));\n    return orig(s, s, v);\n  }\n  return orig();\n});\n\n// ---- 评论具体时间（DYYYCommentExactTime）：时间格式化直接输出时间戳 ----\n// 原 DYYY 还有几个 hook（AWERLVirtualLabel / 评论 label 的 setText:、setFrame: 等）负责把“x小时前”替换成时间戳，\n// 那些要算 Regex 和 frame，没移植；这里只保留最核心的时间格式化 hook。\nhook('+AWEDateTimeFormatter', 'formattedDateForTimestamp:', (self, orig, timestamp) => {\n  if (!pref('DYYYCommentExactTime')) return orig();\n  const n = Number(timestamp);\n  if (!isFinite(n)) return orig();\n  return n.toFixed(0) + ' ';\n});\n\n// ---- 评论弹幕常显（DYYYCommentShowDanmaku）：置 alpha 为 0 时直接吞掉，不让弹幕被隐藏 ----\nfor (const cname of ['XIGDanmakuPlayerView', 'DDanmakuPlayerView']) {\n  hook(cname, 'setAlpha:', (self, orig, alpha) => {\n    if (pref('DYYYCommentShowDanmaku') && Number(alpha) === 0) return;\n    return orig();\n  });\n}\n\n// ============================ 4. 注册与开关 ============================\nconst turns = [];\nfor (const [cname, sel, v, key] of alwaysTable) {\n  try { turns.push([always(cname, sel, v), key]); } catch (e) { log('always failed: ' + cname + ' ' + sel + ': ' + e); }\n}\nfor (const [cname, sel, val, key] of constHooks) {\n  hook(cname, sel, (self, orig) => (pref(key) ? val : orig()));\n}\n\n// 跟着 jinsb 的设置开关走：改了开关重新 turn() 一遍；tweak 被关掉时 jinsb 自己会把 always 还原\nfunction apply() {\n  for (const [turn, key] of turns) turn(!!pref(key));\n}\napply();\nonPrefs(apply);\n\nlog('DYYYLite loaded');\n"
+}

@@ -1,0 +1,29 @@
+{
+ "id": "com.houdini27.depthx",
+ "name": "锁屏壁纸深度",
+ "version": "1.0-zh1",
+ "author": "Houdini27 · 007over汉化",
+ "description": "⚠️实验性 · 实验性锁屏壁纸视图样式，类可用性随 iOS 27 版本而异。（同类「动态/视频壁纸」10 选 1，勿同时启用）",
+ "section": "锁屏",
+ "prefs": [
+  {
+   "key": "foreground",
+   "title": "前景不透明度",
+   "kind": "slider",
+   "default": 1,
+   "min": 0.2,
+   "max": 1,
+   "step": 0.05
+  },
+  {
+   "key": "dimWallpaper",
+   "title": "使壁纸变暗",
+   "kind": "slider",
+   "default": 1,
+   "min": 0.4,
+   "max": 1,
+   "step": 0.05
+  }
+ ],
+ "script": "// DepthX — guarded styling hooks; unsupported selectors are skipped.\nlet enabled=true;const saved=[];const targets=[\"CSWallpaperView\",\"SBWallpaperEffectView\"];\nfunction remember(v){for(const x of saved)if(x.view.isEqual_(v))return;let alpha=1,radius=0;try{alpha=Number(v.alpha());}catch(e){}try{radius=Number(v.layer().cornerRadius());}catch(e){}saved.push({view:v,alpha,radius});}\nfunction restore(){for(let i=saved.length-1;i>=0;i--){const x=saved[i];try{x.view.setAlpha_(x.alpha);x.view.layer().setCornerRadius_(x.radius);}catch(e){}}saved.length=0;}\nfunction apply(){if(!enabled)return;for(const n of targets){let list;try{list=views(n);}catch(e){continue;}if(!list)continue;for(let i=0;i<list.length;i++){const v=list[i];try{remember(v);const l=v.layer();v.setAlpha_(Math.max(.2,Math.min(1,Number(pref(\"foreground\"))||1)));}catch(e){}}}}\nfor(const n of targets){try{if(cls(n))hook(n,\"layoutSubviews\",(self,orig)=>{const out=orig();after(.03,apply);return out;});}catch(e){}}\ntry{apply();onPrefs(()=>{restore();apply();});onSwitch(s=>{enabled=s;if(s)apply();else restore();});}catch(e){}\n"
+}

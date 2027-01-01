@@ -1,0 +1,54 @@
+{
+ "id": "com.hann.cask.settings",
+ "name": "设置列表效果",
+ "version": "1.0-zh1",
+ "author": "Hann · 007over汉化",
+ "description": "为 Settings 设置 的列表滚动添加 Cask 3 风格动画：14 种样式，可调动画时长与新视图动画。（同类「Cask 滚动动画」49 选 1，勿同时启用）",
+ "section": "Cask 3",
+ "app": "com.apple.Preferences",
+ "prefs": [
+  {
+   "key": "style",
+   "title": "动画风格",
+   "kind": "choice",
+   "default": "拉伸",
+   "options": [
+    "无",
+    "淡入",
+    "翻转",
+    "弹起",
+    "变色",
+    "错误",
+    "螺旋",
+    "旋转",
+    "放大",
+    "向下",
+    "拉长",
+    "滑入",
+    "抖动",
+    "摆动",
+    "摇晃"
+   ]
+  },
+  {
+   "key": "duration",
+   "title": "动画时长（毫秒）",
+   "kind": "slider",
+   "default": 500,
+   "min": 100,
+   "max": 1250,
+   "step": 50
+  },
+  {
+   "key": "fresh",
+   "title": "新出现的视图也带动画",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "kind": "note",
+   "title": "假桶 3 (Ryan Nair)。将应用放入“应用”页，关闭应用后将失效。"
+  }
+ ],
+ "script": "// Cask - animated table scrolling, after Cask 3 by Ryan Nair (Apache-2.0,\n// github.com/ryannair05/Cask-3). Same hook point as the original:\n// UITableView _createPreparedCellForGlobalRow:withIndexPath:willDisplay:.\n// Animations are Core Animation on the cell's layer (the script bridge\n// cannot pass blocks, so no UIView.animate). jinsb app tweaks run in one\n// app at a time, so this ships as one package per app plus SpringBoard;\n// inject each app you want it in from the Apps tab.\n\nlet on = true;\n\nfunction basic(cell, keyPath, from, to, duration) {\n  const a = cls(\"CABasicAnimation\").animationWithKeyPath_(keyPath);\n  a.setFromValue_(from);\n  a.setToValue_(to);\n  a.setDuration_(duration);\n  a.setTimingFunction_(cls(\"CAMediaTimingFunction\").functionWithName_(\"easeOut\"));\n  cell.layer().addAnimation_forKey_(a, \"cask-\" + keyPath);\n}\nfunction keyframes(cell, keyPath, values, duration, additive) {\n  const a = cls(\"CAKeyframeAnimation\").animationWithKeyPath_(keyPath);\n  a.setValues_(values);\n  a.setDuration_(duration);\n  if (additive) a.setAdditive_(true);\n  cell.layer().addAnimation_forKey_(a, \"cask-\" + keyPath);\n}\n\nfunction animate(cell) {\n  const d = Number(pref(\"duration\")) / 1000;\n  const style = {\"无\": \"None\", \"淡入\": \"Fade\", \"翻转\": \"Flip\", \"弹跳\": \"Bounce\", \"变色\": \"Color\", \"故障\": \"Glitch\", \"螺旋\": \"Helix\", \"旋转\": \"Rotate\", \"缩放\": \"Zoom\", \"坠落\": \"Drop\", \"拉伸\": \"Stretch\", \"滑入\": \"Slide\", \"抖动\": \"Shake\", \"摆动\": \"Swing\", \"晃动\": \"Jiggle\"}[pref(\"style\")] || pref(\"style\");\n  try {\n    switch (style) {\n      case \"Fade\": basic(cell, \"opacity\", 0, 1, d); break;\n      case \"Flip\": basic(cell, \"transform.rotation.x\", Math.PI, 0, d); break;\n      case \"Helix\": basic(cell, \"transform.rotation.y\", Math.PI, 0, d); break;\n      case \"Rotate\": basic(cell, \"transform.rotation.z\", -Math.PI * 2, 0, d); break;\n      case \"Zoom\": basic(cell, \"transform.scale\", 5, 1, d); break;\n      case \"Drop\": basic(cell, \"transform.translation.y\", -150, 0, d); break;\n      case \"Stretch\": basic(cell, \"transform.scale.x\", 0.01, 1, d); break;\n      case \"Slide\": {\n        const w = cell.bounds()[2] || 320;\n        basic(cell, \"transform.translation.x\", w, 0, d);\n        break;\n      }\n      case \"Bounce\":\n        keyframes(cell, \"transform.scale.x\", [0.01, 1.15, 0.92, 1], d, false);\n        break;\n      case \"Glitch\":\n        basic(cell, \"transform.scale.x\", 0.3, 1, d);\n        basic(cell, \"transform.scale.y\", 0.5, 1, d);\n        break;\n      case \"Color\": {\n        const c = cls(\"UIColor\").colorWithRed_green_blue_alpha_(\n          Math.random(), Math.random(), Math.random(), 1);\n        basic(cell, \"backgroundColor\", c.CGColor(), cell.layer().backgroundColor(), d);\n        break;\n      }\n      case \"Shake\":\n        keyframes(cell, \"position.x\", [0, 10, -10, 10, -5, 5, -5, 0], d, true);\n        break;\n      case \"Swing\":\n        keyframes(cell, \"position.x\", [0, 40, -50, 30, 0], d, true);\n        break;\n      case \"Jiggle\":\n        keyframes(cell, \"transform.rotation.z\",\n          [0, -0.075, 0.075, -0.075, 0.075, 0], d, true);\n        break;\n    }\n  } catch (e) { log(\"Cask: \" + e); }\n}\n\nhook(\"UITableView\", \"_createPreparedCellForGlobalRow:withIndexPath:willDisplay:\",\n  (self, orig, row, indexPath, willDisplay) => {\n    const cell = orig(row, indexPath, willDisplay);\n    if (on && cell && (pref(\"style\") !== \"None\" && pref(\"style\") !== \"无\") &&\n        (pref(\"fresh\") || self.isDragging())) {\n      animate(cell);\n    }\n    return cell;\n  });\n\nonSwitch(state => { on = state; });\nlog(\"Cask loaded on iOS\", device.system, \"style\", pref(\"style\"));\n"
+}

@@ -1,0 +1,24 @@
+{
+ "id": "com.houdini27.ccsquircle",
+ "name": "控制中心圆角",
+ "version": "1.0-zh1",
+ "author": "Houdini27 · 007over汉化",
+ "description": "⚠️实验性 · 让控制中心模块更方正但保留圆角，接近 iOS 18 观感。（同类「控制中心样式」9 选 1，勿同时启用）",
+ "section": "控制中心",
+ "prefs": [
+  {
+   "key": "radius",
+   "title": "最大圆角半径 (pt)",
+   "kind": "slider",
+   "default": 24,
+   "min": 12,
+   "max": 40,
+   "step": 1
+  },
+  {
+   "kind": "note",
+   "title": "值越小越方。只有大于该值的圆角会被减小；小圆形控件仍保持圆形。"
+  }
+ ],
+ "script": "// CCSquircle - cap oversized Control Center module corners to a squarer radius.\n// iOS 26/27 uses strongly rounded / pill-like module shapes; this trims their\n// largest corner radii while leaving already-small round controls alone.\nlet on = true;\nlet saved = []; // { layer, radius } for restoring when the tweak is turned off\n\nfunction targetRadius() {\n  const v = Number(pref(\"radius\"));\n  return Number.isFinite(v) ? Math.max(8, Math.min(48, v)) : 24;\n}\n\nfunction capLayer(layer, target, depth) {\n  if (!layer) return;\n  try {\n    const r = Number(layer.cornerRadius());\n    if (Number.isFinite(r) && r > target + 0.5) {\n      saved.push({ layer: layer, radius: r });\n      layer.setCornerRadius_(target);\n    }\n  } catch (e) {}\n  if (depth <= 0) return;\n  try {\n    const subs = layer.sublayers();\n    if (!subs) return;\n    for (let i = 0; i < subs.length; i++) capLayer(subs[i], target, depth - 1);\n  } catch (e) {}\n}\n\nfunction capView(view, target, depth) {\n  if (!view) return;\n  try { capLayer(view.layer(), target, 2); } catch (e) {}\n  if (depth <= 0) return;\n  try {\n    const subs = view.subviews();\n    if (!subs) return;\n    for (let i = 0; i < subs.length; i++) capView(subs[i], target, depth - 1);\n  } catch (e) {}\n}\n\nconst moduleClasses = [\n  \"CCUIContentModuleContainerView\",\n  \"CCUIButtonModuleView\",\n  \"CCUIModuleSliderView\",\n  \"CCUIBaseModuleView\",\n  \"CCUIControlCenterButton\",\n  \"CCUIRoundButton\",\n  \"CCUILabeledRoundButton\",\n  \"CCUIMenuModuleItemView\",\n  \"CCUIStatusUpdate\",\n  \"CCUISliderModuleBackgroundView\"\n];\n\nfunction apply() {\n  if (!on) return;\n  const target = targetRadius();\n  for (const name of moduleClasses) {\n    let list;\n    try { list = views(name); } catch (e) { continue; }\n    if (!list || !list.length) continue;\n    for (let i = 0; i < list.length; i++) capView(list[i], target, 3);\n  }\n}\n\nfunction restore() {\n  for (let i = saved.length - 1; i >= 0; i--) {\n    const item = saved[i];\n    try { item.layer.setCornerRadius_(item.radius); } catch (e) {}\n  }\n  saved = [];\n}\n\nfunction resetAndApply() {\n  restore();\n  if (on) { apply(); after(0.05, apply); }\n}\n\n// Refresh when Control Center opens or modules lay out.\nconst hookPairs = [\n  [\"CCUIModuleCollectionViewController\", \"viewDidLayoutSubviews\"],\n  [\"CCUIContentModuleContainerViewController\", \"viewDidLayoutSubviews\"],\n  [\"CCUIModuleCollectionView\", \"layoutSubviews\"],\n  [\"CCUIContentModuleContainerView\", \"layoutSubviews\"],\n  [\"CCUIButtonModuleView\", \"layoutSubviews\"],\n  [\"CCUIModuleSliderView\", \"layoutSubviews\"]\n];\nfor (const pair of hookPairs) {\n  try {\n    if (!cls(pair[0])) continue;\n    hook(pair[0], pair[1], (self, orig) => {\n      const result = orig();\n      after(0.02, apply);\n      return result;\n    });\n  } catch (e) {}\n}\n\napply();\nevery(1.2, apply);\nonPrefs(resetAndApply);\nonSwitch(state => {\n  on = state;\n  if (on) resetAndApply();\n  else restore();\n});\n"
+}

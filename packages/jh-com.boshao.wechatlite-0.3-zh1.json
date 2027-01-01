@@ -1,0 +1,65 @@
+{
+ "id": "com.boshao.wechatlite",
+ "name": "WeChat Lite（高级）",
+ "version": "0.3-zh1",
+ "author": "boshao1996 · 007over汉化",
+ "description": "5 个功能：防撤回（默认关，待核）、广告净化、头像圆角、全局圆角、发送文字红色。类名多为候选，注入后看 jinsb 日志核对哪项生效。",
+ "section": "应用",
+ "app": "com.tencent.xin",
+ "prefs": [
+  {
+   "default": false,
+   "key": "noRevoke",
+   "kind": "switch",
+   "title": "防撤回（默认关闭，待验证）"
+  },
+  {
+   "default": true,
+   "key": "noAds",
+   "kind": "switch",
+   "title": "广告净化（开屏 + 朋友圈）"
+  },
+  {
+   "default": true,
+   "key": "cornerOn",
+   "kind": "switch",
+   "title": "头像圆角"
+  },
+  {
+   "default": 8,
+   "key": "corner",
+   "kind": "slider",
+   "max": 30,
+   "min": 0,
+   "step": 1,
+   "title": "头像圆角大小"
+  },
+  {
+   "default": true,
+   "key": "globalCorner",
+   "kind": "switch",
+   "title": "全局圆角（气泡卡片/列表）"
+  },
+  {
+   "default": 8,
+   "key": "globalCornerRadius",
+   "kind": "slider",
+   "max": 30,
+   "min": 0,
+   "step": 1,
+   "title": "全局圆角尺寸"
+  },
+  {
+   "default": true,
+   "key": "redText",
+   "kind": "switch",
+   "title": "发送红色文本（你自己的文本将变红）"
+  },
+  {
+   "key": "n1",
+   "kind": "note",
+   "title": "注入后关闭微信将失效；某项不生效时，检查 jinsb 日志中是否存在该类名。"
+  }
+ ],
+ "script": "// 微信增强 Lite 0.3 - 5 个功能。0.2 真机日志（jinsb 2.0.4）核过：\n// 已挂上（未报 does not exist）：MessageRevokeMgr onRevokeMsg:、\n// WAAppTaskSplashADConfig canShowSplashADWindow / canHotStartShowSplashAD、\n// BrandTLExptConfig isExptNotShowAd、\n// 圆角四个 layoutSubviews。\n// 其余旧候选方法不存在已删；新候选来自 AFN/WCPulse 字符串，待真机核。\n\nconst CANDIDATES = [\n  \"MessageRevokeMgr\",\n  \"WAAppTaskSplashADConfig\", \"BrandTLExptConfig\", \"WCTimeLineViewController\",\n  \"WCTimelineMgr\", \"BrandTimelineMsgMgr\",\n  \"MMHeadImageView\",\n  \"CommonMessageCellView\", \"TextMessageCellView\", \"MMTableViewCell\",\n];\nfor (const name of CANDIDATES) log(\"WeChatLite 类 \" + name + \": \" + (cls(name) ? \"存在\" : \"不存在\"));\n\n// always 组：[类, 选择器, 返回值]，按 pref 开关 turn。\nconst groups = {\n  // 1 防撤回（0.2 真机已挂上；WU 报闪退，默认关，pref 开才 turn，待核）\n  noRevoke: [\n    [\"MessageRevokeMgr\", \"onRevokeMsg:\", 0]],\n  // 2 广告净化：前三条 0.2 已挂上；后四条新候选（AFN 字符串\n  // __insertADCardMsg:atPos: / __tryInsertOrUpdateAdWithAction:insertType:insertPos:，\n  // WCPulse 字符串 canShowAdInTimeline），类配对推断，待真机核。\n  noAds: [\n    [\"WAAppTaskSplashADConfig\", \"canShowSplashADWindow\", 0],\n    [\"WAAppTaskSplashADConfig\", \"canHotStartShowSplashAD\", 0],\n    [\"BrandTLExptConfig\", \"isExptNotShowAd\", 1],\n    [\"WCTimeLineViewController\", \"canShowAdInTimeline\", 0],\n    [\"WCTimelineMgr\", \"canShowAdInTimeline\", 0],\n    [\"WCTimelineMgr\", \"__insertADCardMsg:atPos:\", 0],\n    [\"WCTimelineMgr\", \"__tryInsertOrUpdateAdWithAction:insertType:insertPos:\", 0],\n    [\"BrandTimelineMsgMgr\", \"__insertADCardMsg:atPos:\", 0]],\n};\nconst switches = {};\nfor (const key in groups) switches[key] = groups[key].map(([c, sel, value]) => always(c, sel, value));\n\n// 3 头像圆角（0.2 真机已挂上）\nhook(\"MMHeadImageView\", \"layoutSubviews\", (self, orig) => {\n  orig();\n  if (!pref(\"cornerOn\")) return;\n  try {\n    const layer = self.layer();\n    layer.setCornerRadius_(Number(pref(\"corner\") || 0));\n    layer.setMasksToBounds_(1);\n  } catch (e) { log(\"WeChatLite 头像圆角失败: \" + e); }\n});\n\n// 4 全局圆角 + 5 发送文字红色（合并同一 layoutSubviews hook；圆角 0.2 真机已挂上）\n// 红字：遍历子视图找 UILabel，按位置判断自己发送（标签中心在 cell 右半边；\n// isSender 等属性候选先试），自己发的设红色。判断不准时看日志注明，开关可关。\nlet redLogged = false;\nfunction paintRed(view, offsetX, cellWidth, depth) {\n  if (depth > 6) return;\n  let subs = [];\n  try { subs = view.subviews() || []; } catch (e) { return; }\n  for (const sub of subs) {\n    let x = offsetX;\n    try { const f = sub.frame(); if (f) x += f[0]; } catch (e) {}\n    try {\n      if (String(sub.class()) === \"UILabel\") {\n        const f = sub.frame();\n        const center = x + (f ? f[2] / 2 : 0);\n        if (center > cellWidth / 2) {\n          sub.setTextColor_(cls(\"UIColor\").redColor());\n          if (!redLogged) { redLogged = true; log(\"WeChatLite 红字：按右半边位置判断自己发送，已设红（待真机核）\"); }\n        }\n      }\n    } catch (e) { log(\"WeChatLite 红字失败: \" + e); }\n    paintRed(sub, x, cellWidth, depth + 1);\n  }\n}\nfor (const c of [\"CommonMessageCellView\", \"TextMessageCellView\", \"MMTableViewCell\"]) {\n  if (!cls(c)) continue;\n  hook(c, \"layoutSubviews\", (self, orig) => {\n    orig();\n    if (pref(\"redText\") && c !== \"MMTableViewCell\") {\n      try {\n        let sender = null;\n        for (const m of [\"isSender\", \"isSend\", \"isFromSelf\", \"isOutgoing\"]) {\n          try { const v = self[m](); if (v !== undefined && v !== null) { sender = !!v; break; } } catch (e) {}\n        }\n        const w = self.bounds()[2];\n        if (sender !== false) paintRed(self, 0, sender ? 0 : w, 0);\n      } catch (e) { log(\"WeChatLite 红字失败 \" + c + \": \" + e); }\n    }\n    if (!pref(\"globalCorner\")) return;\n    try {\n      const r = Number(pref(\"globalCornerRadius\") || 0);\n      const layer = self.layer();\n      layer.setCornerRadius_(r);\n      layer.setMasksToBounds_(1);\n      try {\n        const cv = self.contentView();\n        if (cv) { const cl = cv.layer(); cl.setCornerRadius_(r); cl.setMasksToBounds_(1); }\n      } catch (e) {}\n    } catch (e) { log(\"WeChatLite 全局圆角失败 \" + c + \": \" + e); }\n  });\n}\n\nfunction apply() {\n  for (const key in switches) for (const turn of switches[key]) turn(!!pref(key));\n}\napply();\nonPrefs(apply);\nonSwitch(on => { if (on) apply(); });\nlog(\"WeChatLite 已注入，5 个功能开关见设置\");\n"
+}

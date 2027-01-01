@@ -1,0 +1,29 @@
+{
+ "id": "com.houdini27.controlx",
+ "name": "调整控制中心模块",
+ "version": "1.0-zh1",
+ "author": "Houdini27 · 007over汉化",
+ "description": "⚠️实验性 · 调节控制中心模块的不透明度与圆角。（同类「控制中心样式」9 选 1，勿同时启用）",
+ "section": "控制中心",
+ "prefs": [
+  {
+   "key": "opacity",
+   "title": "模块不透明度",
+   "kind": "slider",
+   "default": 0.9,
+   "min": 0.2,
+   "max": 1,
+   "step": 0.05
+  },
+  {
+   "key": "radius",
+   "title": "模块圆角半径",
+   "kind": "slider",
+   "default": 22,
+   "min": 0,
+   "max": 50,
+   "step": 1
+  }
+ ],
+ "script": "// ControlX — guarded styling hooks; unsupported selectors are skipped.\nlet enabled=true;const saved=[];const targets=[\"CCUIRoundButton\",\"CCUIContentModule\",\"CCUIModuleCollectionView\"];\nfunction remember(v){for(const x of saved)if(x.view.isEqual_(v))return;let alpha=1,radius=0;try{alpha=Number(v.alpha());}catch(e){}try{radius=Number(v.layer().cornerRadius());}catch(e){}saved.push({view:v,alpha,radius});}\nfunction restore(){for(let i=saved.length-1;i>=0;i--){const x=saved[i];try{x.view.setAlpha_(x.alpha);x.view.layer().setCornerRadius_(x.radius);}catch(e){}}saved.length=0;}\nfunction apply(){if(!enabled)return;for(const n of targets){let list;try{list=views(n);}catch(e){continue;}if(!list)continue;for(let i=0;i<list.length;i++){const v=list[i];try{remember(v);const l=v.layer();v.setAlpha_(Math.max(.2,Math.min(1,Number(pref(\"opacity\"))||1)));l.setCornerRadius_(Math.max(0,Math.min(50,Number(pref(\"radius\"))||20)));l.setMasksToBounds_(true);}catch(e){}}}}\nfor(const n of targets){try{if(cls(n))hook(n,\"layoutSubviews\",(self,orig)=>{const out=orig();after(.03,apply);return out;});}catch(e){}}\ntry{apply();onPrefs(()=>{restore();apply();});onSwitch(s=>{enabled=s;if(s)apply();else restore();});}catch(e){}\n"
+}

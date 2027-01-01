@@ -1,0 +1,60 @@
+{
+ "id": "com.ginsu.killcontrol",
+ "name": "关闭所有后台应用",
+ "version": "1.0-zh1",
+ "author": "Ginsu、jbjfnb666 · 007over汉化",
+ "description": "在应用切换器中下滑卡片一键杀掉全部应用（可选先确认），也可在锁屏时自动清理应用。（同类「一键关闭全部」4 选 1，勿同时启用）",
+ "section": "Dock",
+ "prefs": [
+  {
+   "key": "swipeDown",
+   "title": "滑动结束所有 App",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "ask",
+   "title": "关闭前询问",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "nowPlaying",
+   "title": "保护正在播放的应用",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "killOnLock",
+   "title": "设备锁定时关闭 App",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "lockButtonOnly",
+   "title": "仅当侧边按钮锁定时",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "lockGrace",
+   "title": "锁定后宽限时间（秒）",
+   "kind": "slider",
+   "default": 0,
+   "min": 0,
+   "max": 60,
+   "step": 5
+  },
+  {
+   "key": "whitelist",
+   "title": "受保护应用（组 ID，以逗号分隔）",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "kind": "note",
+   "title": "Bundle ID 类似 com.apple.mobilesafari。受保护应用将被跳过。不包含原插件的长按白名单手势、角落图标锁定、仅关闭所选应用、启动规则和后台打开规则。"
+  }
+ ],
+ "script": "// KillControl (Ginsu) - ported to jinsb as a JavaScript script-tweak.\n//\n// Swipe down on a card in the app switcher to kill every open app (optionally asking first);\n// kill apps when the device locks. Closest subset of the original that the JS bridge allows:\n// hooks and selector calls only (no blocks, no UIKit subclasses, no app pickers).\n\nconst ALERT_TAG = 0x4b43;         // \"KC\": tags the view of our confirmation alert\nconst KILL_REASON = 0;            // reason upstream passes to _removeAppLayout:forReason:\nconst SWIPE_THRESHOLD = -0.2;     // how far down a card has to be dragged (0...1 is the swipe up that kills one app)\n\nlet on = true;\nlet hasTriggered = false;         // one swipe triggers once\nlet confirmHooked = false;        // whether we could hook how UIAlertController reports the tapped action\nlet locked = false;               // last lock state seen\nlet lockSeq = 0;                  // bumped on every lock/unlock so stale grace timers do nothing\nlet lockButtonAt = 0;             // when the side button was last pressed (ms)\n\nconst classes = {};\nfunction klass(name) {\n  if (!(name in classes)) classes[name] = cls(name);\n  return classes[name];\n}\nfunction err(where, e) { log(where + \": \" + e); }\nfunction addHook(cname, sel, fn) {\n  try {\n    const ok = hook(cname, sel, fn);\n    log((ok ? \"hooked \" : \"could NOT hook \") + cname + \" \" + sel);\n    return ok;\n  } catch (e) { err(\"hook \" + cname + \" \" + sel, e); return false; }\n}\n\n// ---------- protections (upstream ProtectionResolver) ----------\nfunction bundleList(key) {\n  const v = pref(key);\n  if (!v) return [];\n  return String(v).split(/[\\s,;]+/).filter(s => s.length > 0);\n}\nfunction playingBundleId() {\n  if (!pref(\"nowPlaying\")) return null;\n  try {\n    const MC = klass(\"SBMediaController\");\n    if (!MC) return null;\n    const media = MC.sharedInstance();\n    if (!media) return null;\n    if (media.isPaused()) return null;\n    const app = media.nowPlayingApplication();\n    if (!app) return null;\n    const id = app.bundleIdentifier();\n    return id ? String(id) : null;\n  } catch (e) { err(\"nowPlaying\", e); return null; }\n}\nfunction protectedBundleIds() {\n  const list = bundleList(\"whitelist\");\n  const playing = playingBundleId();\n  if (playing && list.indexOf(playing) === -1) list.push(playing);\n  return list;\n}\n\n// ---------- killing apps (upstream KillAppsUseCase) ----------\nfunction switcher() {\n  // iOS 16+: SBMainSwitcherControllerCoordinator; before that SBMainSwitcherViewController\n  try {\n    const C = klass(\"SBMainSwitcherControllerCoordinator\");\n    if (C) {\n      let sw = null;\n      if (C.respondsToSelector_(\"sharedInstanceIfExists\")) sw = C.sharedInstanceIfExists();\n      if (!sw && C.respondsToSelector_(\"sharedInstance\")) sw = C.sharedInstance();\n      if (sw) return sw;\n    }\n    const Old = klass(\"SBMainSwitcherViewController\");\n    if (Old) {\n      if (Old.respondsToSelector_(\"sharedInstanceIfExists\")) return Old.sharedInstanceIfExists();\n      if (Old.respondsToSelector_(\"sharedInstance\")) return Old.sharedInstance();\n    }\n  } catch (e) { err(\"switcher\", e); }\n  return null;\n}\nfunction layoutBundleIds(layout) {\n  const ids = [];\n  try {\n    const items = layout.allItems() || [];\n    for (const item of items) {\n      try {\n        const b = item.bundleIdentifier();\n        if (b) ids.push(String(b));\n      } catch (e) { err(\"bundleIdentifier\", e); }\n    }\n  } catch (e) { err(\"allItems\", e); }\n  return ids;\n}\nfunction killApps() {\n  try {\n    const sw = switcher();\n    if (!sw) { log(\"kill: app switcher not available\"); return 0; }\n    let layouts = [];\n    try { layouts = sw.recentAppLayouts() || []; } catch (e) { err(\"recentAppLayouts\", e); return 0; }\n    const skip = protectedBundleIds();\n    let removed = 0;\n    for (const layout of layouts) {\n      const ids = layoutBundleIds(layout);\n      let keep = false;\n      for (const id of ids) if (skip.indexOf(id) !== -1) { keep = true; break; }\n      if (keep) { log(\"kill: keeping protected \" + ids.join(\",\")); continue; }\n      try {\n        sw.call(\"_removeAppLayout:forReason:\", layout, KILL_REASON);\n        removed++;\n      } catch (e) { err(\"_removeAppLayout:forReason:\", e); }\n    }\n    log(\"kill: removed \" + removed + \" of \" + layouts.length + \" app(s)\");\n    return removed;\n  } catch (e) { err(\"killApps\", e); return 0; }\n}\nfunction haptic() {\n  try {\n    const G = klass(\"UIImpactFeedbackGenerator\");\n    if (!G) return;\n    const gen = G.alloc().initWithStyle_(1);   // UIImpactFeedbackStyleMedium\n    if (gen) gen.impactOccurred();\n  } catch (e) { err(\"haptic\", e); }\n}\nfunction killAllNow() {\n  haptic();\n  killApps();\n}\n\n// ---------- \"Are you sure?\" (upstream SwipeManager.confirm) ----------\n// JS cannot pass blocks, so UIAlertAction get nil handlers. Instead we hook UIAlertController's\n// dismissal, which receives the action that was tapped; our alert's view carries ALERT_TAG.\nfunction confirmKillAll(presenter) {\n  try {\n    const AC = klass(\"UIAlertController\"), AA = klass(\"UIAlertAction\");\n    if (!AC || !AA || !presenter) { killAllNow(); return; }\n    const alert = AC.alertControllerWithTitle_message_preferredStyle_(\"KillControl\", \"Are you sure you want to kill all apps?\", 1);\n    if (!alert) { killAllNow(); return; }\n    killHandled = false;\n    const kill = AA.call(\"actionWithTitle:style:handler:\", \"Kill\", 2, null);   // UIAlertActionStyleDestructive\n    const cancel = AA.call(\"actionWithTitle:style:handler:\", \"Cancel\", 1, null); // UIAlertActionStyleCancel\n    if (kill) alert.addAction_(kill);\n    if (cancel) alert.addAction_(cancel);\n    try { alert.view().setTag_(ALERT_TAG); } catch (e) { err(\"alert tag\", e); }\n    presenter.presentViewController_animated_completion_(alert, true, null);\n    log(\"confirm: asking\");\n  } catch (e) { err(\"confirm\", e); killAllNow(); }\n}\nfunction confirmChoice(alert, action) {\n  // \"kill\" / \"cancel\" for our alert, null for any other alert\n  try {\n    const v = alert.viewIfLoaded();\n    if (!v || Number(v.tag()) !== ALERT_TAG) return null;\n    let title = \"\";\n    try { const t = action ? action.title() : null; title = t ? String(t) : \"\"; } catch (e) {}\n    return title === \"Kill\" ? \"kill\" : \"cancel\";\n  } catch (e) { err(\"confirmChoice\", e); return null; }\n}\nlet killHandled = false;            // both dismissal methods may see the same tap; kill once\nfunction installConfirmHooks() {\n  const dismissed = (self, orig, action) => {\n    let choice = null;\n    try { if (on) choice = confirmChoice(self, action); } catch (e) { err(\"confirmChoice\", e); }\n    let r;\n    try { r = orig(); } catch (e) { err(\"alert orig\", e); }\n    try {\n      if (choice === \"kill\") {\n        if (killHandled) return r;\n        killHandled = true;\n        after(0.5, () => { killHandled = false; });\n        log(\"confirm: Kill\");\n        killAllNow();\n      } else if (choice === \"cancel\") log(\"confirm: Cancel\");\n    } catch (e) { err(\"confirm result\", e); }\n    return r;\n  };\n  let hooked = false;\n  if (addHook(\"UIAlertController\", \"_dismissAnimated:triggeringAction:\", (self, orig, animated, action) => dismissed(self, orig, action))) hooked = true;\n  if (addHook(\"UIAlertController\", \"_dismissWithAction:\", (self, orig, action) => dismissed(self, orig, action))) hooked = true;\n  confirmHooked = hooked;\n  if (!hooked) log(\"warning: UIAlertController dismissal could not be hooked; 'Ask before killing' will kill without asking\");\n}\n\nfunction requestKillAll(presenter) {\n  if (pref(\"ask\")) {\n    if (confirmHooked) confirmKillAll(presenter);\n    else { log(\"confirm hook missing: killing without asking\"); killAllNow(); }\n  } else {\n    killAllNow();\n  }\n}\n\n// ---------- swipe down on a card (upstream SwitcherHooks + SwipeManager) ----------\naddHook(\"SBFluidSwitcherViewController\", \"scrollViewKillingProgressUpdated:translation:isDragging:decelerationTargetProgress:forContainer:\", (self, orig, progress, translation, isDragging, targetProgress, container) => {\n  orig();\n  if (!on) return;\n  if (!pref(\"swipeDown\") || !isDragging) { hasTriggered = false; return; }\n  if (Number(progress) <= SWIPE_THRESHOLD && !hasTriggered) {\n    hasTriggered = true;\n    log(\"swipe down: kill all (progress \" + progress + \")\");\n    requestKillAll(self);\n  }\n});\n\n// ---------- kill after lock (upstream LockHooks + LockManager) ----------\nfunction lockPass(pass, seq) {\n  if (!on || !locked || seq !== lockSeq) return;\n  log(\"lock: kill pass \" + pass);\n  killApps();\n  if (pass === 1) after(2, () => lockPass(2, seq));   // iOS puts the front card back as it closes\n}\nfunction lockStateChanged(isLocked) {\n  if (isLocked === locked) return;\n  locked = isLocked;\n  lockSeq++;\n  if (!isLocked) return;\n  if (!on || !pref(\"killOnLock\")) return;\n  if (pref(\"lockButtonOnly\") && Date.now() - lockButtonAt > 2000) { log(\"lock: not locked with the side button, skipping\"); return; }\n  const grace = Math.max(0, Number(pref(\"lockGrace\")) || 0);\n  const seq = lockSeq;\n  log(\"lock: locked, killing in \" + grace + \"s\");\n  if (grace <= 0) {\n    lockPass(1, seq);                      // right here on the lock hook's thread\n  } else {\n    after(grace, () => lockPass(1, seq));\n  }\n}\naddHook(\"SBLockScreenManager\", \"_setUILocked:\", (self, orig, isLocked) => {\n  let r;\n  try { r = orig(); } catch (e) { err(\"_setUILocked orig\", e); }\n  try { lockStateChanged(!!isLocked); } catch (e) { err(\"lockStateChanged\", e); }\n  return r;\n});\naddHook(\"SBLockHardwareButtonActions\", \"performSinglePressAction\", (self, orig) => {\n  lockButtonAt = Date.now();               // before orig: the original press locks the device\n  return orig();\n});\n\n// ---------- start ----------\ninstallConfirmHooks();\nlog(\"KillControl ready\");\n\nonPrefs(() => { log(\"prefs changed\"); });\nonSwitch(state => {\n  on = !!state;\n  log(\"switched \" + (on ? \"on\" : \"off\"));\n  if (!on) { hasTriggered = false; lockSeq++; }\n});\n"
+}

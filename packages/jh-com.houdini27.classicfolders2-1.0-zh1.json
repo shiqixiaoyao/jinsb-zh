@@ -1,0 +1,44 @@
+{
+ "id": "com.houdini27.classicfolders2",
+ "name": "经典文件夹",
+ "version": "1.0-zh1",
+ "author": "Houdini27 · 007over汉化",
+ "description": "⚠️实验性 · iOS 6 风格文件夹面板样式与紧凑布局。（同类「文件夹样式」10 选 1，勿同时启用）",
+ "section": "主屏",
+ "prefs": [
+  {
+   "key": "opacity",
+   "title": "文件夹面板不透明度",
+   "kind": "slider",
+   "default": 0.88,
+   "min": 0.35,
+   "max": 1,
+   "step": 0.05
+  },
+  {
+   "key": "radius",
+   "title": "文件夹面板圆角半径",
+   "kind": "slider",
+   "default": 9,
+   "min": 0,
+   "max": 30,
+   "step": 1
+  },
+  {
+   "key": "iconScale",
+   "title": "文件夹图标缩放",
+   "kind": "slider",
+   "default": 0.9,
+   "min": 0.7,
+   "max": 1.1,
+   "step": 0.05
+  },
+  {
+   "key": "hideOriginalBackground",
+   "title": "隐藏现代文件夹背景",
+   "kind": "switch",
+   "default": true
+  }
+ ],
+ "script": "// ClassicFolders 2 — visual adaptation of the classic split-folder aesthetic.\nlet enabled=true,saved=[];\nfunction remember(v){\n  if(saved.some(x=>{try{return x.v.isEqual_(v)}catch(e){return false}}))return;\n  try { saved.push({v,alpha:Number(v.alpha()),radius:Number(v.layer().cornerRadius()),masks:!!v.layer().masksToBounds()}); } catch(e){}\n}\nfunction restore(){\n  for(const x of saved){try{x.v.setAlpha_(x.alpha);x.v.layer().setCornerRadius_(x.radius);x.v.layer().setMasksToBounds_(x.masks)}catch(e){}}\n  saved=[];\n}\nfunction apply(){\n  if(!enabled)return;\n  const opacity=Math.max(.35,Math.min(1,Number(pref(\"opacity\"))||.88));\n  const radius=Math.max(0,Math.min(30,Number(pref(\"radius\"))||9));\n  const hide=!!pref(\"hideOriginalBackground\");\n  for(const n of [\"SBFloatyFolderView\",\"SBFolderBackgroundView\",\"SBFolderIconBackgroundView\"]){\n    for(const v of (views(n)||[])){\n      try{\n        remember(v);\n        if(n===\"SBFloatyFolderView\"){\n          v.layer().setCornerRadius_(radius);\n          v.layer().setMasksToBounds_(true);\n        }else if(n===\"SBFolderBackgroundView\" && hide){\n          v.setAlpha_(0);\n        }else{\n          v.setAlpha_(opacity);\n          v.layer().setCornerRadius_(radius);\n          v.layer().setMasksToBounds_(true);\n        }\n      }catch(e){}\n    }\n  }\n  const scale=Math.max(.7,Math.min(1.1,Number(pref(\"iconScale\"))||.9));\n  for(const v of (views(\"SBIconListView\")||[])){\n    try{\n      const p=v.superview();\n      if(p && p.isKindOfClass_(cls(\"SBFloatyFolderScrollView\"))){\n        for(const icon of (v.subviews()||[])){\n          try{if(icon.respondsToSelector_(\"setIconContentScale:\"))icon.setIconContentScale_(scale)}catch(e){}\n        }\n      }\n    }catch(e){}\n  }\n}\nfor(const n of [\"SBFloatyFolderView\",\"SBFolderBackgroundView\",\"SBFolderIconBackgroundView\"]){\n  try{if(cls(n))hook(n,\"layoutSubviews\",(s,o)=>{const r=o();after(.03,apply);return r;})}catch(e){}\n}\napply();\nonPrefs(()=>{restore();apply()});\nonSwitch(s=>{enabled=s;if(s)apply();else restore()});\n"
+}

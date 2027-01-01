@@ -1,0 +1,17 @@
+{
+ "id": "com.houdini27.batterylab",
+ "name": "开/关电池百分比",
+ "version": "1.0-zh1",
+ "author": "Houdini27 · 007over汉化",
+ "description": "⚠️实验性 · 显示或隐藏状态栏电池百分比。（同类「电池变色/样式」11 选 1，勿同时启用）",
+ "section": "状态栏",
+ "prefs": [
+  {
+   "key": "showPercent",
+   "title": "显示百分比",
+   "kind": "switch",
+   "default": true
+  }
+ ],
+ "script": "// BatteryLab — control the battery icon and percentage item visibility.\nlet enabled=true,saved=[];\nconst groups=[[\"UIStatusBarBatteryItemView\",true],[\"UIStatusBarBatteryPercentItemView\",false]];\nfunction apply(){if(!enabled)return;for(const [n,isIcon] of groups){let list=[];try{list=views(n)||[]}catch(e){}for(const v of list){try{if(!saved.some(x=>x.v.isEqual_(v)))saved.push({v,h:!!v.isHidden()});v.setHidden_(isIcon?false:!pref(\"showPercent\"))}catch(e){}}}}\nfunction restore(){for(const x of saved){try{x.v.setHidden_(x.h)}catch(e){}}saved=[];}\nfor(const [n] of groups){try{if(cls(n))hook(n,\"layoutSubviews\",(s,o)=>{const r=o();after(.02,apply);return r})}catch(e){}}\napply();every(1.5,apply);onPrefs(()=>{restore();apply()});onSwitch(s=>{enabled=s;if(s)apply();else restore()});\n"
+}
