@@ -1,0 +1,15 @@
+{
+ "id": "com.ajie.nopaste",
+ "name": "去除粘贴弹窗",
+ "version": "1.0.0",
+ "author": "0xkuj（原版 NoPasteAlerts16）/ jinsb 移植",
+ "description": "⚠️实验性 · 去掉 App 粘贴时弹的「允许粘贴」提示，自动允许。跑在 SpringBoard，一份管全部 App，不用逐个注入。测试版，未真机验证；jinsb 须保持后台，划掉失效。",
+ "section": "隐私",
+ "prefs": [
+  {
+   "kind": "note",
+   "title": "安装后，打开 jinsb 插件页的开关并注入 SpringBoard，所有 App 都会生效。"
+  }
+ ],
+ "script": "// NoPaste for jinsb - 去掉粘贴板弹窗\n// Port of NoPasteAlerts16 (https://github.com/0xkuj/NoPasteAlerts16) logic:\n// hook SBAlertItem +activateAlertItem:, if item is SBUserNotificationAlert\n// with _alertSource == \"pasted\", suppress it and send response so paste proceeds.\nhook(\"+SBAlertItem\", \"activateAlertItem:\", function (self, orig, item) {\n  try {\n    if (item) {\n      var clsName = \"\";\n      try { clsName = String(item.className ? item.className() : \"\"); } catch (e) {}\n      var isAlert = clsName === \"SBUserNotificationAlert\";\n      if (!isAlert) {\n        try {\n          var c = cls(\"SBUserNotificationAlert\");\n          if (c && item.isKindOfClass_) isAlert = !!item.isKindOfClass_(c);\n        } catch (e) {}\n      }\n      if (isAlert) {\n        var src = null;\n        try { src = item.valueForKey_(\"_alertSource\"); } catch (e) {}\n        if (src === \"pasted\") {\n          log(\"NoPaste: suppressed paste alert\");\n          try { item._setActivated_(false); } catch (e) {}\n          try { item._sendResponseAndCleanUp_(true); } catch (e) {}\n          return;\n        }\n      }\n    }\n  } catch (e) { log(\"NoPaste error: \" + e); }\n  return orig(item);\n});\n"
+}

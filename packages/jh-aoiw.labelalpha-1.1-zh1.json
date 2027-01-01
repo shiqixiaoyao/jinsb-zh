@@ -1,0 +1,20 @@
+{
+ "id": "aoiw.labelalpha",
+ "name": "图标标签不透明度",
+ "version": "1.1-zh1",
+ "author": "Aoiw · 007over汉化",
+ "description": "滑杆调节应用图标标签透明度。（同类「图标名称显隐」5 选 1，勿同时启用）",
+ "section": "主屏",
+ "prefs": [
+  {
+   "key": "alpha",
+   "title": "标签不透明度",
+   "kind": "slider",
+   "default": 50,
+   "min": 0,
+   "max": 100,
+   "step": 5
+  }
+ ],
+ "script": "// LabelAlpha by Aoiw\nlet on = true;\nhook(\"SBIconView\", \"setIconLabelAlpha:\", (self, orig, alpha) => {\n  orig(on ? alpha * Number(pref(\"alpha\")) / 100 : alpha);\n});\nonSwitch(state => { on = state; log(\"LabelAlpha\", on ? \"on\" : \"off\"); });\n"
+}

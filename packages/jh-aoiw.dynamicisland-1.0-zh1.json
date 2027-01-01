@@ -1,0 +1,27 @@
+{
+ "id": "aoiw.dynamicisland",
+ "name": "灵动岛",
+ "version": "1.0-zh1",
+ "author": "Aoiw · 007over汉化",
+ "description": "在刘海处显示灵动岛风格状态胶囊：时间、信号、Wi-Fi 与电池。",
+ "section": "状态栏",
+ "prefs": [
+  {
+   "default": true,
+   "key": "percent",
+   "kind": "switch",
+   "title": "显示电池百分比"
+  },
+  {
+   "default": "",
+   "key": "carrier",
+   "kind": "text",
+   "title": "运营商文字（留空不显示）"
+  },
+  {
+   "kind": "note",
+   "title": "关闭插件以恢复原始状态栏。"
+  }
+ ],
+ "script": "// Dynamic Island by Aoiw - Dynamic Island style\n// Black pill in the notch: time left, signal/Wi-Fi/battery right.\n// Native status items are hooked invisible so nothing flickers back.\nlet on = true;\nlet bar = null, timeLabel = null, rightLabel = null;\n\nconst NATIVE = [\"STUIStatusBarStringView\", \"STUIStatusBarBatteryView\",\n  \"STUIStatusBarStaticBatteryView\", \"STUIStatusBarCellularSignalView\",\n  \"STUIStatusBarCellularSignalIconView\", \"STUIStatusBarWifiSignalView\",\n  \"STUIStatusBarWifiSignalIconView\", \"STUIStatusBarIndicatorView\",\n  \"STUIStatusBarImageView\"];\n\nfunction hideNative(hide) {\n  for (const name of NATIVE) {\n    for (const v of views(name)) {\n      try { v.setAlpha_(hide ? 0 : 1); } catch (e) {}\n    }\n  }\n}\nfor (const name of NATIVE) {\n  try { hook(name, \"setAlpha:\", (self, orig, a) => { orig(on ? 0 : a); }); } catch (e) {}\n}\n\nfunction topWindow() {\n  for (const name of NATIVE) {\n    const v = views(name)[0];\n    if (!v) continue;\n    let cur = v;\n    for (let i = 0; i < 12 && cur; i++) {\n      try { if (String(cur.class()).includes(\"Window\")) return cur; } catch (e) {}\n      cur = cur.superview();\n    }\n  }\n  return views(\"UIWindow\")[0] || null;\n}\n\nfunction batteryText() {\n  try {\n    const dev = cls(\"UIDevice\").currentDevice();\n    dev.setBatteryMonitoringEnabled_(true);\n    const level = dev.batteryLevel();\n    if (level < 0) return \"◉\";\n    const pct = Math.round(level * 100);\n    const bolt = dev.batteryState() === 2 ? \"⚡\" : \"\";\n    return (pref(\"percent\") === false ? \"\" : pct + \"% \") + bolt + \"◉\";\n  } catch (e) { return \"◉\"; }\n}\n\nfunction refresh() {\n  if (!bar) return;\n  const d = new Date();\n  timeLabel.setText_(d.getHours() + \":\" + (\"0\" + d.getMinutes()).slice(-2));\n  const carrier = String(pref(\"carrier\") || \"\").trim();\n  rightLabel.setText_((carrier ? carrier + \" \" : \"\") + \"▂▄▆ Wi-Fi \" + batteryText());\n}\n\nfunction label(frame, size) {\n  const l = cls(\"UILabel\").alloc().initWithFrame_(frame);\n  l.setFont_(cls(\"UIFont\").boldSystemFontOfSize_(size));\n  l.setTextColor_(cls(\"UIColor\").whiteColor());\n  l.setUserInteractionEnabled_(false);\n  return l;\n}\n\nfunction setup() {\n  const screen = cls(\"UIScreen\").mainScreen().bounds();\n  const W = screen[2];\n  const win = topWindow();\n  if (!win) { log(\"Dynamic Island: no window yet\"); return; }\n\n  const PW = Math.min(W - 24, 300), PH = 38;\n  bar = cls(\"UIView\").alloc().initWithFrame_([(W - PW) / 2, 8, PW, PH]);\n  bar.setUserInteractionEnabled_(false);\n  bar.setBackgroundColor_(cls(\"UIColor\").blackColor());\n  try {\n    const layer = bar.layer();\n    layer.setCornerRadius_(PH / 2);\n    layer.setMasksToBounds_(true);\n  } catch (e) {}\n\n  timeLabel = label([18, 6, 70, 26], 16);\n  timeLabel.setTextAlignment_(0);\n  rightLabel = label([PW - 168, 7, 150, 24], 13);\n  rightLabel.setTextAlignment_(2);\n  bar.addSubview_(timeLabel);\n  bar.addSubview_(rightLabel);\n\n  win.addSubview_(bar);\n  try { win.bringSubviewToFront_(bar); } catch (e) {}\n  refresh();\n  log(\"Dynamic Island island on\", W);\n}\n\nsetup();\nevery(1, () => {\n  if (!bar) { setup(); return; }\n  bar.setHidden_(!on);\n  if (!on) return;\n  hideNative(true);\n  refresh();\n});\nonPrefs(() => refresh());\nonSwitch(state => {\n  on = state;\n  if (bar) bar.setHidden_(!on);\n  hideNative(on);\n});\n"
+}

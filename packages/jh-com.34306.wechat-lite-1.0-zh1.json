@@ -1,0 +1,44 @@
+{
+ "id": "com.34306.wechat-lite",
+ "name": "WeChat Lite",
+ "version": "1.0-zh1",
+ "author": "WeChat Lite（钩点来自开源 WCDuoStyle / DKWechatHelper） · 007over汉化",
+ "description": "⚠️实验性 · 微信增强精简版（jinsb JS 版）：液态玻璃 Duo 样式、大标题导航栏、Duo 样式搜索；消息防撤回是实验功能，默认关，8.0.81 里有没有这个方法还没确认。未在真机验证。",
+ "section": "应用",
+ "app": "com.tencent.xin",
+ "prefs": [
+  {
+   "kind": "note",
+   "title": "1.0 功能：液态玻璃界面（Duo 风格，也可在糖果条上打开）、大标题导航栏、Duo 风格搜索，Hook 点来自开源 WCDuoStyle（基于微信 8.0.81）。消息防撤回是实验性功能，默认关闭。来源是 iOS 插件 DKWechatHelper 和 2017 年的逆向文章。尚未确认该方法在 8.0.81 中是否可用。开启后，查看日志中“撤回是否被拦截”。我试过朋友圈广告，但没找到可靠来源，所以没做。未在真机上验证。"
+  },
+  {
+   "default": true,
+   "key": "glass",
+   "kind": "switch",
+   "title": "液态玻璃界面（Duo 风格）"
+  },
+  {
+   "default": true,
+   "key": "largeNav",
+   "kind": "switch",
+   "title": "大标题导航栏"
+  },
+  {
+   "default": true,
+   "key": "duoSearch",
+   "kind": "switch",
+   "title": "双重风格搜索"
+  },
+  {
+   "default": false,
+   "key": "noRevoke",
+   "kind": "switch",
+   "title": "消息防撤回（实验性功能，默认关闭）"
+  },
+  {
+   "kind": "note",
+   "title": "使用方法：在 jinsb 的“应用”页选择 WeChat，确认插件开关已开启，然后点击注入。注入后进入 WeChat 查看液态玻璃是否生效；防撤回启用后，让对方撤回消息，查看日志中是否有“撤回已被拦截”提示。若 WeChat 崩溃或卡屏，先在 jinsb 中关闭本插件，再发回日志以便修复。"
+  }
+ ],
+ "script": "// WeChat Lite 1.0 — jinsb 2.0 的微信 JS 插件\n// app：com.tencent.xin（微信）。\n//\n// 功能（只做钩点有出处的，不凭空编类名和方法名）：\n// 1. 液态玻璃界面（Duo 样式）：让直板 iPhone 也开上微信给 iPhone Duo\n//    做的液态玻璃界面。出自 WCDuoStyle（5hux1n/WCDuoStyle，\n//    以微信 8.0.81 为开发基线），它的 WCDInstallVisualSwitchHooks\n//    （Tweak.m:2760-2832）就是把下面这几个返回 BOOL 的方法钩成 YES：\n//    +WCUIConfig isLiquidGlassRedesignEnabled（Tweak.m:2770-2774，类方法）\n//    WCLiquidGlassRedesignState enabled（Tweak.m:2798-2802）\n//    +WCUIConfig isCustomTabBarEnabled（Tweak.m:2784-2788，类方法，iOS 26+ 才挂）\n//    这里用 jinsb 的 hook() 照样翻译：开关开时 return 1，不开就调 orig()。\n//    类方法用 \"+类名\"（README 写明的写法）；methodExists 查不到元类上的\n//    方法（2.5 双击钩子的教训），所以不做方法前置检查，直接注册，\n//    挂不上 hook() 自己会记日志并返回 NO。\n//    注意：hook() 只在主线程触发，WCDuoStyle 是原生钩子、所有线程生效；\n//    微信如果在后台线程问这些开关，JS 版可能顾不到——这是 JS 的上限，\n//    不是开关没开。液态玻璃要 iOS 26 以上的原生 UIGlassEffect 才能显示，\n//    iOS 27 没问题。\n// 2. 大标题导航栏：+WCUIConfig isLargeNavigationItem（Tweak.m:2776-2780，类方法）。\n// 3. Duo 样式搜索：+FTSWebSearchMgr isDuoNewStyleEnabled（Tweak.m:2810-2814，类方法）\n//    和 NewMainFrameViewController usesContactListSearchBarStyle\n//    （Tweak.m:2822-2826）。原版后者有一段逻辑（先调原实现、再看语音入口\n//    样式）；JS 版简化成开关开时直接 return 1，效果基本一样。\n// 4. 消息防撤回（实验功能，默认关）：CMessageMgr onRevokeMsg:\n//    出处：iOS 插件 DKWechatHelper（dkhelperDylib.xm，\n//    %hook CMessageMgr - (void)onRevokeMsg:(CMessageWrap *)arg1，\n//    开关开时不执行撤回）；掘金 2017 年 iOS 逆向文章也确认过\n//    iOS 微信里撤回就是 CMessageMgr 的 onRevokeMsg:。\n//    但都没确认过微信 8.0.81 里这个方法还在不在、名字变没变，\n//    所以默认关，注册不上只记日志，不影响其他功能；\n//    开了之后如果日志里从来没有“已拦下一条撤回”，说明 8.0.81 里\n//    这个方法已经没了，别指望它生效。\n// 没做的功能：朋友圈去广告——全网没找到出处可靠的钩点，宁可不做。\n//    抢红包——要读消息内容、调微信内部接口，JS 桥做不了，也没做。\n//\n// 写法照插件写法笔记（DuoBar / TimeMover 的套路）：\n// 延迟注册（after 1.5 秒，类可能还没加载，挂不上 8 秒、20 秒后再试两次）；\n// 回调开头先判断分开关，关了就直接调 orig；\n// 每个桥调用包 try/catch，读不到就跳过，绝不抛错；\n// 关掉恢复原状——这里的钩子只改返回值，关了就调 orig，等于恢复。\n// 总开关不用脚本自己判断：按 README，插件关掉时钩子还在、只做原样放行，\n// 和 DYYY Lite 精简版 2.6 的做法一样，开关在回调里实时判断。\n//\n// 诚实说明：未在真机验证。没有 iPhone 16 Pro / iOS 27.0.1 + 微信 8.0.81\n// 的实测环境。钩点和方法名都有出处（见上面），但在 jinsb JS 桥里\n// 能不能挂上、挂上后微信认不认，只能等用户装上、发日志验证。\n// 如果冻屏或微信闪退，先在 jinsb 里关掉本插件，再发日志回来修。\n\n// ===== 0. 配置：4 个开关（package.json 里的 prefs） =====\nconst CFG = { glass: true, largeNav: true, duoSearch: true, noRevoke: false };\nconst isOn = key => {\n  try { const v = pref(key); return typeof v === \"undefined\" ? CFG[key] : !!v; }\n  catch (e) { return CFG[key]; }\n};\nconst logErr = (where, e) => log(\"WeChat Lite：\" + where + \"：\" + e);\n\n// 类不存在时 cls() 返回 null；注册前先查，查不到就跳过并记日志。\nfunction classExists(name) {\n  try { return !!cls(name); } catch (e) { return false; }\n}\n\n// 直接注册实例方法钩子，不做 methodExists 前置检查（DYYY Lite 2.6 的教训：\n// _shortMethodDescription() 只列本类自己定义的方法，继承来的方法查不到，\n// 2.5 的双击钩子就是这么被误判跳过的；hook() 底层用 class_getInstanceMethod，\n// 会沿继承链找，继承来的方法也能挂上；方法真不存在时 hook() 自己会记日志\n// 并返回 NO，这里把返回值记下来）。\nfunction registerHookDirect(className, selector, fn) {\n  if (!classExists(className)) { log(\"WeChat Lite：跳过 \" + className + \" \" + selector + \"（类不存在）\"); return false; }\n  try {\n    const ok = hook(className, selector, fn);\n    if (ok === false) { log(\"WeChat Lite：\" + className + \" \" + selector + \" 注册失败（hook 返回 NO）\"); return false; }\n    log(\"WeChat Lite：\" + className + \" \" + selector + \" 已注册\");\n    return true;\n  } catch (e) { logErr(\"注册 \" + className + \" \" + selector, e); return false; }\n}\n\n// 类方法钩子：先查类（本名）在不在，再用 \"+类名\" 直接挂。\n// methodExists 不能用来查类方法——它查的是实例方法表，元类上的方法查不到，\n// 所以不做方法前置检查，直接调 hook()，挂不上它自己会记日志并返回 NO。\nfunction registerClassHook(className, selector, fn) {\n  if (!classExists(className)) { log(\"WeChat Lite：跳过 +\" + className + \" \" + selector + \"（类不存在）\"); return false; }\n  try {\n    const ok = hook(\"+\" + className, selector, fn);\n    if (ok === false) { log(\"WeChat Lite：+\" + className + \" \" + selector + \" 注册失败（hook 返回 NO）\"); return false; }\n    log(\"WeChat Lite：+\" + className + \" \" + selector + \" 已注册\");\n    return true;\n  } catch (e) { logErr(\"注册 +\" + className + \" \" + selector, e); return false; }\n}\n\n// iOS 大版本号（WCDuoStyle 同款限制：isCustomTabBarEnabled 只在 iOS 26+ 才挂）。\nfunction iosMajor() {\n  try {\n    const n = parseInt(String(device.system || \"\").split(\".\")[0], 10);\n    return isNaN(n) ? 0 : n;\n  } catch (e) { return 0; }\n}\n\n// ===== 1. 开关 -> 钩点表（出处见文件头） =====\n// kind \"class\" 用 registerClassHook，kind \"inst\" 用 registerHookDirect。\n// 每个回调开头先判断分开关：开着 return 1，关了调 orig() 原样放行。\nconst GLASS_HOOKS = [\n  { key: \"glass\", kind: \"class\", cls: \"WCUIConfig\", sel: \"isLiquidGlassRedesignEnabled\" },\n  { key: \"glass\", kind: \"inst\", cls: \"WCLiquidGlassRedesignState\", sel: \"enabled\" },\n  { key: \"glass\", kind: \"class\", cls: \"WCUIConfig\", sel: \"isCustomTabBarEnabled\", ios26: true },\n  { key: \"largeNav\", kind: \"class\", cls: \"WCUIConfig\", sel: \"isLargeNavigationItem\" },\n  { key: \"duoSearch\", kind: \"class\", cls: \"FTSWebSearchMgr\", sel: \"isDuoNewStyleEnabled\" },\n  { key: \"duoSearch\", kind: \"inst\", cls: \"NewMainFrameViewController\", sel: \"usesContactListSearchBarStyle\" },\n];\nconst glassDone = {};\nfunction tryGlassHooks() {\n  for (const h of GLASS_HOOKS) {\n    const id = h.cls + \" \" + h.sel;\n    if (glassDone[id]) continue;\n    if (h.ios26 && iosMajor() < 26) { glassDone[id] = true; continue; }\n    const fn = (self, orig) => {\n      try {\n        if (isOn(h.key)) return 1;\n        return orig();\n      } catch (e) {\n        logErr(\"开关 \" + id, e);\n        try { return orig(); } catch (e2) { return 0; }\n      }\n    };\n    const ok = h.kind === \"class\" ? registerClassHook(h.cls, h.sel, fn) : registerHookDirect(h.cls, h.sel, fn);\n    if (ok) glassDone[id] = true;\n  }\n}\n\n// ===== 2. 消息防撤回（实验功能，默认关） =====\n// 出处见文件头。开关开时不调 orig，撤回不执行；关了原样放行。\n// 每拦下一条记一行日志（撤回不频繁，不刷屏）；\n// 如果开了之后日志里从来没有这行，说明 8.0.81 里这个方法已经没了。\nconst NoRevoke = {\n  done: false,\n  tryRegister() {\n    if (this.done) return;\n    const ok = registerHookDirect(\"CMessageMgr\", \"onRevokeMsg:\", (self, orig, ...args) => {\n      try {\n        if (isOn(\"noRevoke\")) {\n          log(\"WeChat Lite：已拦下一条撤回\");\n          return;\n        }\n      } catch (e) { logErr(\"防撤回\", e); }\n      try { return orig(...args); } catch (e) { /* 不抛错 */ }\n    });\n    if (ok) this.done = true;\n  },\n};\n\n// ===== 3. 主入口：延迟注册，挂不上晚点再试 =====\n// 类可能还没加载，所以先试一次，8 秒、20 秒后再试两次；\n// 注册过的记下来，不重复注册（重复挂同一个方法会叠加，很危险）。\nfunction registerAll() {\n  try { tryGlassHooks(); } catch (e) { logErr(\"液态玻璃注册\", e); }\n  try { NoRevoke.tryRegister(); } catch (e) { logErr(\"防撤回注册\", e); }\n}\nafter(1.5, registerAll);\nafter(8, registerAll);\nafter(20, registerAll);\n\nlog(\"WeChat Lite 1.0 已加载（液态玻璃、大标题、Duo 搜索、防撤回实验功能；未在真机验证）\");\n"
+}

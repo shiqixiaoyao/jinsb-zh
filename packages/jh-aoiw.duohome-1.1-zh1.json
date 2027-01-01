@@ -1,0 +1,36 @@
+{
+ "id": "aoiw.duohome",
+ "name": "主屏",
+ "version": "1.1-zh1",
+ "author": "Aoiw · 007over汉化",
+ "description": "iPhone Duo 风格主屏幕：右侧竖排 Dock、飘雪、左上角大时钟。",
+ "section": "Dock",
+ "prefs": [
+  {
+   "default": true,
+   "key": "snow",
+   "kind": "switch",
+   "title": "下雪"
+  },
+  {
+   "default": true,
+   "key": "clock",
+   "kind": "switch",
+   "title": "大时钟"
+  },
+  {
+   "default": 35,
+   "key": "count",
+   "kind": "slider",
+   "max": 80,
+   "min": 10,
+   "step": 5,
+   "title": "雪花数量"
+  },
+  {
+   "kind": "note",
+   "title": "关闭插件以恢复原生 Dock。"
+  }
+ ],
+ "script": "// Duo Home by Aoiw\n// iPhone Duo style home screen: vertical dock on the right edge,\n// snowfall overlay, big clock top-left.\nlet on = true;\nlet container = null, clockLabel = null, dateLabel = null;\nlet flakes = [];\nlet dockOrig = []; // {v, frame, alpha}\n\nfunction homeWindow() {\n  const icons = views(\"SBIconListView\")[0];\n  if (icons) { let cur = icons; for (let i = 0; i < 10 && cur; i++) { try { if (String(cur.class()).includes(\"Window\")) return cur; } catch (e) {} cur = cur.superview(); } }\n  return views(\"UIWindow\")[0] || null;\n}\n\nfunction moveDock() {\n  const screen = cls(\"UIScreen\").mainScreen().bounds();\n  const W = screen[2], H = screen[3];\n  for (const name of [\"SBFloatingDockPlatterView\", \"SBDockView\", \"SBFloatingDockView\"]) {\n    for (const dock of views(name)) {\n      try {\n        if (!dockOrig.find(d => String(d.v) === String(dock))) {\n          dockOrig.push({ v: dock, frame: dock.frame(), alpha: dock.alpha() });\n        }\n        const f = dock.frame();\n        const dw = Math.max(f[2], f[3]); // dock length becomes height\n        const dh = Math.min(f[2], f[3]); // dock thickness becomes width\n        // Rotate 90 degrees and pin to the right edge, vertically centered.\n        dock.setFrame_([W - dh - 6, (H - dw) / 2, dh, dw]);\n        dock.setAlpha_(1);\n      } catch (e) { log(\"Duo Home dock move failed\", e); }\n    }\n  }\n}\nfunction restoreDock() {\n  for (const d of dockOrig) { try { d.v.setFrame_(d.frame); d.v.setAlpha_(d.alpha); } catch (e) {} }\n}\n\nfunction setup() {\n  const screen = cls(\"UIScreen\").mainScreen().bounds();\n  const W = screen[2], H = screen[3];\n  const win = homeWindow();\n  if (!win) { log(\"Duo Home: no window yet\"); return; }\n  container = cls(\"UIView\").alloc().initWithFrame_([0, 0, W, H]);\n  container.setUserInteractionEnabled_(false);\n  container.setBackgroundColor_(cls(\"UIColor\").clearColor());\n  win.addSubview_(container);\n\n  // Big clock top-left\n  clockLabel = cls(\"UILabel\").alloc().initWithFrame_([24, 64, 260, 84]);\n  clockLabel.setFont_(cls(\"UIFont\").boldSystemFontOfSize_(72));\n  clockLabel.setTextColor_(cls(\"UIColor\").whiteColor());\n  clockLabel.setUserInteractionEnabled_(false);\n  container.addSubview_(clockLabel);\n  dateLabel = cls(\"UILabel\").alloc().initWithFrame_([28, 148, 260, 28]);\n  dateLabel.setFont_(cls(\"UIFont\").systemFontOfSize_(18));\n  dateLabel.setTextColor_(cls(\"UIColor\").whiteColor());\n  dateLabel.setAlpha_(0.85);\n  dateLabel.setUserInteractionEnabled_(false);\n  container.addSubview_(dateLabel);\n\n  // Snow\n  const n = Number(pref(\"count\")) || 35;\n  for (let i = 0; i < n; i++) {\n    const size = 10 + Math.random() * 16;\n    const f = cls(\"UILabel\").alloc().initWithFrame_([Math.random() * W, Math.random() * H, size + 8, size + 8]);\n    f.setText_(\"❄\");\n    f.setFont_(cls(\"UIFont\").systemFontOfSize_(size));\n    f.setTextAlignment_(1);\n    f.setTextColor_(cls(\"UIColor\").whiteColor());\n    f.setAlpha_(0.55 + Math.random() * 0.45);\n    f.setUserInteractionEnabled_(false);\n    container.addSubview_(f);\n    flakes.push({ v: f, x: Math.random() * W, y: Math.random() * H, s: size, drift: Math.random() * 6.28 });\n  }\n  log(\"Duo Home on\", W, \"x\", H, n, \"flakes\");\n}\n\nfunction refreshClock() {\n  if (!clockLabel) return;\n  const show = pref(\"clock\") !== false;\n  clockLabel.setHidden_(!show); dateLabel.setHidden_(!show);\n  const d = new Date();\n  clockLabel.setText_(d.getHours() + \":\" + (\"0\" + d.getMinutes()).slice(-2));\n  const days = [\"星期日\",\"星期一\",\"星期二\",\"星期三\",\"星期四\",\"星期五\",\"星期六\"];\n  const months = [\"1月\",\"2月\",\"3月\",\"4月\",\"5月\",\"6月\",\"7月\",\"8月\",\"9月\",\"10月\",\"11月\",\"12月\"];\n  dateLabel.setText_(months[d.getMonth()] + d.getDate() + \"日 \" + days[d.getDay()]);\n}\n\nsetup();\nmoveDock();\nrefreshClock();\nevery(0.05, () => {\n  if (!container) { setup(); return; }\n  container.setHidden_(!on);\n  if (!on) return;\n  const screen = cls(\"UIScreen\").mainScreen().bounds();\n  const W = screen[2], H = screen[3];\n  const snowOn = pref(\"snow\") !== false;\n  for (const f of flakes) {\n    f.v.setHidden_(!snowOn);\n    if (!snowOn) continue;\n    f.y += 2 * (0.6 + f.s / 30);\n    f.drift += 0.05;\n    if (f.y > H + 30) { f.y = -30; f.x = Math.random() * W; }\n    f.v.setFrame_([f.x + Math.sin(f.drift) * 12, f.y, f.s + 8, f.s + 8]);\n  }\n});\nevery(1, () => { if (on) { moveDock(); refreshClock(); } });\nonPrefs(() => refreshClock());\nonSwitch(state => {\n  on = state;\n  if (container) container.setHidden_(!on);\n  if (on) moveDock(); else restoreDock();\n});\n"
+}

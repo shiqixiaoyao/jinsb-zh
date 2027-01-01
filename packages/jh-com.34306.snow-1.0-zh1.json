@@ -1,0 +1,38 @@
+{
+ "id": "com.34306.snow",
+ "name": "下雪壁纸",
+ "version": "1.0-zh1",
+ "author": "34306 · 007over汉化",
+ "description": "在主屏幕图标后方的壁纸上飘落雪花。（同类「动态/视频壁纸」10 选 1，勿同时启用）",
+ "section": "主屏",
+ "prefs": [
+  {
+   "key": "density",
+   "title": "雪花",
+   "kind": "slider",
+   "default": 32,
+   "min": 8,
+   "max": 64,
+   "step": 4
+  },
+  {
+   "key": "speed",
+   "title": "下落速度 (%)",
+   "kind": "slider",
+   "default": 100,
+   "min": 25,
+   "max": 200,
+   "step": 5
+  },
+  {
+   "key": "opacity",
+   "title": "不透明度 (%)",
+   "kind": "slider",
+   "default": 75,
+   "min": 10,
+   "max": 100,
+   "step": 5
+  }
+ ],
+ "script": "// Snow lives below the icon pages. Core Animation moves the flakes between updates.\nconst View = cls(\"UIView\");\nconst ImageView = cls(\"UIImageView\");\nconst Point = cls(\"NSValue\");\nconst Animation = cls(\"CAKeyframeAnimation\");\nconst white = cls(\"UIColor\").whiteColor();\nconst crystal = cls(\"UIImage\").systemImageNamed_(\"snowflake\");\nconst fields = [];\nlet roots = [];\nlet lastSearch = 0;\nlet revision = 0;\n\nfunction makeField() {\n  const view = View.new();\n  view.setUserInteractionEnabled_(false);\n  view.setAccessibilityElementsHidden_(true);\n  view.setClipsToBounds_(true);\n  view.setAutoresizingMask_(2 | 16); // flexible width and height\n  whenGone(view, \"removeFromSuperview\", 0);\n  return { view, flakes: [], width: 0, height: 0, speed: 0 };\n}\n\nfunction addFlake(field, index) {\n  const depth = Math.random();\n  const detailed = crystal && index % 7 === 0;\n  const size = detailed ? 10 + depth * 5 : 1.5 + depth * 3;\n  const flake = detailed ? ImageView.new() : View.new();\n  flake.setFrame_([0, -size, size, size]);\n  const layer = flake.layer();\n  if (detailed) {\n    flake.setImage_(crystal);\n    flake.setTintColor_(white);\n  } else {\n    flake.setBackgroundColor_(white);\n    layer.setCornerRadius_(size / 2);\n  }\n  flake.setAlpha_(0.35 + depth * 0.65);\n  // Spread the starting positions across the screen. Near flakes fall faster.\n  const x = field.width * ((index * 0.618034 + Math.random() * 0.08) % 1);\n  const sway = 6 + depth * 13;\n  const phase = Math.random() * Math.PI * 2;\n  const points = [];\n  for (let i = 0; i <= 6; i++) {\n    const dx = sway * Math.sin(phase + i * 1.7) + (i - 3) * 3;\n    const y = -size + (field.height + 2 * size) * i / 6;\n    points.push(Point.valueWithCGPoint_([x + dx, y]));\n  }\n  const fall = Animation.animationWithKeyPath_(\"position\");\n  fall.setValues_(points);\n  fall.setCalculationMode_(\"cubic\");\n  const seconds = (field.height + 2 * size) / ((38 + depth * 52) * field.speed);\n  fall.setDuration_(seconds);\n  fall.setTimeOffset_(seconds * Math.random());\n  fall.setRepeatCount_(1e9);\n  field.view.addSubview_(flake);\n  field.flakes.push(flake);\n  layer.addAnimation_forKey_(fall, \"snow.fall\");\n}\n\nfunction trim(field, count) {\n  while (field.flakes.length > count) {\n    const flake = field.flakes.pop();\n    flake.layer().removeAnimationForKey_(\"snow.fall\");\n    flake.removeFromSuperview();\n  }\n}\n\nfunction detach(field) {\n  field.view.removeFromSuperview();\n  trim(field, 0);\n}\n\nfunction update(root, index) {\n  const bounds = root.bounds();\n  const width = bounds[2], height = bounds[3];\n  if (width <= 0 || height <= 0) return;\n  const field = fields[index] || (fields[index] = makeField());\n  const speed = Math.min(200, Math.max(25, Number(pref(\"speed\")) || 100)) / 100;\n  const count = Math.min(64, Math.max(8, Math.round(Number(pref(\"density\")) || 32)));\n  const opacity = Math.min(100, Math.max(10, Number(pref(\"opacity\")) || 75)) / 100;\n  // UIKit may remove animations when the Home Screen leaves its window.\n  const stopped = field.flakes.length && !field.flakes[0].layer().animationForKey_(\"snow.fall\");\n  if (stopped || field.width !== width || field.height !== height || field.speed !== speed) {\n    trim(field, 0);\n    field.width = width;\n    field.height = height;\n    field.speed = speed;\n    field.view.setFrame_(bounds);\n  }\n  if (!field.view.superview()) {\n    trim(field, 0);\n    root.insertSubview_atIndex_(field.view, 0);\n  }\n  if (field.opacity !== opacity) {\n    field.view.setAlpha_(opacity);\n    field.opacity = opacity;\n  }\n  trim(field, count);\n  while (field.flakes.length < count) addFlake(field, field.flakes.length);\n}\n\nfunction refresh() {\n  // Reuse a single container per display. A full window search is expensive.\n  const stale = Date.now() - lastSearch >= (roots.length ? 300000 : 30000);\n  if (stale || roots.some(root => !root.window())) {\n    const found = views(\"SBRootFolderView\").filter(root => root.window());\n    fields.forEach((field, i) => {\n      if (!found[i] || !roots[i] || !found[i].isEqual_(roots[i])) detach(field);\n    });\n    roots = found;\n    lastSearch = Date.now();\n  }\n  roots.forEach(update);\n}\n\nonSwitch(on => {\n  revision++;\n  if (on) refresh();\n  else {\n    fields.forEach(detach);\n    roots = [];\n    lastSearch = 0;\n  }\n});\nonPrefs(() => {\n  const current = ++revision;\n  after(0.35, () => { if (current === revision) refresh(); });\n});\nevery(5, refresh);\nrefresh();\n"
+}

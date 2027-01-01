@@ -1,0 +1,30 @@
+{
+ "id": "com.adnan120hz.notificationfrosted",
+ "name": "模糊通知",
+ "version": "1.0.2",
+ "author": "Adnan (adnan120hz)",
+ "description": "Frosted blur for lock-screen notifications after Solarium off. Beta tested by xFestival. Respring before Inject.",
+ "section": "通知",
+ "prefs": [
+  {
+   "default": 30,
+   "key": "frostIntensity",
+   "kind": "slider",
+   "max": 100,
+   "min": 0,
+   "step": 1,
+   "title": "模糊强度 %"
+  },
+  {
+   "key": "note",
+   "kind": "note",
+   "title": "注入前重启。"
+  },
+  {
+   "key": "beta",
+   "kind": "note",
+   "title": "Beta 版由 xFestival 测试。"
+  }
+ ],
+ "script": "// Notification Frosted Blur 1.0.2 by Adnan (adnan120hz).\n// Log-proven 2027-01-01: NCPlatterView children are UIVisualEffectView,\n// MTMaterialView (hidden, alpha 0), UIVisualEffectView, and\n// PLPlatterCustomContentView with solid systemBackgroundColor r=23.5.\n// That solid layer is the black notification after Solarium off.\n// Fix: make the custom content layer translucent dark and unhide the\n// material layer so blur can show through again.\nvar enabled=true, saved=[], lastLog=0, roots=0, fixed=0;\nfunction cname(v){try{return String(v.class()||\"\");}catch(e){return \"\";}}\nfunction dark(a){try{return cls(\"UIColor\").colorWithWhite_alpha_(0.08,a);}catch(e){return null;}}\nfunction pct(){var p=Number(pref(\"frostIntensity\"));return (p>=0&&p<=100)?p:30;}\nfunction remember(v){for(var i=0;i<saved.length;i++)if(saved[i].v===v)return;\n  var a=1,h=false,b=null;\n  try{a=Number(v.alpha());}catch(e){}\n  try{h=v.isHidden();}catch(e){}\n  try{b=v.backgroundColor();}catch(e){}\n  saved.push({v:v,a:a,h:h,b:b});}\nfunction hasSpacer(v,d){\n  if(!v||d<0)return false;\n  if(cname(v)===\"CSProminentUISpacerView\")return true;\n  var s=null;try{s=v.subviews();}catch(e){}\n  if(s)for(var i=0;i<s.length;i++)if(hasSpacer(s[i],d-1))return true;\n  return false;\n}\nfunction apply(){\n  if(!enabled)return;\n  roots=0;fixed=0;\n  var list=null;try{list=views(\"NCPlatterView\");}catch(e){}\n  if(list)for(var i=0;i<list.length;i++){\n    // Clock platter (CSProminentUISpacerView inside NCPlatterView)\n    // must stay untouched: painting it made the grey glitch box\n    // behind the lock-screen clock (log-proven 2027-01-01).\n    if(hasSpacer(list[i],4))continue;\n    roots++;\n    var subs=null;try{subs=list[i].subviews();}catch(e){}\n    if(!subs)continue;\n    for(var j=0;j<subs.length;j++){\n      var n=cname(subs[j]);\n      if(n===\"PLPlatterCustomContentView\"){\n        remember(subs[j]);\n        try{subs[j].setBackgroundColor_(dark(pct()/100));}catch(e){}\n        fixed++;\n      }else if(n===\"MTMaterialView\"){\n        remember(subs[j]);\n        try{subs[j].setHidden_(false);}catch(e){}\n        try{subs[j].setAlpha_(1);}catch(e){}\n        fixed++;\n      }\n    }\n  }\n  var now=Date.now();\n  if(now-lastLog>5000){lastLog=now;log(\"NotifFrost roots=\"+roots+\" fixed=\"+fixed);}\n}\nfunction restore(){for(var i=0;i<saved.length;i++){\n  try{saved[i].v.setAlpha_(saved[i].a);}catch(e){}\n  try{saved[i].v.setHidden_(saved[i].h);}catch(e){}\n  try{saved[i].v.setBackgroundColor_(saved[i].b);}catch(e){}}saved=[];}\nonSwitch(function(on){enabled=on;if(on)apply();else restore();});\ntry{onPrefs(function(){apply();});}catch(e){}\nvar guard=false;\ntry{hook(\"PLPlatterCustomContentView\",\"setBackgroundColor:\",function(self,orig,c){\n  if(!enabled||guard){orig(c);return;}\n  guard=true;try{orig(dark(pct()/100));}catch(e){}guard=false;\n});}catch(e){log(\"notif hook: \"+e);}\ntry{hook(\"NCPlatterView\",\"layoutSubviews\",function(self,orig){orig();after(0.02,apply);});}catch(e){}\nafter(0.1,apply);every(1,apply);\nlog(\"Notification Frosted Blur 1.0.2 loaded\");\n"
+}

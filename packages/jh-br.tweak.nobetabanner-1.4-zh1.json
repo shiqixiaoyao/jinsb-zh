@@ -1,0 +1,37 @@
+{
+ "id": "br.tweak.nobetabanner",
+ "name": "拦截 Beta 弹窗",
+ "version": "1.4-zh1",
+ "author": "gohu · 007over汉化",
+ "description": "⚠️实验性 · 屏蔽 iOS 测试版弹出的“有新 iOS 更新可用”提示。",
+ "section": "系统",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "拦截弹窗",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "modo",
+   "title": "如何拦截",
+   "kind": "choice",
+   "default": "隐藏",
+   "options": [
+    "躲藏",
+    "自动关机"
+   ]
+  },
+  {
+   "key": "debug",
+   "title": "写日志",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "更新不会被禁用或删除；只拦截弹窗。"
+  }
+ ],
+ "script": "// NoBetaBanner - blocks the \"new iOS update available\" alert on iOS betas.\n// The alert is a UIAlertController in an SBAlertItemWindow; its text is only reliable there.\n\n// English and Portuguese texts of the alert.\nconst PATTERNS = [\n  /new (iOS|iPadOS) update is (now )?available/i,\n  /update from the (iOS|iPadOS).*beta/i,\n  /(nova )?atualiza[cç][aã]o d[oe] (iOS|iPadOS).*dispon[ií]vel/i,\n];\n\nconst read = (obj, name) => {\n  try {\n    if (!obj || !obj.respondsToSelector_(name)) return \"\";\n    return String(obj[name]() || \"\");\n  } catch (e) { return \"\"; }\n};\n\nconst isUpdateAlert = alert => {\n  const text = read(alert, \"title\") + \" \" + read(alert, \"message\");\n  return PATTERNS.some(r => r.test(text));\n};\n\n// Only acts when there is a single button (\"Close\"), so no other action is ever chosen.\nconst onlyButton = alert => {\n  try {\n    const actions = alert.actions();\n    return actions.length === 1 && alert.respondsToSelector_(\"_dismissWithAction:\") ? actions[0] : null;\n  } catch (e) { return null; }\n};\n\nconst hidden = () => pref(\"modo\") !== \"自动关闭\";\n\nconst windowOf = alert => {\n  try { return alert.view().window(); } catch (e) { return null; }\n};\nconst setAlpha = (obj, value) => {\n  try { if (obj) obj.setAlpha_(value); } catch (e) {}\n};\n\n// \"隐藏\": makes the alert and its window (dimmed background included) invisible.\n// Any other alert gets a visible window again.\nconst prepare = alert => {\n  const win = windowOf(alert);\n  const hide = pref(\"enabled\") && hidden() && isUpdateAlert(alert) && onlyButton(alert);\n  if (hide) {\n    setAlpha(alert.view(), 0);\n    setAlpha(win, 0);\n  } else {\n    setAlpha(win, 1);\n  }\n};\n\nhook(\"UIAlertController\", \"viewWillAppear:\", (self, orig, animated) => {\n  orig(animated);\n  prepare(self);\n});\n\n// Once it has appeared: press the close button.\nhook(\"UIAlertController\", \"viewDidAppear:\", (self, orig, animated) => {\n  orig(animated);\n  prepare(self);\n  if (!pref(\"enabled\") || !isUpdateAlert(self)) return;\n  const button = onlyButton(self);\n  if (pref(\"debug\")) log(\"update alert:\", button ? \"closing (\" + pref(\"modo\") + \")\" : \"no single button, left on screen\");\n  if (!button) return;\n  const win = windowOf(self);\n  after(0.05, () => {\n    try { self.call(\"_dismissWithAction:\", button); }\n    catch (e) { log(\"could not close it:\", String(e)); }\n  });\n  // Restore the window; if the alert did not close, show it again so it cannot block touches.\n  after(1.5, () => {\n    setAlpha(win, 1);\n    if (windowOf(self)) setAlpha(self.view(), 1);\n  });\n});\n\n// Logs the kind of alert, to block it before it is created some day.\nhook(\"SBAlertItemsController\", \"activateAlertItem:\", (self, orig, item) => {\n  if (pref(\"debug\")) log(\"alert created:\", String(item.description()).split(/[:;]/)[0]);\n  orig(item);\n});\n\nlog(\"NoBetaBanner 1.4 running on iOS\", device.system);\n"
+}

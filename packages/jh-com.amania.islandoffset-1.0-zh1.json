@@ -1,0 +1,29 @@
+{
+ "id": "com.amania.islandoffset",
+ "name": "灵动岛偏移",
+ "version": "1.0-zh1",
+ "author": "amania · 007over汉化",
+ "description": "把灵动岛（系统光圈）下移到摄像头开孔下方，也可左右移动。（同类「灵动岛偏移」3 选 1，勿同时启用）",
+ "section": "状态栏",
+ "prefs": [
+  {
+   "key": "offset",
+   "title": "智能岛下移（pt）",
+   "kind": "slider",
+   "default": 25,
+   "min": 0,
+   "max": 100,
+   "step": 1
+  },
+  {
+   "key": "x",
+   "title": "灵动岛左右移动 (pt)",
+   "kind": "slider",
+   "default": 0,
+   "min": -80,
+   "max": 80,
+   "step": 1
+  }
+ ],
+ "script": "// IslandOffset - moves the Dynamic Island (the System Aperture, the \"Jindo\" windows) down below the camera cutout\n// and sideways: a translation on the container of each SBSystemApertureWindow that holds the island views.\nfunction islandApply() {\n  const dy = Number(pref(\"offset\")) || 0;\n  const dx = Number(pref(\"x\")) || 0;\n  for (const w of views(\"SBSystemApertureWindow\")) {\n    try {\n      const root = w.subviews()[0];\n      if (!root) continue;\n      const container = root.subviews()[0];\n      if (!container) continue;\n      container.setTransform_([1, 0, 0, 1, dx, dy]);\n    } catch (e) { log(\"apply: \" + e); }\n  }\n}\n\nfunction islandReset() {\n  for (const w of views(\"SBSystemApertureWindow\")) {\n    try {\n      const root = w.subviews()[0]; if (!root) continue;\n      const container = root.subviews()[0]; if (!container) continue;\n      container.setTransform_([1, 0, 0, 1, 0, 0]);\n    } catch (e) {}\n  }\n}\n\nevery(0.5, islandApply);\nonPrefs(islandApply);\nonSwitch(function (on) { if (on) islandApply(); else islandReset(); });\nislandApply();\n"
+}

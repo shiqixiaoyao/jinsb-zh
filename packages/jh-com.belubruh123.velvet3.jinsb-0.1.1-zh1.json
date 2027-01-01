@@ -1,0 +1,176 @@
+{
+ "id": "com.belubruh123.velvet3.jinsb",
+ "name": "通知装饰",
+ "version": "0.1.1-zh1",
+ "author": "NoisyFlake, belubruh123、Nnnnnnn274 · 007over汉化",
+ "description": "⚠️实验性 · 自定义通知的颜色、圆角、边框、发光与强调条纹，是适配 iOS 27.0.1 的实验性移植。（同类「通知样式」5 选 1，勿同时启用）",
+ "section": "锁屏",
+ "prefs": [
+  {
+   "key": "tint",
+   "title": "背景颜色 (#RRGGBB)",
+   "kind": "text",
+   "default": "#532F82"
+  },
+  {
+   "key": "tintOpacity",
+   "title": "背景颜色不透明度 (%)",
+   "kind": "slider",
+   "default": 35,
+   "min": 0,
+   "max": 100,
+   "step": 1
+  },
+  {
+   "key": "glassMode",
+   "title": "液态玻璃",
+   "kind": "choice",
+   "options": [
+    "跟随系统",
+    "透明玻璃",
+    "仅着色"
+   ],
+   "default": "跟随系统"
+  },
+  {
+   "kind": "note",
+   "title": "选择“仅色调”并将背景色调不透明度设为 0%，即可获得透明卡片。文字与图标保持原有不透明度。"
+  },
+  {
+   "key": "hideBlur",
+   "title": "隐藏旧背景模糊",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "appearance",
+   "title": "通知出现",
+   "kind": "choice",
+   "options": [
+    "跟随系统",
+    "亮色",
+    "暗黑"
+   ],
+   "default": "跟随系统"
+  },
+  {
+   "key": "corners",
+   "title": "自定义圆角半径",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "radius",
+   "title": "圆角半径（pt）",
+   "kind": "slider",
+   "default": 24,
+   "min": 0,
+   "max": 60,
+   "step": 1
+  },
+  {
+   "key": "border",
+   "title": "边框颜色 (#RRGGBB)",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "borderWidth",
+   "title": "边框宽度 (pt)",
+   "kind": "slider",
+   "default": 1,
+   "min": 0,
+   "max": 8,
+   "step": 0.5
+  },
+  {
+   "key": "accent",
+   "title": "强调色条 (#RRGGBB)",
+   "kind": "text",
+   "default": "#B892FF"
+  },
+  {
+   "key": "accentWidth",
+   "title": "强调色条宽度（pt）",
+   "kind": "slider",
+   "default": 3,
+   "min": 0,
+   "max": 12,
+   "step": 0.5
+  },
+  {
+   "key": "accentEdge",
+   "title": "强调条边缘",
+   "kind": "choice",
+   "options": [
+    "左侧",
+    "右侧",
+    "顶部",
+    "底部"
+   ],
+   "default": "左侧"
+  },
+  {
+   "key": "glow",
+   "title": "发光颜色（#RRGGBB）",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "glowRadius",
+   "title": "发光半径 (pt)",
+   "kind": "slider",
+   "default": 6,
+   "min": 0,
+   "max": 18,
+   "step": 1
+  },
+  {
+   "key": "title",
+   "title": "标题颜色 (#RRGGBB)",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "message",
+   "title": "消息颜色 (#RRGGBB)",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "date",
+   "title": "日期颜色 (#RRGGBB)",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "hideIcon",
+   "title": "隐藏应用图标",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "roundIcon",
+   "title": "应用图标圆角",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "hideStackDimming",
+   "title": "隐藏深色堆叠",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "appRules",
+   "title": "每应用覆盖设置 (JSON)",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "kind": "note",
+   "title": "颜色留空则此设置使用系统外观。"
+  }
+ ],
+ "script": "// Velvet 3 styling for the jinsb Sources scripting API.\n// Based on Velvet by NoisyFlake (copyright 2023) and Velvet3 by belubruh123. MIT, see LICENSE.\n(() => {\n  \"use strict\";\n\n  const shortLookController = \"NCNotificationShortLookViewController\";\n  const shortLookView = \"NCNotificationShortLookView\";\n  const summaryView = \"NCNotificationSummaryPlatterView\";\n  const focusIdentifier = \"com.belubruh123.velvetFocus\";\n  const viewClass = cls(\"UIView\");\n  const colorClass = cls(\"UIColor\");\n  const pathClass = cls(\"UIBezierPath\");\n  const glassClass = cls(\"UIGlassEffect\");\n  const hasMaterialClass = !!cls(\"MTMaterialView\");\n  const records = new Map();\n  const pending = new Map();\n  const logged = new Set();\n  let active = true;\n  let refreshQueued = false;\n  let settings;\n\n  const colorKeys = [\"tint\", \"border\", \"accent\", \"glow\", \"title\", \"message\", \"date\"];\n  const switchKeys = [\"corners\", \"hideBlur\", \"hideIcon\", \"roundIcon\", \"hideStackDimming\"];\n  const sliderLimits = { tintOpacity: 100, radius: 60, borderWidth: 8, accentWidth: 12, glowRadius: 18 };\n  const styleKeys = [...colorKeys, ...switchKeys, ...Object.keys(sliderLimits), \"accentEdge\", \"appearance\", \"glassMode\"];\n\n  function reportOnce(key, message) {\n    if (logged.has(key)) return;\n    logged.add(key);\n    log(message);\n  }\n\n  function normalizeStyle(values) {\n    const style = {};\n    for (const key of colorKeys) {\n      const color = typeof values[key] === \"string\" ? values[key].trim() : \"\";\n      style[key] = /^#?[0-9a-f]{6}$/i.test(color) ? color.replace(/^#/, \"\").toUpperCase() : \"\";\n    }\n    for (const key of switchKeys) style[key] = values[key] === true || values[key] === 1;\n    for (const [key, limit] of Object.entries(sliderLimits)) {\n      const amount = Number(values[key]);\n      style[key] = Number.isFinite(amount) ? Math.min(limit, Math.max(0, amount)) : 0;\n    }\n    style.accentEdge = [\"左侧\", \"右侧\", \"顶部\", \"底部\"].includes(values.accentEdge) ? values.accentEdge : \"左侧\";\n    style.appearance = values.appearance === \"浅色\" ? 1 : values.appearance === \"深色\" ? 2 : 0;\n    style.glassMode = [\"跟随系统\", \"透明玻璃\", \"仅着色\"].includes(values.glassMode)\n      ? values.glassMode : style.hideBlur ? \"仅着色\" : \"跟随系统\";\n    return style;\n  }\n\n  function settingsFromPreferences() {\n    const globals = Object.fromEntries(styleKeys.map(key => [key, pref(key)]));\n    const overrides = new Map();\n    const input = String(pref(\"appRules\") || \"\").trim();\n    if (input) {\n      try {\n        const rules = JSON.parse(input);\n        if (!rules || typeof rules !== \"object\" || Array.isArray(rules)) throw new Error(\"Expected an object\");\n        for (const [identifier, rule] of Object.entries(rules)) {\n          if (!rule || typeof rule !== \"object\" || Array.isArray(rule)) continue;\n          const values = { ...globals };\n          for (const key of styleKeys) {\n            if (Object.prototype.hasOwnProperty.call(rule, key)) values[key] = rule[key];\n          }\n          overrides.set(identifier, normalizeStyle(values));\n        }\n      } catch (_) {\n        reportOnce(\"rules\", \"Velvet 3: invalid per-app JSON. Using the global settings.\");\n      }\n    }\n    return { global: normalizeStyle(globals), overrides };\n  }\n\n  function read(object, selector) {\n    if (!object) return null;\n    try {\n      return object.respondsToSelector_(selector) ? object.call(selector) : null;\n    } catch (_) {\n      return null;\n    }\n  }\n\n  function isKind(object, className) {\n    return !!object && !!object.isKindOfClass_(className);\n  }\n\n  function sameObject(first, second) {\n    return first === second || (!!first && !!second && !!first.isEqual_(second));\n  }\n\n  function rectIsUsable(rect) {\n    return Array.isArray(rect) && rect.length === 4 && rect.every(Number.isFinite) && rect[2] > 0 && rect[3] > 0;\n  }\n\n  function findSubview(root, matches) {\n    const queue = root ? root.subviews().slice(0, 64) : [];\n    for (let index = 0; index < queue.length; index += 1) {\n      const child = queue[index];\n      if (matches(child)) return child;\n      if (queue.length < 64) queue.push(...child.subviews().slice(0, 64 - queue.length));\n    }\n    return null;\n  }\n\n  function descendant(root, className) {\n    return findSubview(root, view => isKind(view, className));\n  }\n\n  function notificationMaterial(root) {\n    const material = read(root, \"backgroundMaterialView\");\n    if (isKind(material, \"UIView\")) return material;\n    if (hasMaterialClass) return descendant(root, \"MTMaterialView\");\n    return null;\n  }\n\n  function notificationContent(root, summary) {\n    return summary\n      ? read(root, \"summaryContentView\") || descendant(root, \"NCNotificationSummaryContentView\")\n      : read(root, \"notificationContentView\") || descendant(root, \"NCNotificationSeamlessContentView\")\n        || descendant(root, \"NCNotificationContentView\") || read(root, \"contentView\");\n  }\n\n  function childUnder(view, ancestor) {\n    let child = view;\n    for (let depth = 0; child && depth < 8; depth += 1) {\n      if (sameObject(child, ancestor)) return null;\n      const parent = child.superview();\n      if (sameObject(parent, ancestor)) return child;\n      child = parent;\n    }\n    return null;\n  }\n\n  function glassBackdrop(record, root, content, material, bounds) {\n    if (!glassClass || !rectIsUsable(bounds)) return null;\n    const previous = record.changes.get(\"glassEffect\");\n    function candidate(view) {\n      if (!isKind(view, \"UIVisualEffectView\")) return null;\n      const size = view.bounds();\n      if (!rectIsUsable(size) || size[2] < bounds[2] * 0.75 || size[3] < bounds[3] * 0.6) return null;\n      if (content && (sameObject(view, content) || childUnder(content, view) || childUnder(view, content))) return null;\n      const effect = view.effect();\n      if (previous && sameObject(previous.object, view) && equalValue(effect, previous.applied)) {\n        return { view, effect: previous.original };\n      }\n      return isKind(effect, \"UIGlassEffect\") ? { view, effect } : null;\n    }\n\n    const known = record.glassView;\n    if (known && childUnder(known, root)) {\n      const glass = candidate(known);\n      if (glass) return glass;\n    }\n    let match = candidate(material);\n    if (!match) findSubview(root, view => (match = candidate(view)) !== null);\n    record.glassView = match?.view;\n    return match;\n  }\n\n  function styleGlass(record, glass, style) {\n    if (!glass) return false;\n    if (style.glassMode === \"仅着色\") {\n      changeProperty(record, \"glassEffect\", glass.view, \"effect\", \"setEffect:\", null);\n      return false;\n    }\n    const hasTint = !!style.tint && style.tintOpacity > 0;\n    if (!hasTint && style.glassMode === \"跟随系统\") return false;\n\n    const signature = JSON.stringify([style.glassMode, style.tint, style.tintOpacity]);\n    let replacement = record.replacementGlass;\n    const sameStyle = replacement && replacement.signature === signature && sameObject(replacement.original, glass.effect);\n    const previous = record.changes.get(\"glassEffect\");\n    if (sameStyle && previous && sameObject(previous.object, glass.view) && equalValue(glass.view.effect(), previous.applied)) {\n      record.touched.add(\"glassEffect\");\n      return hasTint;\n    }\n    if (!sameStyle) {\n      const glassStyle = style.glassMode === \"透明玻璃\" ? 1 : Number(glass.effect.style());\n      const effect = glassClass.effectWithStyle_(glassStyle);\n      effect.setInteractive_(!!glass.effect.isInteractive());\n      effect.setTintColor_(hasTint ? color(style.tint, style.tintOpacity / 100) : glass.effect.tintColor());\n      replacement = { signature, original: glass.effect, effect };\n      record.replacementGlass = replacement;\n    }\n    changeProperty(record, \"glassEffect\", glass.view, \"effect\", \"setEffect:\", replacement.effect);\n    return hasTint;\n  }\n\n  function color(hex, opacity = 1) {\n    return colorClass.colorWithRed_green_blue_alpha_(\n      parseInt(hex.slice(0, 2), 16) / 255,\n      parseInt(hex.slice(2, 4), 16) / 255,\n      parseInt(hex.slice(4, 6), 16) / 255,\n      opacity\n    );\n  }\n\n  function stripeFrame(edge, thickness, width, height) {\n    const vertical = Math.min(thickness, width);\n    const horizontal = Math.min(thickness, height);\n    if (edge === \"右侧\") return [width - vertical, 0, vertical, height];\n    if (edge === \"顶部\") return [0, 0, width, horizontal];\n    if (edge === \"底部\") return [0, height - horizontal, width, horizontal];\n    return [0, 0, vertical, height];\n  }\n\n  function overlayFor(record, host, anchor, below) {\n    if (!record.overlay) {\n      const outer = viewClass.new();\n      const surface = viewClass.new();\n      const stripe = viewClass.new();\n      outer.setUserInteractionEnabled_(false);\n      outer.setIsAccessibilityElement_(false);\n      outer.setAccessibilityElementsHidden_(true);\n      surface.setClipsToBounds_(true);\n      surface.addSubview_(stripe);\n      outer.addSubview_(surface);\n      // Remove the decorative views if the jinsb session ends unexpectedly.\n      whenGone(outer, \"removeFromSuperview\", 0);\n      record.overlay = { outer, surface, stripe, signature: \"\" };\n    }\n    const overlay = record.overlay;\n    if (!sameObject(overlay.outer.superview(), host) || !sameObject(overlay.anchor, anchor) || overlay.below !== below) {\n      if (below) host.insertSubview_belowSubview_(overlay.outer, anchor);\n      else host.insertSubview_aboveSubview_(overlay.outer, anchor);\n      overlay.anchor = anchor;\n      overlay.below = below;\n    }\n    return overlay;\n  }\n\n  function removeOverlay(record) {\n    if (!record.overlay) return;\n    record.overlay.outer.removeFromSuperview();\n    record.overlay = null;\n  }\n\n  function paintOverlay(record, root, content, material, radius, curve, style, tintOnGlass) {\n    const tint = !tintOnGlass && style.tint && style.tintOpacity > 0;\n    const border = style.border && style.borderWidth > 0;\n    const accent = style.accent && style.accentWidth > 0;\n    const glow = style.glow && style.glowRadius > 0 && pathClass;\n    if (!tint && !border && !accent && !glow) {\n      removeOverlay(record);\n      return;\n    }\n    const contentBranch = childUnder(content, root);\n    const backdropBranch = childUnder(material, root);\n    const below = !!contentBranch && !sameObject(contentBranch, backdropBranch);\n    const host = below ? root : material?.superview();\n    const anchor = below ? contentBranch : material;\n    const frame = below ? root.bounds() : material?.frame();\n    if (!host || !anchor || !rectIsUsable(frame)) {\n      removeOverlay(record);\n      reportOnce(\"overlay-anchor\", \"Velvet 3: no usable notification tint position.\");\n      return;\n    }\n    const overlay = overlayFor(record, host, anchor, below);\n    const status = below ? \"above backdrop, below notification content\" : \"next to the notification backdrop\";\n    const signature = JSON.stringify([frame, radius, curve, style, tintOnGlass]);\n    if (overlay.signature === signature) return;\n\n    const [, , width, height] = frame;\n    const bounds = [0, 0, width, height];\n    overlay.outer.setFrame_(frame);\n    overlay.surface.setFrame_(bounds);\n    const surfaceLayer = overlay.surface.layer();\n    surfaceLayer.setCornerRadius_(radius);\n    if (curve) surfaceLayer.setCornerCurve_(curve);\n    overlay.surface.setBackgroundColor_(tint ? color(style.tint, style.tintOpacity / 100) : null);\n    overlay.stripe.setHidden_(!accent);\n    if (accent) {\n      overlay.stripe.setFrame_(stripeFrame(style.accentEdge, style.accentWidth, width, height));\n      overlay.stripe.setBackgroundColor_(color(style.accent));\n    }\n\n    // Keep Core Graphics objects' owners alive while their pointers cross the bridge.\n    overlay.borderColor = border ? color(style.border) : null;\n    const borderPointer = overlay.borderColor ? overlay.borderColor.CGColor() : 0;\n    surfaceLayer.setBorderWidth_(border && Number.isSafeInteger(borderPointer) && borderPointer > 0 ? style.borderWidth : 0);\n    if (border && Number.isSafeInteger(borderPointer) && borderPointer > 0) surfaceLayer.setBorderColor_(borderPointer);\n\n    const shadowLayer = overlay.outer.layer();\n    shadowLayer.setShadowOpacity_(0);\n    if (glow) {\n      overlay.shadowColor = color(style.glow);\n      overlay.shadowPath = pathClass.bezierPathWithRoundedRect_cornerRadius_(bounds, radius);\n      const shadowColorPointer = overlay.shadowColor.CGColor();\n      const shadowPathPointer = overlay.shadowPath.CGPath();\n      if (Number.isSafeInteger(shadowColorPointer) && shadowColorPointer > 0 && Number.isSafeInteger(shadowPathPointer) && shadowPathPointer > 0) {\n        shadowLayer.setShadowColor_(shadowColorPointer);\n        shadowLayer.setShadowPath_(shadowPathPointer);\n        shadowLayer.setShadowOffset_([0, 0]);\n        shadowLayer.setShadowRadius_(style.glowRadius);\n        shadowLayer.setShadowOpacity_(0.65);\n      }\n    }\n    overlay.signature = signature;\n    reportOnce(\"overlay:\" + status, \"Velvet 3: styled overlay \" + status + \".\");\n  }\n\n  function equalValue(first, second) {\n    if (first === second) return true;\n    if (typeof second === \"boolean\" && typeof first === \"number\") return Number(second) === first;\n    return typeof first === \"object\" && typeof second === \"object\" && sameObject(first, second);\n  }\n\n  function restore(change) {\n    try {\n      if (equalValue(change.object.call(change.getter), change.applied)) {\n        change.object.call(change.setter, change.original);\n      }\n    } catch (_) {\n      reportOnce(\"restore\", \"Velvet 3: a notification view was unavailable during cleanup.\");\n    }\n  }\n\n  function changeProperty(record, key, object, getter, setter, value) {\n    let previous = record.changes.get(key);\n    if (previous && !sameObject(previous.object, object)) {\n      restore(previous);\n      record.changes.delete(key);\n      previous = null;\n    }\n    const current = object.call(getter);\n    if (equalValue(current, value) && !previous) return;\n    const original = previous && equalValue(current, previous.applied) ? previous.original : current;\n    let applied = current;\n    if (!equalValue(current, value)) {\n      object.call(setter, value);\n      applied = object.call(getter);\n    }\n    record.changes.set(key, { object, getter, setter, original, applied });\n    record.touched.add(key);\n  }\n\n  function restoreUnused(record) {\n    for (const [key, change] of record.changes) {\n      if (record.touched.has(key)) continue;\n      restore(change);\n      record.changes.delete(key);\n    }\n  }\n\n  function removeRecord(key, record) {\n    record.touched.clear();\n    restoreUnused(record);\n    try { removeOverlay(record); } catch (_) {\n      reportOnce(\"overlay-cleanup\", \"Velvet 3: a decorative view was unavailable during cleanup.\");\n    }\n    records.delete(key);\n  }\n\n  function styleContents(record, root, controller, content, summary, style) {\n    if (style.title || style.message || style.date || style.hideIcon || style.roundIcon) {\n      const labels = summary\n        ? { title: \"summaryTitleLabel\", message: \"summaryLabel\" }\n        : { title: \"primaryTextLabel\", message: \"secondaryTextElement\", date: \"dateLabel\" };\n      for (const [key, getter] of Object.entries(labels)) {\n        if (!style[key]) continue;\n        const label = read(content, getter);\n        if (isKind(label, \"UILabel\")) {\n          changeProperty(record, key, label, \"textColor\", \"setTextColor:\", color(style[key]));\n        }\n      }\n      if (content && (style.hideIcon || style.roundIcon)) {\n        const badge = read(content, \"badgedIconView\") || descendant(content, \"NCBadgedIconView\");\n        if (isKind(badge, \"UIView\") && style.hideIcon) {\n          changeProperty(record, \"iconHidden\", badge, \"isHidden\", \"setHidden:\", true);\n        }\n        if (badge && style.roundIcon && !style.hideIcon) {\n          const image = read(badge, \"iconView\") || descendant(badge, \"UIImageView\");\n          const bounds = isKind(image, \"UIView\") && image.bounds();\n          if (rectIsUsable(bounds)) {\n            changeProperty(record, \"iconRadius\", image.layer(), \"cornerRadius\", \"setCornerRadius:\", Math.min(bounds[2], bounds[3]) / 2);\n            changeProperty(record, \"iconClip\", image, \"clipsToBounds\", \"setClipsToBounds:\", true);\n          }\n        }\n      }\n    }\n    if (style.hideStackDimming) {\n      const dim = read(root, \"stackDimmingOverlayView\") || read(read(controller, \"contentSizeManagingView\"), \"stackDimmingView\");\n      if (isKind(dim, \"UIView\")) changeProperty(record, \"dim\", dim, \"isHidden\", \"setHidden:\", true);\n    }\n  }\n\n  function apply(root, controller, summary) {\n    if (!root || !root.window()) return;\n    const key = root.hash();\n    let record = records.get(key);\n    if (!record || !sameObject(record.root, root)) {\n      if (record) removeRecord(key, record);\n      record = { root, changes: new Map(), touched: new Set(), overlay: null };\n      records.set(key, record);\n    }\n    record.controller = controller || record.controller;\n    record.summary = summary;\n    // Keep references only to a bounded number of notifications, including when a list is recycled.\n    if (records.size > 64) {\n      const [oldKey, oldRecord] = records.entries().next().value;\n      removeRecord(oldKey, oldRecord);\n    }\n\n    let owner = controller;\n    if (!owner && settings.overrides.size) {\n      owner = read(root, \"_viewControllerForAncestor\");\n      if (!owner && sameObject(read(record.controller, \"viewForPreview\"), root)) owner = record.controller;\n    }\n    const identifier = summary ? focusIdentifier : read(read(owner, \"notificationRequest\"), \"sectionIdentifier\");\n    const style = settings.overrides.get(identifier == null ? \"\" : String(identifier)) || settings.global;\n    record.touched.clear();\n    try {\n      const bounds = root.bounds();\n      if (!rectIsUsable(bounds)) return;\n      if (!childUnder(record.content, root)) {\n        const content = notificationContent(root, summary);\n        record.content = isKind(content, \"UIView\") ? content : null;\n      }\n      if (!childUnder(record.material, root)) record.material = notificationMaterial(root);\n      const content = record.content;\n      const material = childUnder(record.material, root) ? record.material : null;\n      let glass = null;\n      let tintOnGlass = false;\n      try {\n        glass = glassBackdrop(record, root, content, material, bounds);\n        tintOnGlass = styleGlass(record, glass, style);\n        if (glass) reportOnce(\"glass:\" + style.glassMode, \"Velvet 3: matched the native glass effect (\" + style.glassMode + \").\");\n        else if (material) reportOnce(\"legacy\", \"Velvet 3: found a notification background without a card-sized glass effect.\");\n        else reportOnce(\"no-material\", \"Velvet 3: no separate notification backdrop found.\");\n      } catch (_) {\n        reportOnce(\"glass-fallback\", \"Velvet 3: native glass could not be restyled. Trying the notification overlay.\");\n      }\n\n      const backdrop = glass?.view || material;\n      const layer = backdrop?.layer();\n      const systemRadius = Number(record.changes.get(\"radius\")?.original ?? layer?.cornerRadius());\n      const radius = Math.max(0, Math.min(style.corners ? style.radius : systemRadius || root.layer().cornerRadius() || 23.5, bounds[2] / 2, bounds[3] / 2));\n      if (style.corners && layer) changeProperty(record, \"radius\", layer, \"cornerRadius\", \"setCornerRadius:\", radius);\n      if (material && !sameObject(material, content) && !childUnder(content, material)\n          && !sameObject(material, glass?.view) && !childUnder(glass?.view, material)\n          && (style.hideBlur || style.glassMode === \"仅着色\")) {\n        changeProperty(record, \"blurHidden\", material, \"isHidden\", \"setHidden:\", true);\n      }\n      const curve = read(layer || root.layer(), \"cornerCurve\");\n      paintOverlay(record, root, content, backdrop, radius, curve ? String(curve) : null, style, tintOnGlass);\n      if (style.appearance) {\n        changeProperty(record, \"appearance\", root, \"overrideUserInterfaceStyle\", \"setOverrideUserInterfaceStyle:\", style.appearance);\n      }\n      styleContents(record, root, owner, content, summary, style);\n    } catch (_) {\n      record.touched.clear();\n      removeOverlay(record);\n      reportOnce(\"style\", \"Velvet 3: skipped a notification after a view or layer call failed.\");\n    } finally {\n      restoreUnused(record);\n      if (!record.overlay && !record.changes.size) records.delete(key);\n    }\n  }\n\n  function queue(target, isController, summary) {\n    if (!active) return;\n    pending.set(target.hash(), { target, isController, summary });\n    if (refreshQueued) return;\n    refreshQueued = true;\n    after(0.02, () => {\n      refreshQueued = false;\n      const batch = [...pending.values()];\n      pending.clear();\n      for (const { target, isController, summary } of batch) {\n        try {\n          const root = isController ? read(target, \"viewForPreview\") : target;\n          if (isKind(root, \"UIView\")) apply(root, isController ? target : null, summary);\n        } catch (_) {\n          reportOnce(\"view\", \"Velvet 3: a notification view was unavailable.\");\n        }\n      }\n    });\n  }\n\n  function watch(name, selector, isController, summary) {\n    return !!cls(name) && hook(name, selector, (self, original) => {\n      original();\n      if (isKind(self, name)) queue(self, isController, summary);\n    });\n  }\n\n  function refresh() {\n    settings = settingsFromPreferences();\n    for (const [key, record] of records) {\n      if (record.root.window()) queue(record.root, false, record.summary);\n      else removeRecord(key, record);\n    }\n    for (const name of [shortLookView, summaryView]) {\n      if (!cls(name)) continue;\n      for (const root of views(name)) queue(root, false, name === summaryView);\n    }\n  }\n\n  if (!viewClass || !colorClass) {\n    log(\"Velvet 3: UIKit is unavailable.\");\n    return;\n  }\n  log(\"Velvet 3 0.1.1: running on iOS \" + device.system + \".\");\n  const controllerHook = watch(shortLookController, \"viewDidLayoutSubviews\", true, false);\n  const bannerHook = controllerHook || watch(shortLookView, \"layoutSubviews\", false, false);\n  if (controllerHook) watch(shortLookController, \"viewDidAppear:\", true, false);\n  const summaryHook = watch(summaryView, \"layoutSubviews\", false, true);\n  if (!bannerHook) log(\"Velvet 3: no recognized banner layout hook on iOS \" + device.system + \".\");\n  if (!summaryHook) log(\"Velvet 3: no recognized summary layout hook on iOS \" + device.system + \".\");\n  onPrefs(refresh);\n  onSwitch(enabled => {\n    active = enabled;\n    if (enabled) {\n      refresh();\n    } else {\n      pending.clear();\n      refreshQueued = false;\n      for (const [key, record] of records) removeRecord(key, record);\n    }\n  });\n  every(5, () => {\n    for (const [key, record] of records) {\n      if (!record.root.window()) removeRecord(key, record);\n    }\n  });\n  refresh();\n})();\n"
+}

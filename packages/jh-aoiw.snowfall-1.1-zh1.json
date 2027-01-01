@@ -1,0 +1,29 @@
+{
+ "id": "aoiw.snowfall",
+ "name": "主屏下雪",
+ "version": "1.1-zh1",
+ "author": "Aoiw · 007over汉化",
+ "description": "主屏幕上飘雪。（同类「飘雪」3 选 1，勿同时启用）",
+ "section": "主屏",
+ "prefs": [
+  {
+   "key": "count",
+   "title": "雪花数量",
+   "kind": "slider",
+   "default": 35,
+   "min": 10,
+   "max": 80,
+   "step": 5
+  },
+  {
+   "key": "speed",
+   "title": "下落速度",
+   "kind": "slider",
+   "default": 50,
+   "min": 10,
+   "max": 100,
+   "step": 10
+  }
+ ],
+ "script": "// Snowfall by Aoiw\nlet on = true;\nlet container = null;\nlet flakes = [];\nfunction setup() {\n  const screen = cls(\"UIScreen\").mainScreen().bounds();\n  const W = screen[2], H = screen[3];\n  let win = views(\"UIWindow\")[0];\n  if (!win) { const icons = views(\"SBIconListView\")[0]; if (icons) win = icons.superview(); }\n  if (!win) { log(\"Snowfall: no window yet\"); return; }\n  container = cls(\"UIView\").alloc().initWithFrame_([0, 0, W, H]);\n  container.setUserInteractionEnabled_(false);\n  container.setBackgroundColor_(cls(\"UIColor\").clearColor());\n  win.addSubview_(container);\n  const n = Number(pref(\"count\")) || 35;\n  for (let i = 0; i < n; i++) {\n    const size = 10 + Math.random() * 16;\n    const f = cls(\"UILabel\").alloc().initWithFrame_([Math.random() * W, Math.random() * H, size + 8, size + 8]);\n    f.setText_(\"❄\");\n    f.setFont_(cls(\"UIFont\").systemFontOfSize_(size));\n    f.setTextAlignment_(1);\n    f.setTextColor_(cls(\"UIColor\").whiteColor());\n    f.setAlpha_(0.55 + Math.random() * 0.45);\n    f.setUserInteractionEnabled_(false);\n    container.addSubview_(f);\n    flakes.push({ v: f, x: Math.random() * W, y: Math.random() * H, s: size, drift: Math.random() * 6.28 });\n  }\n  log(\"Snowfall:\", n, \"flakes on\", W, \"x\", H);\n}\nsetup();\nevery(0.05, () => {\n  if (!container) { setup(); return; }\n  container.setHidden_(!on);\n  if (!on) return;\n  const screen = cls(\"UIScreen\").mainScreen().bounds();\n  const W = screen[2], H = screen[3];\n  const speed = (Number(pref(\"speed\")) || 50) / 25;\n  for (const f of flakes) {\n    f.y += speed * (0.6 + f.s / 30);\n    f.drift += 0.05;\n    if (f.y > H + 30) { f.y = -30; f.x = Math.random() * W; }\n    f.v.setFrame_([f.x + Math.sin(f.drift) * 12, f.y, f.s + 8, f.s + 8]);\n  }\n});\nonSwitch(state => { on = state; if (container) container.setHidden_(!on); });\n"
+}

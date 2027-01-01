@@ -1,0 +1,25 @@
+{
+ "id": "com.ajie.global120hz",
+ "name": "全局 120Hz",
+ "version": "1.0-zh1",
+ "author": "Muse · 007over汉化",
+ "description": "把 SpringBoard 的帧率请求钉到 120Hz（桌面/锁屏/控制中心等系统界面）。改不了其他 App 内部的帧率上限。（同类「120Hz 高刷」7 选 1，勿同时启用）",
+ "section": "系统",
+ "only": "bar",
+ "prefs": [
+  {
+   "default": 120,
+   "key": "fps",
+   "kind": "slider",
+   "max": 120,
+   "min": 60,
+   "step": 10,
+   "title": "目标帧率"
+  },
+  {
+   "kind": "note",
+   "title": "仅在SpringBoard系统界面上有效；无法改变应用内部的60锁定（若未启用CADisableMinimumFrameDurationOnPhone）。开启低电量/发热/帧率限制时系统仍会变慢。"
+  }
+ ],
+ "script": "// Global120Hz - pin SpringBoard's frame-rate requests to the panel maximum.\n//\n// Scope, honestly: jinsb scripts run in the app and work on SpringBoard's\n// objects only. This rewrites every CADisplayLink / CAAnimation frame-rate\n// request SpringBoard makes (home screen, lock screen, Control Center,\n// app-switcher and other system UI) to ask for 120Hz. It cannot change\n// another app's own requests: an app that caps itself at 60 (no\n// CADisableMinimumFrameDurationOnPhone, preferredFramesPerSecond = 60,\n// Metal present duration, ...) stays at 60. That needs injection into\n// that app's process (what jailbreak tweaks like CAHighFPS do).\n\nlet on = true;\n\nfunction target() {\n  const fps = Number(pref(\"fps\")) || 120;\n  return Math.min(120, Math.max(60, fps));\n}\n// CAFrameRateRange as a flat struct array: [minimum, maximum, preferred].\n// minimum 80 (not 30) so the system does not settle at 60/80 during\n// system animations; preferred/maximum at the target.\nfunction range() {\n  const t = target();\n  return [Math.max(30, t - 40), t, t];\n}\n\nconst screen = cls(\"UIScreen\") && cls(\"UIScreen\").mainScreen();\nlog(\"[Global120Hz] panel maximumFramesPerSecond =\",\n    screen ? screen.maximumFramesPerSecond() : \"unknown\",\n    \"target =\", target());\n\n// CADisplayLink: the three generations of frame-rate request.\nhook(\"CADisplayLink\", \"setPreferredFrameRateRange:\", (self, orig, r) => {\n  orig(on ? range() : r);\n});\nhook(\"CADisplayLink\", \"setPreferredFramesPerSecond:\", (self, orig, fps) => {\n  orig(on ? target() : fps);\n});\nhook(\"CADisplayLink\", \"setFrameInterval:\", (self, orig, interval) => {\n  orig(on ? 1 : interval);\n});\n\n// CAAnimation: per-animation hints (icon jiggle, page swipes, transitions).\nhook(\"CAAnimation\", \"setPreferredFrameRateRange:\", (self, orig, r) => {\n  orig(on ? range() : r);\n});\nhook(\"CAAnimation\", \"setPreferredFramesPerSecond:\", (self, orig, fps) => {\n  orig(on ? target() : fps);\n});\n\nonSwitch(state => { on = state; log(\"[Global120Hz] switched\", on ? \"on\" : \"off\"); });\nonPrefs(() => log(\"[Global120Hz] target =\", target()));\nlog(\"[Global120Hz] hooks installed; re-inject to apply to new display links\");\n"
+}
