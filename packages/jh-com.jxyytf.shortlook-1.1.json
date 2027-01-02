@@ -1,0 +1,98 @@
+{
+ "id": "com.jxyytf.shortlook",
+ "name": "锁屏短视",
+ "version": "1.1",
+ "author": "jxyytf",
+ "description": "通知让锁屏像 Apple Watch 一样亮起：大图标或发件人头像、名称，以及应用颜色的光晕。",
+ "section": "锁屏",
+ "prefs": [
+  {
+   "key": "seconds",
+   "title": "显示时长（秒）",
+   "kind": "slider",
+   "default": 2.5,
+   "min": 1,
+   "max": 10,
+   "step": 0.5
+  },
+  {
+   "key": "colors",
+   "title": "光晕",
+   "kind": "choice",
+   "default": "跟随应用",
+   "options": [
+    "跟随应用",
+    "日落",
+    "海洋",
+    "极光",
+    "糖果",
+    "彩虹",
+    "无"
+   ]
+  },
+  {
+   "key": "background",
+   "title": "背景",
+   "kind": "choice",
+   "default": "黑色",
+   "options": [
+    "黑色",
+    "模糊"
+   ]
+  },
+  {
+   "key": "shape",
+   "title": "App 图标",
+   "kind": "choice",
+   "default": "应用图标",
+   "options": [
+    "应用图标",
+    "手表式圆形"
+   ]
+  },
+  {
+   "key": "photo",
+   "title": "显示发件人头像",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "showName",
+   "title": "显示名称或标题",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "showText",
+   "title": "同时显示消息内容",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "size",
+   "title": "大小",
+   "kind": "slider",
+   "default": 130,
+   "min": 90,
+   "max": 180,
+   "step": 10
+  },
+  {
+   "key": "wake",
+   "title": "点亮全天候显示（AOD）",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "skip",
+   "title": "跳过这些 App（名称，逗号分隔）",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "kind": "note",
+   "title": "点按可提前关闭。若 iOS 隐藏内容预览，Face ID 认出你之前只显示 App。手机在口袋里或静默通知时屏幕保持熄灭。"
+  }
+ ],
+ "script": "// 汉化：choice 中文新值映射回脚本逻辑值，旧值直通（双值兼容）\ntry{var __zhO=pref;pref=function(k){var v=__zhO(k);var m={\"colors\": {\"跟随应用\": \"From the app\", \"日落\": \"Sunset\", \"海洋\": \"Ocean\", \"极光\": \"Aurora\", \"糖果\": \"Candy\", \"彩虹\": \"Rainbow\", \"无\": \"None\"}, \"background\": {\"黑色\": \"Black\", \"模糊\": \"Blur\"}, \"shape\": {\"应用图标\": \"App icon\", \"手表式圆形\": \"Round like the watch\"}};return (m[k]&&m[k][v]!==undefined)?m[k][v]:v;};}catch(e){}\n// ShortLook Reborn - a notification first fills the lock screen: a big icon, who it is from, a glow in the app's colors.\n// Then the icon flies to the small notification, which was there all the time.\n//\n// Everything is one view on top of the lock screen. It is made once and used again; between two notifications it is hidden.\n// It shows a name or a message only when iOS would show them too (Settings > Notifications > Show Previews).\n\nconst PALETTES = {\n  \"Sunset\": [\"#FF2D78\", \"#FF9A3D\"], \"Ocean\": [\"#0A5BFF\", \"#22E1FF\"], \"Aurora\": [\"#7B2FFF\", \"#1DF2A4\"], \"Candy\": [\"#FF5FD2\", \"#8C7BFF\"],\n  \"Rainbow\": [\"#FF3B30\", \"#FF9F0A\", \"#FFE620\", \"#30D158\", \"#22D3EE\", \"#3B6BFF\", \"#BF5AF2\"],\n};\nconst ICON = 180;                                               // the largest the icon can be\nlet on = true, ui = null, showing = null, stopWatching = null, turn = 0, covered = false;\n\nconst P = k => pref(k);\nconst number = (k, or) => { const n = Number(P(k)); return n > 0 ? n : or; };\nfunction safely(fn) { try { return fn(); } catch (e) { log(\"ShortLook Reborn: \" + e); return null; } }\nfunction color(h, alpha) { const c = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255); return cls(\"UIColor\").colorWithRed_green_blue_alpha_(c[0], c[1], c[2], alpha === undefined ? 1 : alpha); }\nconst light = () => cls(\"SBBacklightController\").sharedInstanceForMainDisplay();\nconst screenOn = () => !!light().screenIsOn();\nconst manager = () => cls(\"SBLockScreenManager\").sharedInstance();\nfunction lockScreen() { const c = manager().coverSheetViewController(), v = c ? c.viewIfLoaded() : null; return v && v.window() ? v : null; }\n\n// --- what it says ------------------------------------------------------------------------------------------------\nfunction allowed(request) {                                     // may a name be seen now? 0: always, 1: once Face ID knows you, 2: never\n  const setting = Number(request.options().contentPreviewSetting());\n  return setting === 0 || (setting === 1 && !!cls(\"UIApplication\").sharedApplication().authenticationController().isAuthenticated());\n}\nconst clean = s => s === null || s === undefined ? \"\" : String(s).trim();\nfunction read(request) {\n  const c = request.content(), app = clean(c.header()) || clean(c.defaultHeader()), open = allowed(request);\n  return { app, open, sender: open && P(\"photo\") ? c.communicationContext() : null, title: open && P(\"showName\") ? clean(c.title()) : \"\", message: open && P(\"showText\") ? clean(c.message()) : \"\" };\n}\nfunction skipped(request, app) {\n  const names = clean(P(\"skip\")).toLowerCase().split(\",\").map(s => s.trim()).filter(s => s);\n  return names.includes(app.toLowerCase()) || names.includes(String(request.sectionIdentifier()).toLowerCase());\n}\nfunction picture(request) {\n  const id = String(request.topLevelSectionIdentifier() || request.sectionIdentifier());\n  return safely(() => {\n    const scale = device.scale || 3, d = cls(\"ISImageDescriptor\").alloc().initWithSize_scale_([ICON, ICON], scale), i = cls(\"ISIcon\").alloc().initWithBundleIdentifier_(id).prepareImageForDescriptor_(d);\n    return cls(\"UIImage\").imageWithCGImage_scale_orientation_(i.CGImage(), scale, 0);\n  }) || cls(\"UIImage\")._applicationIconImageForBundleIdentifier_format_scale_(id, 2, 3);\n}\n\nfunction portrait(request, sender, size) {                      // the sender's photo or initials, drawn by iOS as in the small notification; null: this app gives none\n  if (!sender || !cls(\"NCAvatarView\")) return null;\n  return safely(() => { const v = cls(\"NCAvatarView\").alloc().initWithBundleIdentifier_communicationContext_pointSize_(String(request.sectionIdentifier()), sender, size); v.setFrame_([0, 0, size, size]); return v; });\n}\n\n// --- the view ----------------------------------------------------------------------------------------------------\nfunction label(size, weight, alpha, lines) {\n  const l = cls(\"UILabel\").alloc().init(); l.setFont_(cls(\"UIFont\").systemFontOfSize_weight_(size, weight)); l.setTextAlignment_(1); l.setNumberOfLines_(lines);\n  l.setTextColor_(cls(\"UIColor\").colorWithWhite_alpha_(1, alpha)); return l;\n}\nfunction build() {\n  const box = cls(\"UIControl\").alloc().init(), blur = P(\"background\") === \"Blur\";      // (a control: it is told of a touch)\n  const back = blur ? cls(\"UIVisualEffectView\").alloc().initWithEffect_(cls(\"UIBlurEffect\").effectWithStyle_(18)) : cls(\"UIView\").alloc().init();\n  if (!blur) back.setBackgroundColor_(cls(\"UIColor\").blackColor());\n  const colors = PALETTES[String(P(\"colors\"))], none = P(\"colors\") === \"None\";\n  const glow = cls(\"UIView\").alloc().init(), light = cls(colors ? \"SBHGradientView\" : \"UIImageView\").alloc().init();       // (round inside, blurred outside: the other way round the blur would be cut off)\n  if (colors) { light.setStartPoint_([0, 0]); light.setEndPoint_([1, 1]); light.setColors_(colors.map(c => color(c))); }\n  light.setClipsToBounds_(true); glow.addSubview_(light);\n  const filter = cls(\"CAFilter\").filterWithType_(\"gaussianBlur\"); filter.setValue_forKey_(55, \"inputRadius\"); glow.layer().setFilters_([filter]);\n  const disc = cls(\"UIView\").alloc().init(), image = cls(\"UIImageView\").alloc().init(); disc.setClipsToBounds_(true); disc.addSubview_(image);\n  const badge = cls(\"UIImageView\").alloc().init();                // the app, beside a photo\n  const title = label(30, 0.3, 1, 2), app = label(17, 0.23, 0.6, 1), message = label(17, 0, 0.85, 3);\n  for (const v of [back, glow, disc, badge, title, app, message]) { v.setUserInteractionEnabled_(false); box.addSubview_(v); }\n  glow.setHidden_(none); box.setHidden_(true); whenGone(box, \"removeFromSuperview\", 0);\n  ui = { box, back, glow, light, disc, image, badge, title, app, message, colors, photo: null };\n}\nfunction fill(request) {\n  const said = read(request), icon = picture(request), size = number(\"size\", 130), [W, H] = [ui.w, ui.h];\n  ui.image.setImage_(icon); if (!ui.colors) ui.light.setImage_(icon);\n  ui.title.setText_(said.title || said.app); ui.app.setText_(said.title ? said.app : \"\"); ui.message.setText_(said.message);\n  const wide = W - 72, height = l => Math.ceil(l.sizeThatFits_([wide, 400])[1]), t = height(ui.title), a = said.title ? height(ui.app) : 0, m = said.message ? height(ui.message) : 0;\n  const all = size + 26 + t + (a ? a + 4 : 0) + (m ? m + 14 : 0), top = (H - all) / 2 - 14; let y = top + size + 26;\n  ui.size = size; ui.at = [W / 2, top + size / 2];\n  place(ui.disc, W / 2, top + size / 2, size, size); ui.image.setFrame_([0, 0, size, size]);\n  if (ui.photo) ui.photo.removeFromSuperview(); ui.photo = portrait(request, said.sender, size); if (ui.photo) ui.disc.addSubview_(ui.photo);\n  ui.round = !!ui.photo || P(\"shape\") === \"Round like the watch\"; ui.disc.layer().setCornerRadius_(ui.round ? size / 2 : 0);\n  ui.badge.setImage_(ui.photo ? icon : null); place(ui.badge, W / 2 + size * 0.37, top + size * 0.87, size * 0.32, size * 0.32);\n  const wideGlow = Math.min(size * 2.1, W * 0.62); place(ui.glow, W / 2, top + size / 2, wideGlow, wideGlow); ui.light.setFrame_([0, 0, wideGlow, wideGlow]); ui.light.layer().setCornerRadius_(wideGlow / 2);\n  ui.title.setFrame_([36, y, wide, t]); y += t + 4; ui.app.setFrame_([36, y, wide, a]); if (a) y += a; ui.message.setFrame_([36, y + 14, wide, m]);\n  return said;\n}\nfunction place(view, x, y, w, h) { view.setBounds_([0, 0, w, h]); view.setCenter_([x, y]); }\n\n// --- moving ------------------------------------------------------------------------------------------------------\n// The layer gets its final value, and an animation that leads there. (beginTime: for those that start later)\nfunction move(view, key, from, to, seconds, delay, spring) {\n  const layer = view.layer(), a = cls(spring ? \"CASpringAnimation\" : \"CABasicAnimation\").animationWithKeyPath_(key);\n  a.setFromValue_(from); a.setToValue_(to);\n  if (spring) { a.setStiffness_(190); a.setDamping_(19); a.setDuration_(a.settlingDuration()); }\n  else { a.setDuration_(seconds); a.setTimingFunction_(cls(\"CAMediaTimingFunction\").functionWithName_(\"easeInEaseOut\")); }\n  if (delay) { a.setBeginTime_(cls(\"NSProcessInfo\").processInfo().systemUptime() + delay); a.setFillMode_(\"backwards\"); }\n  layer.setValue_forKeyPath_(to, key); layer.addAnimation_forKey_(a, key);\n}\nfunction still(view) { const l = view.layer(); l.removeAllAnimations(); l.setValue_forKeyPath_(1, \"transform.scale\"); l.setOpacity_(1); }\n\nfunction icons(to, seconds) {                                 // the signal, Wi-Fi and battery lie above everything. Only an animation: they come back by themselves, whatever happens\n  for (const v of views(\"STUIStatusBar\")) safely(() => {\n    if (!/StatusBarWindow/.test(String(v.window() && v.window().class()))) return; const l = v.layer(); l.removeAnimationForKey_(\"shortlook\");\n    if (!seconds) return; const a = cls(\"CABasicAnimation\").animationWithKeyPath_(\"opacity\"); a.setFromValue_(0); a.setToValue_(to); a.setDuration_(seconds); l.addAnimation_forKey_(a, \"shortlook\");\n  });\n}\nfunction cover() {                                              // the background alone, while the screen is still off or dimmed: otherwise the lock screen and the message flash up first\n  const host = lockScreen(), window = host && host.window(); if (!window) return;\n  if (!ui) build();\n  const size = window.bounds(), mine = ++turn;\n  for (const v of [ui.glow, ui.disc, ui.badge, ui.title, ui.app, ui.message]) { still(v); v.layer().setOpacity_(0); }\n  still(ui.box); still(ui.back); ui.box.setFrame_([0, 0, size[2], size[3]]); ui.back.setFrame_([0, 0, size[2], size[3]]);\n  covered = true; icons(0, 1); host.addSubview_(ui.box); ui.box.setHidden_(false); cls(\"CATransaction\").flush();\n  after(2, () => { if (covered && mine === turn) safely(end); });      // whatever happens, it never stays\n}\nfunction show(request) {\n  const host = lockScreen(); if (!host) return;\n  if (!ui) build();\n  const again = !!showing, size = host.window().bounds(); ui.w = size[2]; ui.h = size[3];\n  for (const v of [ui.box, ui.back, ui.glow, ui.disc, ui.badge, ui.title, ui.app, ui.message]) still(v);\n  ui.box.setFrame_([0, 0, ui.w, ui.h]); ui.back.setFrame_([0, 0, ui.w, ui.h]);\n  const said = fill(request), y = ui.at[1], mine = ++turn; showing = { request, open: said.open };\n  host.addSubview_(ui.box); ui.box.setHidden_(false); ui.box.setUserInteractionEnabled_(true);\n  if (!again && !covered) move(ui.back, \"opacity\", 0, 1, 0.25);\n  covered = false; icons(0, number(\"seconds\", 2.5) + 0.5);\n  move(ui.glow, \"opacity\", 0, 0.75, 0.6, 0.1); move(ui.glow, \"transform.scale\", 0.5, 1, 0.9, 0.05);\n  move(ui.disc, \"opacity\", 0, 1, 0.2, 0.05); move(ui.disc, \"transform.scale\", 0.25, 1, 0, 0.05, true); move(ui.disc, \"position.y\", y + 90, y, 0, 0.05, true);\n  move(ui.badge, \"opacity\", 0, 1, 0.15, 0.35); move(ui.badge, \"transform.scale\", 0.2, 1, 0, 0.35, true);\n  [ui.title, ui.app, ui.message].forEach((v, i) => { move(v, \"opacity\", 0, 1, 0.35, 0.28 + i * 0.08); });\n  watch(); after(number(\"seconds\", 2.5), () => { if (mine === turn) safely(leave); });\n}\nfunction watch() {                                              // only while it is on the screen\n  if (stopWatching) stopWatching(); let open = 0;\n  stopWatching = every(0.25, () => safely(() => {\n    if (!showing) return;\n    if (!manager().isUILocked()) { if (++open > 2) end(); return; }             // unlocked: it leaves with the lock screen, and is gone once that is out of sight\n    if (manager().coverSheetViewController().isPasscodeLockVisible()) { end(); return; }\n    if (!showing.open && allowed(showing.request)) {            // Face ID has just seen you: now the name may be seen\n      showing.open = true; fill(showing.request); [ui.badge, ui.title, ui.app, ui.message].forEach(v => move(v, \"opacity\", 0, 1, 0.3));\n    }\n  }));\n}\nfunction small() {                                              // where the icon of the small notification is: the newest lies on top, and is the largest\n  const all = views(\"NCBadgedIconView\").map(v => ({ v, f: v.convertRect_toView_(v.bounds(), ui.box) })).filter(o => o.f[2] > 20 && o.f[1] > 0 && o.f[1] + o.f[3] < ui.h);\n  all.sort((a, b) => Math.round(b.f[2] - a.f[2]) || a.f[1] - b.f[1]); return all.length ? all[0].f : null;\n}\nfunction leave() {                                              // the icon flies to the small notification\n  if (!showing) return; const mine = ++turn, to = small(), [x, y] = ui.at; showing = null; ui.box.setUserInteractionEnabled_(false);\n  if (stopWatching) { stopWatching(); stopWatching = null; }\n  for (const v of [ui.badge, ui.title, ui.app, ui.message]) move(v, \"opacity\", 1, 0, 0.15);\n  move(ui.glow, \"opacity\", 0.75, 0, 0.3); move(ui.back, \"opacity\", 1, 0, 0.4, 0.05); icons(1, 0.45);\n  if (to) {\n    move(ui.disc, \"position.x\", x, to[0] + to[2] / 2, 0.42); move(ui.disc, \"position.y\", y, to[1] + to[3] / 2, 0.42); move(ui.disc, \"transform.scale\", 1, to[2] / ui.size, 0.42);\n    if (ui.round && !ui.photo) move(ui.disc, \"cornerRadius\", ui.size / 2, ui.size * 0.25, 0.42);\n    move(ui.disc, \"opacity\", 1, 0, 0.12, 0.4);\n  } else { move(ui.disc, \"transform.scale\", 1, 0.6, 0.3); move(ui.disc, \"opacity\", 1, 0, 0.3); }\n  after(0.6, () => { if (mine === turn) safely(end); });\n}\nfunction end() {\n  turn++; if (showing || covered) icons(0, 0); showing = null; covered = false; if (stopWatching) { stopWatching(); stopWatching = null; }\n  if (ui) { ui.box.setHidden_(true); ui.box.removeFromSuperview(); }\n}\n\n// --- when ------------------------------------------------------------------------------------------------------------\nlet pocket = null, waiting = null;\nfunction lit() {                                              // iOS lights up the screen for this notification, right now\n  const request = waiting; waiting = null;\n  after(0.02, () => { if (!safely(() => { if (!request || !on || !manager().isUILocked()) return false; show(request); return true; }) && covered) safely(end); });\n}\nfunction dimmed() { const k = cls(\"BLSBacklight\"); return !!k && Number(k.sharedBacklight().backlightState()) === 1; }       // the always-on display\nfunction inPocket(screen) { return !!screen.turnOnScreenForOutOfPocketEvent() || pocket !== null && !!cls(\"CMPocketStateManager\")._sb_isScreenObscuredInPocketState_(pocket); }\nfunction wake(screen, request) {                                // iOS left the always-on display dimmed. In your pocket it stays dark: iOS decides that\n  if (waiting !== request || !P(\"wake\") || !dimmed() || inPocket(screen)) return;\n  screen._turnOnScreen(); if (waiting === request) lit();\n}\n// iOS calls this for each notification that may light up the screen: not for silent ones, and not while a Focus holds them back.\n// Then it asks the pocket sensor (0.3 seconds at most). The always-on display would show the message in the meantime, so it is covered right away.\nhook(\"SBNCScreenController\", \"turnOnScreenForNotificationRequest:\", (self, orig, request) => {\n  let mine = false;\n  if (on) safely(() => { const c = request.content(); mine = !skipped(request, clean(c.header()) || clean(c.defaultHeader())); });\n  if (mine) waiting = request; else if (!covered) waiting = null;\n  if (mine && !showing && !covered) safely(() => { if (P(\"wake\") && dimmed() && manager().isUILocked() && !inPocket(self)) cover(); });\n  orig(request);\n  if (mine) after(safely(() => cls(\"CMPocketStateManager\").isPocketStateSupported()) ? 0.6 : 0.02, () => { safely(() => wake(self, request)); if (waiting === request && covered) safely(end); });\n});\n// The answer is there (or you take the iPhone out of your pocket): iOS lights up the screen.\nhook(\"SBNCScreenController\", \"_turnOnScreen\", (self, orig) => {\n  const dark = !safely(screenOn); if (waiting && dark && !showing && !covered) safely(() => { if (on && manager().isUILocked()) cover(); });\n  orig(); if (waiting) { if (dark || showing || covered) lit(); else waiting = null; }\n});\nhook(\"SBNCScreenController\", \"pocketStateManager:didUpdateState:\", (self, orig, source, state) => { orig(source, state); pocket = state; });\nhook(\"UIControl\", \"beginTrackingWithTouch:withEvent:\", (self, orig) => { orig(); if (showing && ui && self.isEqual_(ui.box)) after(0.02, () => safely(leave)); });       // (no return: Apple's own answer is passed on)\nhook(\"SBLockScreenManager\", \"backlightController:didTransitionToBacklightState:source:\", (self, orig, l, state, source) => { orig(l, state, source); if (showing && !l.screenIsOn()) after(0.02, () => safely(() => { if (!screenOn()) end(); })); });\n\nonPrefs(() => safely(() => { end(); ui = null; }));\nonSwitch(state => { on = !!state; waiting = null; safely(() => { end(); ui = null; }); });\nlog(\"ShortLook Reborn 1.1: start on\", device.model, \"iOS\", device.system);\n"
+}

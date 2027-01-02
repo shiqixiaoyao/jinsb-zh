@@ -1,0 +1,363 @@
+{
+ "id": "com.leguan.jinsb.edgequickpanel",
+ "name": "侧边全能效率面板",
+ "version": "1.5.0",
+ "author": "樂樂觀",
+ "description": "新增按名字打开 App（如填「微信」或 app:QQ）自动显示真实 App 图标，以及底部「最近使用的 App」真实图标栏；完整保留 DIY 布局、实时高亮、26+ 功能与 shortcut:快捷指令名。",
+ "section": "手势",
+ "only": "bar",
+ "prefs": [
+  {
+   "kind": "note",
+   "title": "── 把手与界面 ──"
+  },
+  {
+   "key": "side",
+   "title": "把手贴靠侧",
+   "kind": "choice",
+   "options": [
+    "右侧",
+    "左侧"
+   ],
+   "default": "右侧"
+  },
+  {
+   "key": "showHandle",
+   "title": "显示把手（关闭则只剩透明触摸区）",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "shrink",
+   "title": "5 秒不用自动缩回边缘",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "haptics",
+   "title": "触感反馈",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "opacity",
+   "title": "把手不透明度",
+   "kind": "slider",
+   "min": 0.2,
+   "max": 1.0,
+   "step": 0.05,
+   "default": 0.85
+  },
+  {
+   "kind": "note",
+   "title": "── 最近使用的 App 图标栏 ──"
+  },
+  {
+   "key": "showRecents",
+   "title": "在底部显示「最近使用的 App」",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "recentCount",
+   "title": "显示的最近 App 数量",
+   "kind": "slider",
+   "min": 3,
+   "max": 6,
+   "step": 1,
+   "default": 4
+  },
+  {
+   "kind": "note",
+   "title": "── DIY 布局 ──"
+  },
+  {
+   "key": "panelTitle",
+   "title": "面板标题（留空 = 隐藏）",
+   "kind": "text",
+   "default": "效率面板"
+  },
+  {
+   "key": "columns",
+   "title": "每行按钮数",
+   "kind": "choice",
+   "options": [
+    "3",
+    "4",
+    "5"
+   ],
+   "default": "4"
+  },
+  {
+   "key": "panelWidth",
+   "title": "面板宽度",
+   "kind": "slider",
+   "min": 220,
+   "max": 350,
+   "step": 10,
+   "default": 290
+  },
+  {
+   "key": "tileHeight",
+   "title": "按钮高度",
+   "kind": "slider",
+   "min": 46,
+   "max": 72,
+   "step": 2,
+   "default": 58
+  },
+  {
+   "key": "cornerRadius",
+   "title": "面板圆角",
+   "kind": "slider",
+   "min": 14,
+   "max": 34,
+   "step": 2,
+   "default": 24
+  },
+  {
+   "key": "accentColor",
+   "title": "开启时高亮颜色",
+   "kind": "choice",
+   "options": [
+    "蓝色",
+    "紫色",
+    "绿色",
+    "橙色",
+    "粉色",
+    "青色"
+   ],
+   "default": "蓝色"
+  },
+  {
+   "key": "customOrder",
+   "title": "DIY 按钮顺序（ID 以逗号分隔，留空 = 默认）",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "kind": "note",
+   "title": "可用 ID：开关 dark/lowpower/flash/rotate/dnd/airplane/wifi/bt/silent/awake · 动作 killbg/shot/cc/nc/switcher/lock/spotlight/siri/power/volup/voldown/briup/bridown/play/next/prev · 自定义 q1/q2/q3/q4/q5"
+  },
+  {
+   "kind": "note",
+   "title": "── 5 个自定义项 / 按名打开 App / 快捷指令 ──"
+  },
+  {
+   "key": "q1Label",
+   "title": "q1 名称（留空 = 自动用 App 名）",
+   "kind": "text",
+   "default": "设置"
+  },
+  {
+   "key": "q1Target",
+   "title": "q1 目标",
+   "kind": "text",
+   "default": "com.apple.Preferences"
+  },
+  {
+   "key": "q2Label",
+   "title": "q2 名称（留空 = 自动用 App 名）",
+   "kind": "text",
+   "default": "相机"
+  },
+  {
+   "key": "q2Target",
+   "title": "q2 目标",
+   "kind": "text",
+   "default": "com.apple.camera"
+  },
+  {
+   "key": "q3Label",
+   "title": "q3 名称（留空 = 自动用 App 名）",
+   "kind": "text",
+   "default": "快捷指令"
+  },
+  {
+   "key": "q3Target",
+   "title": "q3 目标",
+   "kind": "text",
+   "default": "shortcuts://"
+  },
+  {
+   "key": "q4Label",
+   "title": "q4 名称（留空 = 自动用 App 名）",
+   "kind": "text",
+   "default": "跑指令示例"
+  },
+  {
+   "key": "q4Target",
+   "title": "q4 目标（填 shortcut:名称）",
+   "kind": "text",
+   "default": "shortcut:新建备忘录"
+  },
+  {
+   "key": "q5Label",
+   "title": "q5 名称（留空 = 自动用 App 名）",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "q5Target",
+   "title": "q5 目标（填 WeChat/app:QQ/Bundle ID）",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "kind": "note",
+   "title": "目标填法：① WeChat 或 app:QQ（自动匹配已装 App 并显示真实图标）② com.xxx.xxx（按 Bundle ID 打开并显示真实图标）③ shortcut:指令名（一触运行快捷指令）④ https:// 或 app://（打开链接）。更新后请上滑关闭 jinsb 再打开并点 Inject。"
+  },
+  {
+   "key": "lang",
+   "title": "界面语言 / Language",
+   "kind": "choice",
+   "options": [
+    "Auto",
+    "中文",
+    "English"
+   ],
+   "default": "Auto"
+  },
+  {
+   "key": "showSliders",
+   "title": "显示亮度与音量滑块 / Brightness & Volume Sliders",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "showSliderPct",
+   "title": "滑块显示实时百分比 / Slider Percentage",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "showBattery",
+   "title": "显示顶部实时电量 / Battery Indicator",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "iconOnly",
+   "title": "极简纯图标模式（隐藏文字）/ Icon-Only Mode",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "useTabs",
+   "title": "多页签分类切换 / Category Tabs",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "showResetBtn",
+   "title": "顶部显示一键重置按钮 / Reset Layout Button",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "enableDoubleTap",
+   "title": "启用把手双击动作 / Handle Double-Tap",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "doubleTapAction",
+   "title": "双击把手动作 / Double-Tap Action",
+   "kind": "choice",
+   "options": [
+    "锁屏",
+    "截屏",
+    "手电筒",
+    "清后台",
+    "控制中心"
+   ],
+   "default": "锁屏"
+  },
+  {
+   "key": "enableLongPress",
+   "title": "启用把手长按动作 / Handle Long-Press",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "longPressAction",
+   "title": "长按把手动作 / Long-Press Action",
+   "kind": "choice",
+   "options": [
+    "截屏",
+    "手电筒",
+    "锁屏",
+    "清后台",
+    "控制中心"
+   ],
+   "default": "截屏"
+  },
+  {
+   "key": "enableAutoHide",
+   "title": "指定 App 自动隐藏把手 / Auto-Hide in Apps",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "hideApps",
+   "title": "自动隐藏名单（逗号分隔 App 名或 Bundle ID）",
+   "kind": "text",
+   "default": "com.apple.camera"
+  },
+  {
+   "key": "panelPosition",
+   "title": "面板弹出位置 / Panel Position",
+   "kind": "choice",
+   "options": [
+    "把手处",
+    "居中",
+    "底部"
+   ],
+   "default": "把手处"
+  },
+  {
+   "key": "panelAnim",
+   "title": "弹出动画速度 / Animation Speed",
+   "kind": "choice",
+   "options": [
+    "流畅",
+    "快速",
+    "无动画"
+   ],
+   "default": "流畅"
+  },
+  {
+   "key": "panelTheme",
+   "title": "面板主题 / Panel Theme",
+   "kind": "choice",
+   "options": [
+    "玻璃",
+    "深色",
+    "浅色"
+   ],
+   "default": "玻璃"
+  },
+  {
+   "key": "handleColor",
+   "title": "把手配色 / Handle Color",
+   "kind": "choice",
+   "options": [
+    "玻璃",
+    "主题色",
+    "白色",
+    "灰色"
+   ],
+   "default": "玻璃"
+  },
+  {
+   "key": "handleHeight",
+   "title": "把手高度 / Handle Height",
+   "kind": "slider",
+   "min": 28,
+   "max": 90,
+   "step": 2,
+   "default": 38
+  }
+ ],
+ "script": "// 汉化：choice 中文新值映射回脚本逻辑值，旧值直通（双值兼容）\ntry{var __zhO=pref;pref=function(k){var v=__zhO(k);var m={\"side\": {\"右侧\": \"Right\", \"左侧\": \"Left\"}, \"accentColor\": {\"蓝色\": \"Blue\", \"紫色\": \"Purple\", \"绿色\": \"Green\", \"橙色\": \"Orange\", \"粉色\": \"Pink\", \"青色\": \"Teal\"}, \"doubleTapAction\": {\"锁屏\": \"lock\", \"截屏\": \"shot\", \"手电筒\": \"flash\", \"清后台\": \"killbg\", \"控制中心\": \"cc\"}, \"longPressAction\": {\"截屏\": \"shot\", \"手电筒\": \"flash\", \"锁屏\": \"lock\", \"清后台\": \"killbg\", \"控制中心\": \"cc\"}, \"panelPosition\": {\"把手处\": \"Handle\", \"居中\": \"Center\", \"底部\": \"Bottom\"}, \"panelAnim\": {\"流畅\": \"Smooth\", \"快速\": \"Fast\", \"无动画\": \"None\"}, \"panelTheme\": {\"玻璃\": \"Glass\", \"深色\": \"Dark\", \"浅色\": \"Light\"}, \"handleColor\": {\"玻璃\": \"Glass\", \"主题色\": \"Accent\", \"白色\": \"White\", \"灰色\": \"Gray\"}};return (m[k]&&m[k][v]!==undefined)?m[k][v]:v;};}catch(e){}\n// EdgeQuickPanel v1.2.0 for jinsb (iOS 27)\n// DIY frosted-glass edge handle & quick control panel in SpringBoard.\n// Features: custom grid layout (columns/width/tileHeight/radius/accent/order),\n// live toggle highlight state, 26+ built-in actions, direct Shortcuts runner (`shortcut:Name`),\n// smart App launching by display name or Bundle ID with real cached App icons,\n// and a bottom \"Recent Apps\" quick icon dock (respecting Face ID hidden apps).\n// Zero ObjC blocks (uses SBFloatingDockController target/action + UIView beginAnimations).\n\nconst TAG = \"[EdgeQuickPanel]\";\nconst VERSION = \"1.5.0\";\n\nconst TAB_KEYS = [\"all\", \"toggles\", \"actions\", \"apps\"];\nconst TOGGLE_IDS = new Set([\"wifi\", \"bt\", \"dark\", \"lowpower\", \"flash\", \"rotate\", \"dnd\", \"silent\", \"airplane\", \"awake\"]);\nconst ACTION_IDS = new Set([\"killbg\", \"shot\", \"cc\", \"nc\", \"switcher\", \"lock\", \"spotlight\", \"siri\", \"power\", \"volup\", \"voldown\", \"briup\", \"bridown\", \"play\", \"next\", \"prev\"]);\nconst APP_IDS = new Set([\"q1\", \"q2\", \"q3\", \"q4\", \"q5\"]);\nlet currentTab = \"all\";\nlet autoHidden = false;\n\nfunction isEn() {\n  const opt = String(pref(\"lang\") || \"Auto\").trim();\n  if (opt === \"English\") return true;\n  if (opt === \"中文\") return false;\n  try {\n    const langs = cls(\"NSLocale\").preferredLanguages();\n    if (langs && has(langs, \"count\") && Number(send(langs, \"count\")) > 0) {\n      const first = String(send(langs, \"objectAtIndex:\", 0) || \"\").toLowerCase();\n      return !first.startsWith(\"zh\");\n    }\n  } catch (e) {}\n  return false;\n}\n\nconst I18N_EN = {\n  dark: \"Dark Mode\", lowpower: \"Low Power\", flash: \"Flashlight\", rotate: \"Rot. Lock\",\n  dnd: \"DND\", airplane: \"Airplane\", wifi: \"Wi-Fi\", bt: \"Bluetooth\",\n  silent: \"Silent\", awake: \"Keep Awake\", killbg: \"Kill Apps\", shot: \"Screenshot\",\n  cc: \"Control\", nc: \"Alerts\", switcher: \"Switcher\", lock: \"Lock\",\n  spotlight: \"Search\", siri: \"Siri\", power: \"Power\",\n  volup: \"Vol +\", voldown: \"Vol -\", briup: \"Bri +\", bridown: \"Bri -\",\n  play: \"Play/Pause\", next: \"Next\", prev: \"Prev\",\n  panelTitle: \"Quick Panel\", recentTitle: \"Recent Apps\",\n  tab_all: \"All\", tab_toggles: \"Toggles\", tab_actions: \"Actions\", tab_apps: \"Apps\",\n  q1: \"Settings\", q2: \"Camera\", q3: \"Shortcuts\", q4: \"Shortcut 4\", q5: \"App 5\",\n};\n\nconst TAB_LABELS_ZH = { all: \"全部\", toggles: \"开关\", actions: \"动作\", apps: \"应用\" };\n\nfunction tabLabel(k) {\n  return isEn() ? (I18N_EN[\"tab_\" + k] || k) : (TAB_LABELS_ZH[k] || k);\n}\n\nfunction handleHeightVal() {\n  return clamp(Number(pref(\"handleHeight\")) || 38, 28, 90);\n}\n\nfunction themeColors() {\n  const th = String(pref(\"panelTheme\") || \"Glass\");\n  if (th === \"Dark\") {\n    return {\n      dark: true,\n      cardBg: color(\"blackColor\").call(\"colorWithAlphaComponent:\", 0.94),\n      tileBg: color(\"whiteColor\").call(\"colorWithAlphaComponent:\", 0.12),\n      fg: color(\"whiteColor\"),\n      sub: color(\"whiteColor\").call(\"colorWithAlphaComponent:\", 0.65),\n      sep: color(\"whiteColor\").call(\"colorWithAlphaComponent:\", 0.14),\n      track: color(\"whiteColor\").call(\"colorWithAlphaComponent:\", 0.18),\n      showBlur: false,\n    };\n  }\n  if (th === \"Light\") {\n    return {\n      dark: false,\n      cardBg: color(\"whiteColor\").call(\"colorWithAlphaComponent:\", 0.96),\n      tileBg: color(\"blackColor\").call(\"colorWithAlphaComponent:\", 0.06),\n      fg: color(\"blackColor\"),\n      sub: color(\"blackColor\").call(\"colorWithAlphaComponent:\", 0.55),\n      sep: color(\"blackColor\").call(\"colorWithAlphaComponent:\", 0.12),\n      track: color(\"blackColor\").call(\"colorWithAlphaComponent:\", 0.1),\n      showBlur: false,\n    };\n  }\n  return {\n    dark: null,\n    cardBg: color(\"clearColor\"),\n    tileBg: color(\"tertiarySystemFillColor\"),\n    fg: color(\"labelColor\"),\n    sub: color(\"secondaryLabelColor\"),\n    sep: color(\"separatorColor\"),\n    track: color(\"tertiarySystemFillColor\"),\n    showBlur: true,\n  };\n}\n\nfunction readBattery() {\n  try {\n    const dev = cls(\"UIDevice\").currentDevice();\n    send(dev, \"setBatteryMonitoringEnabled:\", true);\n    const lvl = Number(send(dev, \"batteryLevel\"));\n    const st = Number(send(dev, \"batteryState\")); // 2 charging, 3 full\n    const pct = lvl >= 0 ? Math.round(lvl * 100) : -1;\n    return { pct, charging: st === 2 || st === 3 };\n  } catch (e) {\n    return { pct: -1, charging: false };\n  }\n}\n\nfunction getCurrentBrightness() {\n  try { return clamp(Number(cls(\"UIScreen\").mainScreen().brightness()), 0, 1); } catch (e) { return 0.5; }\n}\nfunction setBrightnessLevel(v) {\n  const c = cls(\"BrightnessSystemClient\");\n  if (!c) return;\n  const level = clamp(v, 0, 1);\n  send(kept.brightness = kept.brightness || c.new(), \"setProperty:forKey:\", level, \"DisplayBrightness\");\n}\nfunction getCurrentVolume() {\n  try {\n    const vc = send(sb(), \"volumeControl\");\n    if (vc && has(vc, \"_effectiveVolume\")) return clamp(Number(send(vc, \"_effectiveVolume\")), 0, 1);\n    const av = shared(\"AVSystemController\", \"sharedAVSystemController\");\n    if (av && has(av, \"volumeCategoryForAudioCategory:\")) return 0.5;\n  } catch (e) {}\n  return 0.5;\n}\nfunction setVolumeLevel(v) {\n  const level = clamp(v, 0, 1);\n  try {\n    const vc = send(sb(), \"volumeControl\");\n    if (vc && has(vc, \"_setMediaVolume:\")) { send(vc, \"_setMediaVolume:\", level); return; }\n    if (vc && has(vc, \"setActiveCategoryVolume:\")) { send(vc, \"setActiveCategoryVolume:\", level); return; }\n    const av = shared(\"AVSystemController\", \"sharedAVSystemController\");\n    if (av && has(av, \"setVolumeTo:forCategory:\")) { send(av, \"setVolumeTo:forCategory:\", level, \"Audio/Video\"); }\n  } catch (e) {}\n}\n\nfunction applyHandleTheme() {\n  if (!ui) return;\n  const mode = String(pref(\"handleColor\") || \"Glass\");\n  if (mode === \"Accent\") {\n    ui.blur.setHidden_(true);\n    ui.handle.setBackgroundColor_(accentUIColor().call(\"colorWithAlphaComponent:\", 0.92));\n    ui.icon.setTintColor_(color(\"whiteColor\"));\n  } else if (mode === \"White\") {\n    ui.blur.setHidden_(true);\n    ui.handle.setBackgroundColor_(color(\"whiteColor\").call(\"colorWithAlphaComponent:\", 0.9));\n    ui.icon.setTintColor_(color(\"blackColor\"));\n  } else if (mode === \"Gray\") {\n    ui.blur.setHidden_(true);\n    ui.handle.setBackgroundColor_(color(\"systemGrayColor\").call(\"colorWithAlphaComponent:\", 0.85));\n    ui.icon.setTintColor_(color(\"whiteColor\"));\n  } else {\n    ui.blur.setHidden_(false);\n    ui.handle.setBackgroundColor_(color(\"clearColor\"));\n    ui.icon.setTintColor_(color(\"labelColor\"));\n  }\n}\n\nconst DEFAULT_ZH_TO_EN = {\n  \"效率面板\": \"Quick Panel\",\n  \"设置\": \"Settings\",\n  \"相机\": \"Camera\",\n  \"快捷指令\": \"Shortcuts\",\n  \"跑指令示例\": \"Run Shortcut\",\n};\n\nfunction labelForDef(id, def) {\n  if (isEn() && I18N_EN[id]) return I18N_EN[id];\n  return def.title || def.fallback || id;\n}\n\nfunction localizedCustomLabel(rawLabel) {\n  if (isEn() && DEFAULT_ZH_TO_EN[rawLabel]) return DEFAULT_ZH_TO_EN[rawLabel];\n  return rawLabel;\n}\nconst TARGET = \"SBFloatingDockController\";\nconst ACTION = \"handlePresentFloatingDockHoverGesture:\";\nconst PREFIX = \"eqp.\";\nconst HANDLE_W = 54, HANDLE_H = 38, OFF_X = 22, NUB_X = 16;\nconst TAG_BASE = 7100;\n\nconst make = name => cls(name).alloc();\nconst color = name => cls(\"UIColor\").call(name);\nconst sb = () => cls(\"UIApplication\").sharedApplication();\nconst has = (obj, sel) => { try { return !!obj && !!obj.call(\"respondsToSelector:\", sel); } catch (e) { return false; } };\nconst send = (obj, sel, ...args) => { try { return has(obj, sel) ? obj.call(sel, ...args) : null; } catch (e) { return null; } };\nconst shared = (name, acc) => {\n  const c = cls(name);\n  return has(c, acc || \"sharedInstance\") ? send(c, acc || \"sharedInstance\") : null;\n};\nconst clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);\nconst isRight = () => pref(\"side\") !== \"Left\";\n\nfunction onScene(accessor) {\n  const app = sb();\n  const scene = send(app, \"activeDisplayWindowScene\") || send(app, \"embeddedDisplayWindowScene\");\n  return has(scene, accessor) ? send(scene, accessor) : null;\n}\n\nfunction animate(seconds, change) {\n  const v = cls(\"UIView\");\n  v.call(\"beginAnimations:context:\", null, null);\n  try {\n    v.setAnimationDuration_(seconds);\n    v.setAnimationCurve_(2);\n    v.setAnimationBeginsFromCurrentState_(true);\n    change();\n  } finally {\n    v.call(\"commitAnimations\");\n  }\n}\n\nlet on = true, locked = false, landscape = false, isOpen = false, nubbed = false;\nlet W = 0, H = 0, handleY = 0, idleId = 0, dragStartY = 0;\nlet panelW = 290, panelH = 320;\nlet ui = null, state = null;\nconst kept = {};\nconst buttons = [];\n\n// ---- Installed apps & icon cache ----\nlet appCache = null;\nlet appCount = -1;\nlet hiddenIds = [];\nconst iconCache = new Map();\n\nfunction readHiddenIds() {\n  try {\n    const k = cls(\"APApplication\");\n    if (!k) { hiddenIds = []; return; }\n    const found = send(k, \"hiddenAppBundleIdentifiers\");\n    const arr = Array.isArray(found) ? found : (found && has(found, \"allObjects\") ? found.allObjects() : []);\n    hiddenIds = Array.isArray(arr) ? arr.map(String) : [];\n  } catch (e) {\n    hiddenIds = [];\n  }\n}\n\nfunction ensureAppsLoaded() {\n  try {\n    const ctrl = shared(\"SBApplicationController\");\n    if (!ctrl) return [];\n    const cnt = Number(send(ctrl, \"valueForKeyPath:\", \"allInstalledApplications.@count\")) || 0;\n    if (appCache && cnt === appCount) return appCache;\n    const ids = send(ctrl, \"valueForKeyPath:\", \"allInstalledApplications.bundleIdentifier\");\n    const names = send(ctrl, \"valueForKeyPath:\", \"allInstalledApplications.displayName\");\n    const off = send(ctrl, \"valueForKeyPath:\", \"allInstalledApplications.hasHiddenTag\");\n    if (!Array.isArray(ids) || !Array.isArray(names) || ids.length !== names.length) return appCache || [];\n    appCache = ids.map((id, i) => ({\n      id: typeof id === \"string\" ? id : \"\",\n      name: typeof names[i] === \"string\" ? names[i] : \"\",\n      hiddenTag: Array.isArray(off) ? !!off[i] : false,\n    })).filter(a => a.id && a.name && !a.hiddenTag);\n    appCount = cnt;\n    return appCache;\n  } catch (e) {\n    return appCache || [];\n  }\n}\n\nfunction appIconFor(bundleId) {\n  if (!bundleId) return null;\n  if (iconCache.has(bundleId)) return iconCache.get(bundleId);\n  try {\n    const img = cls(\"UIImage\").call(\"_applicationIconImageForBundleIdentifier:format:scale:\", bundleId, 2, device.scale || 3);\n    if (img) iconCache.set(bundleId, img);\n    return img || null;\n  } catch (e) {\n    return null;\n  }\n}\n\nfunction findAppByQuery(query) {\n  const q = String(query || \"\").trim();\n  if (!q) return null;\n  const list = ensureAppsLoaded();\n  if (!list.length) return null;\n  const ql = q.toLowerCase();\n\n  // Exact bundle ID match\n  let hit = list.find(a => a.id.toLowerCase() === ql);\n  if (hit) return hit;\n  // Exact display name match\n  hit = list.find(a => a.name.toLowerCase() === ql);\n  if (hit) return hit;\n  // Prefix match\n  hit = list.find(a => a.name.toLowerCase().startsWith(ql));\n  if (hit) return hit;\n  // Substring match\n  hit = list.find(a => a.name.toLowerCase().includes(ql));\n  return hit || null;\n}\n\nfunction getRecentApps(limit) {\n  try {\n    readHiddenIds();\n    const list = ensureAppsLoaded();\n    const byId = new Map(list.map(a => [a.id, a]));\n    const switcher = shared(\"SBMainSwitcherControllerCoordinator\");\n    let layouts = send(switcher, \"recentAppLayouts\");\n    if (!Array.isArray(layouts)) {\n      if (layouts && has(layouts, \"count\")) {\n        const tmp = [];\n        for (let i = 0, n = layouts.count(); i < n; i++) tmp.push(layouts.call(\"objectAtIndex:\", i));\n        layouts = tmp;\n      } else {\n        layouts = [];\n      }\n    }\n    const found = [];\n    const seen = new Set();\n    for (const layout of layouts) {\n      if (found.length >= limit) break;\n      const items = send(layout, \"allItems\");\n      if (!items) continue;\n      let arr = Array.isArray(items) ? items : [];\n      if (!Array.isArray(items) && has(items, \"count\")) {\n        for (let i = 0, n = items.count(); i < n; i++) arr.push(items.call(\"objectAtIndex:\", i));\n      }\n      const item = arr.find(it => has(it, \"bundleIdentifier\"));\n      if (!item) continue;\n      const bid = String(send(item, \"bundleIdentifier\") || \"\");\n      if (!bid || seen.has(bid) || hiddenIds.includes(bid)) continue;\n      seen.add(bid);\n      const info = byId.get(bid);\n      if (info) found.push(info);\n    }\n    return found;\n  } catch (e) {\n    return [];\n  }\n}\n\nfunction resolveTarget(raw) {\n  const target = String(raw || \"\").trim();\n  if (!target) return { kind: \"empty\" };\n  const lower = target.toLowerCase();\n\n  // Shortcut: `shortcut:名字` or `shortcuts:名字`\n  if (lower.startsWith(\"shortcut:\") || lower.startsWith(\"shortcuts:\")) {\n    const colon = target.indexOf(\":\");\n    const name = target.slice(colon + 1).trim();\n    return { kind: \"shortcut\", name, url: name ? \"shortcuts://run-shortcut?name=\" + encodeURIComponent(name) : \"shortcuts://\" };\n  }\n\n  // URL scheme or web URL\n  if (target.includes(\"://\")) {\n    return { kind: \"url\", url: target };\n  }\n\n  // Explicit `app:微信` prefix\n  if (lower.startsWith(\"app:\")) {\n    const q = target.slice(4).trim();\n    const hit = findAppByQuery(q);\n    if (hit) return { kind: \"app\", bundleId: hit.id, name: hit.name };\n    return { kind: \"app\", bundleId: q, name: q };\n  }\n\n  // Looks like a Bundle ID (contains dot and ASCII only)\n  if (/^[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+$/.test(target)) {\n    const hit = findAppByQuery(target);\n    return { kind: \"app\", bundleId: target, name: hit ? hit.name : \"\" };\n  }\n\n  // Otherwise treat as App display name lookup (e.g. 微信 / QQ / 支付宝)\n  const hit = findAppByQuery(target);\n  if (hit) return { kind: \"app\", bundleId: hit.id, name: hit.name };\n\n  return { kind: \"unknown\", raw: target };\n}\n\nfunction launchApp(bundleId) {\n  if (!bundleId) return;\n  send(sb(), \"launchApplicationWithIdentifier:suspended:\", bundleId, false);\n}\n\nfunction openTarget(raw) {\n  const res = resolveTarget(raw);\n  if (res.kind === \"shortcut\") {\n    log(TAG, \"运行快捷指令:\", res.name || \"(列表)\");\n    const url = cls(\"NSURL\").call(\"URLWithString:\", res.url);\n    if (url) send(sb(), \"openURL:options:completionHandler:\", url, {}, null);\n  } else if (res.kind === \"url\") {\n    const url = cls(\"NSURL\").call(\"URLWithString:\", res.url);\n    if (url) send(sb(), \"openURL:options:completionHandler:\", url, {}, null);\n  } else if (res.kind === \"app\") {\n    log(TAG, \"打开 App:\", res.name || res.bundleId);\n    launchApp(res.bundleId);\n  } else if (res.kind === \"unknown\") {\n    log(TAG, \"未找到匹配 App 或链接:\", res.raw);\n  }\n}\n\nfunction accentUIColor() {\n  const map = {\n    Blue: \"systemBlueColor\",\n    Purple: \"systemPurpleColor\",\n    Green: \"systemGreenColor\",\n    Orange: \"systemOrangeColor\",\n    Pink: \"systemPinkColor\",\n    Teal: \"systemTealColor\",\n  };\n  return color(map[String(pref(\"accentColor\") || \"Blue\")] || \"systemBlueColor\");\n}\n\nfunction tick() {\n  if (pref(\"haptics\") && ui && ui.haptic) {\n    try { ui.haptic.impactOccurred(); } catch (e) {}\n  }\n}\n\n// ---- System toggles & actions ----\nfunction toggleDarkMode() {\n  const c = cls(\"UISUserInterfaceStyleMode\");\n  if (!c) return;\n  const mode = kept.style = kept.style || c.call(\"alloc\").call(\"initWithDelegate:\", null);\n  const dark = cls(\"UIScreen\").mainScreen().traitCollection().userInterfaceStyle() === 2;\n  send(mode, \"setModeValue:\", dark ? 1 : 2);\n}\nconst isDark = () => { try { return cls(\"UIScreen\").mainScreen().traitCollection().userInterfaceStyle() === 2; } catch (e) { return false; } };\n\nfunction toggleLowPower() {\n  const p = shared(\"_PMLowPowerMode\");\n  if (p) send(p, \"setPowerMode:fromSource:\", p.getPowerMode() ? 0 : 1, \"Settings\");\n}\nconst isLowPower = () => { try { const p = shared(\"_PMLowPowerMode\"); return !!(p && p.getPowerMode()); } catch (e) { return false; } };\n\nfunction toggleFlashlight() {\n  const light = shared(\"SBUIFlashlightController\");\n  if (!has(light, \"setLevel:\")) return;\n  if (light.level() > 0) {\n    light.call(\"setLevel:\", 0);\n    send(light, \"coolDown\");\n  } else {\n    send(light, \"warmUp\");\n    const lvl = Math.min(4, Math.max(1, Number(send(light, \"_loadFlashlightLevel\")) || 2));\n    light.call(\"setLevel:\", lvl);\n  }\n}\nconst isFlashOn = () => { try { const l = shared(\"SBUIFlashlightController\"); return !!(l && l.level() > 0); } catch (e) { return false; } };\n\nfunction toggleRotationLock() {\n  const lock = shared(\"SBOrientationLockManager\");\n  if (lock) lock.isUserLocked() ? lock.unlock() : lock.call(\"lock\");\n}\nconst isRotateLocked = () => { try { const l = shared(\"SBOrientationLockManager\"); return !!(l && l.isUserLocked()); } catch (e) { return false; } };\n\nfunction getDNDService() {\n  const c = cls(\"DNDModeAssertionService\");\n  if (!c) return null;\n  return kept.dnd = kept.dnd || c.call(\"serviceForClientIdentifier:\", \"com.apple.donotdisturb.control-center.module\");\n}\nfunction toggleDND() {\n  const dnd = getDNDService(), details = cls(\"DNDModeAssertionDetails\");\n  if (!dnd || !details) return;\n  if (send(dnd, \"activeModeAssertionWithError:\", 0)) {\n    send(dnd, \"invalidateAllActiveModeAssertionsWithError:\", 0);\n    return;\n  }\n  const d = send(details, \"userRequestedAssertionDetailsWithIdentifier:modeIdentifier:lifetime:\",\n    \"com.apple.control-center.manual-toggle\", \"com.apple.donotdisturb.mode.default\", null);\n  send(dnd, \"takeModeAssertionWithDetails:error:\", d, 0);\n}\nconst isDNDOn = () => { try { const d = getDNDService(); return !!(d && send(d, \"activeModeAssertionWithError:\", 0)); } catch (e) { return false; } };\n\nfunction toggleAirplane() {\n  const a = send(sb(), \"airplaneModeController\");\n  if (a) send(a, \"setInAirplaneMode:\", !a.isInAirplaneMode());\n}\nconst isAirplaneOn = () => { try { const a = send(sb(), \"airplaneModeController\"); return !!(a && a.isInAirplaneMode()); } catch (e) { return false; } };\n\nfunction toggleWiFi() {\n  const w = send(sb(), \"wifiManager\");\n  if (w) send(w, \"setWiFiEnabled:\", !w.wiFiEnabled());\n}\nconst isWiFiOn = () => { try { const w = send(sb(), \"wifiManager\"); return !!(w && w.wiFiEnabled()); } catch (e) { return false; } };\n\nfunction toggleBT() {\n  const b = shared(\"BluetoothManager\");\n  if (b) send(b, \"setEnabled:\", !b.enabled());\n}\nconst isBTOn = () => { try { const b = shared(\"BluetoothManager\"); return !!(b && b.enabled()); } catch (e) { return false; } };\n\nfunction toggleSilent() {\n  const ringer = send(sb(), \"ringerControl\");\n  if (!ringer) return;\n  const muted = !!Number(send(ringer, \"valueForKey:\", \"_ringerMuted\"));\n  send(ringer, \"setRingerMuted:withFeedback:reason:clientType:\", !muted, true, \"EdgeQuickPanel\", 1);\n}\nconst isSilentOn = () => { try { const r = send(sb(), \"ringerControl\"); return !!(r && Number(send(r, \"valueForKey:\", \"_ringerMuted\"))); } catch (e) { return false; } };\n\nfunction toggleAwake() {\n  if (kept.awake) {\n    send(kept.awake, \"invalidate\");\n    kept.awake = null;\n    return;\n  }\n  const coord = send(sb(), \"idleTimerGlobalCoordinator\");\n  kept.awake = send(coord, \"acquireIdleTimerDisableAssertionForReason:\", \"EdgeQuickPanel\");\n  if (kept.awake) whenGone(kept.awake, \"invalidate\", 0);\n}\nconst isAwakeOn = () => !!kept.awake;\n\nfunction stepVolume(up) { send(send(sb(), \"volumeControl\"), \"changeVolumeByDelta:\", (up ? 1 : -1) / 16); }\nfunction stepBrightness(step) {\n  const c = cls(\"BrightnessSystemClient\");\n  if (!c) return;\n  const level = clamp(cls(\"UIScreen\").mainScreen().brightness() + step, 0, 1);\n  send(kept.brightness = kept.brightness || c.new(), \"setProperty:forKey:\", level, \"DisplayBrightness\");\n}\n\nfunction closeBackgroundApps() {\n  const switcher = shared(\"SBMainSwitcherControllerCoordinator\");\n  const list = send(switcher, \"recentAppLayouts\");\n  const media = shared(\"SBMediaController\");\n  const playing = send(media, \"nowPlayingApplication\");\n  const keepId = playing ? playing.bundleIdentifier() : null;\n  const each = (a, f) => {\n    if (Array.isArray(a)) a.forEach(f);\n    else if (a && has(a, \"count\")) for (let i = 0, n = a.count(); i < n; i++) f(a.call(\"objectAtIndex:\", i));\n  };\n  const ids = new Set();\n  each(list, layout => each(send(layout, \"allItems\"), item => {\n    const id = send(item, \"bundleIdentifier\");\n    if (id && id !== keepId) ids.add(id);\n  }));\n  ids.forEach(id => send(switcher, \"_deleteAppLayoutsMatchingBundleIdentifier:\", id));\n  log(TAG, `已清理后台 ${ids.size} 个 App`);\n}\n\nfunction openControlCenter() {\n  const cc = onScene(\"controlCenterController\");\n  if (!cc) return;\n  if (send(cc, \"isPresented\")) send(cc, \"dismissAnimated:\", true);\n  else send(cc, \"presentAnimated:\", true);\n}\n\nfunction openNotificationCenter() {\n  send(shared(\"SBCoverSheetPresentationManager\", \"sharedInstanceForMainDisplay\"),\n    \"setCoverSheetPresented:animated:withCompletion:\", true, true, null);\n}\n\nfunction activateSiri() {\n  const c = cls(\"SiriSimpleActivationSource\");\n  if (!c) return;\n  const source = c.new();\n  after(0.4, () => send(source, \"activateFromSource:\", 1));\n}\n\nconst REGISTRY = {\n  dark:      { title: \"深色\", icon: \"moon.fill\", fn: toggleDarkMode, active: isDark, keepOpen: true },\n  lowpower:  { title: \"低电量\", icon: \"battery.25percent\", fn: toggleLowPower, active: isLowPower, keepOpen: true },\n  flash:     { title: \"手电筒\", icon: \"flashlight.on.fill\", fn: toggleFlashlight, active: isFlashOn, keepOpen: true },\n  rotate:    { title: \"旋转锁\", icon: \"lock.rotation\", fn: toggleRotationLock, active: isRotateLocked, keepOpen: true },\n  dnd:       { title: \"勿扰\", icon: \"moon.zzz.fill\", fn: toggleDND, active: isDNDOn, keepOpen: true },\n  airplane:  { title: \"飞行\", icon: \"airplane\", fn: toggleAirplane, active: isAirplaneOn, keepOpen: true },\n  wifi:      { title: \"Wi-Fi\", icon: \"wifi\", fn: toggleWiFi, active: isWiFiOn, keepOpen: true },\n  bt:        { title: \"蓝牙\", icon: \"dot.radiowaves.left.and.right\", fn: toggleBT, active: isBTOn, keepOpen: true },\n  silent:    { title: \"静音\", icon: \"bell.slash.fill\", fn: toggleSilent, active: isSilentOn, keepOpen: true },\n  awake:     { title: \"常亮\", icon: \"sun.max.trianglebadge.exclamationmark.fill\", fn: toggleAwake, active: isAwakeOn, keepOpen: true },\n\n  killbg:    { title: \"清后台\", icon: \"xmark.square.fill\", fn: closeBackgroundApps },\n  shot:      { title: \"截屏\", icon: \"camera.viewfinder\", fn: () => after(0.28, () => send(sb(), \"takeScreenshot\")) },\n  cc:        { title: \"控制中心\", icon: \"switch.2\", fn: openControlCenter },\n  nc:        { title: \"通知中心\", icon: \"bell.badge.fill\", fn: openNotificationCenter },\n  switcher:  { title: \"多任务\", icon: \"square.on.square\", fn: () => send(onScene(\"switcherController\"), \"toggleMainSwitcherWithSource:animated:\", 1, true) },\n  lock:      { title: \"锁屏\", icon: \"lock.fill\", fn: () => send(sb(), \"_simulateLockButtonPress\") },\n  spotlight: { title: \"聚焦\", icon: \"magnifyingglass\", fn: () => send(sb(), \"_toggleSearch\") },\n  siri:      { title: \"Siri\", icon: \"waveform.circle.fill\", fn: activateSiri },\n  power:     { title: \"关机\", icon: \"power\", fn: () => send(shared(\"SBMainWorkspace\"), \"presentPowerDownTransientOverlay\") },\n\n  volup:     { title: \"音量+\", icon: \"speaker.plus.fill\", fn: () => stepVolume(true), keepOpen: true },\n  voldown:   { title: \"音量-\", icon: \"speaker.minus.fill\", fn: () => stepVolume(false), keepOpen: true },\n  briup:     { title: \"亮度+\", icon: \"sun.max.fill\", fn: () => stepBrightness(1 / 12), keepOpen: true },\n  bridown:   { title: \"亮度-\", icon: \"sun.min.fill\", fn: () => stepBrightness(-1 / 12), keepOpen: true },\n  play:      { title: \"播/停\", icon: \"playpause.fill\", fn: () => send(shared(\"SBMediaController\"), \"togglePlayPauseForEventSource:\", 0), keepOpen: true },\n  next:      { title: \"下一曲\", icon: \"forward.fill\", fn: () => send(shared(\"SBMediaController\"), \"changeTrack:eventSource:\", 1, 0), keepOpen: true },\n  prev:      { title: \"上一曲\", icon: \"backward.fill\", fn: () => send(shared(\"SBMediaController\"), \"changeTrack:eventSource:\", -1, 0), keepOpen: true },\n\n  q1: { custom: true, labelKey: \"q1Label\", targetKey: \"q1Target\", fallback: \"设置\", icon: \"gearshape.fill\" },\n  q2: { custom: true, labelKey: \"q2Label\", targetKey: \"q2Target\", fallback: \"相机\", icon: \"camera.fill\" },\n  q3: { custom: true, labelKey: \"q3Label\", targetKey: \"q3Target\", fallback: \"快捷指令\", icon: \"bolt.fill\" },\n  q4: { custom: true, labelKey: \"q4Label\", targetKey: \"q4Target\", fallback: \"指令4\", icon: \"sparkles\" },\n  q5: { custom: true, labelKey: \"q5Label\", targetKey: \"q5Target\", fallback: \"应用5\", icon: \"app.badge.fill\" },\n};\n\nconst DEFAULT_ORDER = [\n  \"wifi\", \"bt\", \"dark\", \"lowpower\",\n  \"flash\", \"rotate\", \"dnd\", \"silent\",\n  \"airplane\", \"awake\", \"killbg\", \"shot\",\n  \"volup\", \"voldown\", \"briup\", \"bridown\",\n  \"play\", \"next\", \"cc\", \"lock\",\n  \"q1\", \"q2\", \"q3\", \"q4\", \"q5\",\n];\n\nfunction resolveItemList() {\n  const raw = String(pref(\"customOrder\") || \"\").trim();\n  const ids = raw\n    ? raw.split(/[,，\\s;；]+/).map(s => s.trim().toLowerCase()).filter(id => REGISTRY[id])\n    : DEFAULT_ORDER;\n\n  const list = [];\n  for (const id of ids) {\n    const def = REGISTRY[id];\n    if (!def) continue;\n    if (def.custom) {\n      const target = String(pref(def.targetKey) || \"\").trim();\n      const label = String(pref(def.labelKey) || \"\").trim();\n      if (!target && !label) continue;\n      const res = resolveTarget(target);\n      const appImg = res.kind === \"app\" ? appIconFor(res.bundleId) : null;\n      const displayTitle = label\n        ? localizedCustomLabel(label)\n        : (res.kind === \"app\" && res.name ? res.name : (res.kind === \"shortcut\" && res.name ? res.name : labelForDef(id, def)));\n      list.push({\n        id,\n        title: displayTitle,\n        icon: res.kind === \"shortcut\" ? \"bolt.circle.fill\" : def.icon,\n        appImage: appImg,\n        targetKey: def.targetKey,\n      });\n    } else {\n      list.push({ id, ...def, title: labelForDef(id, def) });\n    }\n  }\n  return list.length ? list : DEFAULT_ORDER.filter(id => !REGISTRY[id].custom).map(id => ({ id, ...REGISTRY[id], title: labelForDef(id, REGISTRY[id]) }));\n}\n\nfunction makeLabel(text, size, weight, tint, frame) {\n  const l = make(\"UILabel\").initWithFrame_(frame);\n  l.setText_(text);\n  l.setFont_(cls(\"UIFont\").call(\"systemFontOfSize:weight:\", size, weight));\n  l.setTextColor_(tint);\n  l.setTextAlignment_(1);\n  return l;\n}\n\nfunction addGesture(kind, name, view) {\n  const g = make(kind).call(\"initWithTarget:action:\", ui.target, ACTION);\n  g.setName_(PREFIX + name);\n  view.addGestureRecognizer_(g);\n  return g;\n}\n\nfunction refreshActiveColors() {\n  const accent = accentUIColor();\n  const th = themeColors();\n  const white = color(\"whiteColor\");\n\n  for (const b of buttons) {\n    if (b.isRecent) continue;\n    const active = b.item.active ? !!b.item.active() : false;\n    b.view.setBackgroundColor_(active ? accent : th.tileBg);\n    if (b.img && !b.item.appImage) b.img.setTintColor_(active ? white : th.fg);\n    if (b.lbl) b.lbl.setTextColor_(active ? white : th.fg);\n  }\n}\n\nfunction updateSliderVisual(kind, ratio) {\n  const r = clamp(ratio, 0, 1);\n  const pctText = Math.round(r * 100) + \"%\";\n  if (kind === \"bri\" && ui && ui.briFill && ui.briTrack) {\n    const f = ui.briTrack.bounds();\n    ui.briFill.setFrame_([0, 0, Math.max(f[3], f[2] * r), f[3]]);\n    if (ui.briPct) ui.briPct.setText_(pctText);\n  } else if (kind === \"vol\" && ui && ui.volFill && ui.volTrack) {\n    const f = ui.volTrack.bounds();\n    ui.volFill.setFrame_([0, 0, Math.max(f[3], f[2] * r), f[3]]);\n    if (ui.volPct) ui.volPct.setText_(pctText);\n  }\n}\n\nfunction isCurrentAppAutoHidden() {\n  if (!pref(\"enableAutoHide\")) return false;\n  const raw = String(pref(\"hideApps\") || \"\").trim();\n  if (!raw) return false;\n  const list = raw.split(/[,，\\n;；]+/).map(s => s.trim().toLowerCase()).filter(Boolean);\n  if (!list.length) return false;\n  try {\n    const front = send(sb(), \"_accessibilityFrontMostApplication\");\n    if (!front) return false;\n    const bid = String(send(front, \"bundleIdentifier\") || \"\").toLowerCase();\n    const dname = String(send(front, \"displayName\") || \"\").toLowerCase();\n    return list.some(x => (bid && (bid === x || bid.includes(x))) || (dname && dname.includes(x)));\n  } catch (e) {\n    return false;\n  }\n}\n\nfunction runQuickAction(id) {\n  const def = REGISTRY[id];\n  if (def && def.fn) {\n    tick();\n    def.fn();\n  }\n}\n\nfunction resetPanelState() {\n  currentTab = \"all\";\n  handleY = H * 0.42;\n  if (state) state.call(\"setDouble:forKey:\", handleY, \"handleY\");\n  placeHandle(handleY);\n  if (isOpen) buildPanelButtons();\n  tick();\n  log(TAG, isEn() ? \"Layout reset\" : \"已重置布局与位置\");\n}\n\nfunction clearPanelChrome() {\n  buttons.forEach(b => b.view.removeFromSuperview());\n  buttons.length = 0;\n  if (ui.extraViews) { ui.extraViews.forEach(v => v.removeFromSuperview()); ui.extraViews.length = 0; }\n  else ui.extraViews = [];\n  if (ui.titleLabel) { ui.titleLabel.removeFromSuperview(); ui.titleLabel = null; }\n  if (ui.recentSep) { ui.recentSep.removeFromSuperview(); ui.recentSep = null; }\n  if (ui.recentTitle) { ui.recentTitle.removeFromSuperview(); ui.recentTitle = null; }\n  ui.briTrack = null; ui.briFill = null; ui.briPct = null;\n  ui.volTrack = null; ui.volFill = null; ui.volPct = null;\n}\n\nfunction filterByTab(items, useTabs) {\n  if (!useTabs || currentTab === \"all\") return items;\n  if (currentTab === \"toggles\") return items.filter(it => TOGGLE_IDS.has(it.id));\n  if (currentTab === \"actions\") return items.filter(it => ACTION_IDS.has(it.id));\n  if (currentTab === \"apps\") return items.filter(it => APP_IDS.has(it.id));\n  return items;\n}\n\nfunction buildPanelButtons() {\n  clearPanelChrome();\n\n  const thTheme = themeColors();\n  ui.card.setBackgroundColor_(thTheme.cardBg);\n  try {\n    ui.card.setEffect_(thTheme.showBlur ? cls(\"UIBlurEffect\").call(\"effectWithStyle:\", 8) : null);\n  } catch (e) {}\n\n  const cols = clamp(Number(pref(\"columns\")) || 4, 3, 5);\n  panelW = clamp(Number(pref(\"panelWidth\")) || 290, 220, Math.min(350, W - 28));\n  const iconOnly = pref(\"iconOnly\") === true;\n  const rawTh = clamp(Number(pref(\"tileHeight\")) || 58, 42, 72);\n  const th = iconOnly ? Math.min(rawTh, 46) : rawTh;\n  const radius = clamp(Number(pref(\"cornerRadius\")) || 24, 14, 34);\n  const pad = 12, gap = 8;\n  const rawTitle = String(pref(\"panelTitle\") || \"\").trim();\n  const titleText = rawTitle ? localizedCustomLabel(rawTitle) : \"\";\n  const showBattery = pref(\"showBattery\") !== false;\n  const useTabs = pref(\"useTabs\") === true;\n  const showSliders = pref(\"showSliders\") !== false;\n\n  let curY = pad;\n  // ---- Top Header: Title + Reset Btn + Live Battery ----\n  const showResetBtn = pref(\"showResetBtn\") !== false;\n  if (titleText || showBattery || showResetBtn) {\n    const rightReserve = (showBattery ? 64 : 0) + (showResetBtn ? 28 : 0);\n    if (titleText) {\n      ui.titleLabel = makeLabel(titleText, 13, 0.55, thTheme.sub, [pad, curY - 1, panelW - pad * 2 - rightReserve, 18]);\n      ui.titleLabel.setTextAlignment_((showBattery || showResetBtn) ? 0 : 1);\n      ui.content.addSubview_(ui.titleLabel);\n    }\n    if (showResetBtn) {\n      const rx = panelW - pad - (showBattery ? 62 : 0) - 24;\n      const rb = make(\"UIView\").initWithFrame_([rx, curY - 2, 22, 20]);\n      rb.setBackgroundColor_(thTheme.tileBg);\n      rb.layer().setCornerRadius_(10);\n      const rl = makeLabel(\"↺\", 12, 0.6, thTheme.sub, [0, 0, 22, 20]);\n      rb.addSubview_(rl);\n      addGesture(\"UITapGestureRecognizer\", \"reset\", rb);\n      ui.content.addSubview_(rb);\n      ui.extraViews.push(rb);\n    }\n    if (showBattery) {\n      const bat = readBattery();\n      const batColor = bat.charging ? color(\"systemGreenColor\") : (bat.pct >= 0 && bat.pct <= 20 ? color(\"systemRedColor\") : thTheme.sub);\n      const batText = (bat.charging ? \"⚡\" : \"\") + (bat.pct >= 0 ? bat.pct + \"%\" : \"--%\");\n      const bl = makeLabel(batText, 11.5, 0.6, batColor, [panelW - pad - 58, curY - 1, 58, 18]);\n      bl.setTextAlignment_(2);\n      ui.content.addSubview_(bl);\n      ui.extraViews.push(bl);\n    }\n    curY += 24;\n  }\n\n  // ---- Optional Category Tabs ----\n  if (useTabs) {\n    const tabH = 26;\n    const tabW = (panelW - pad * 2 - gap * 0.5 * (TAB_KEYS.length - 1)) / TAB_KEYS.length;\n    const accent = accentUIColor();\n    for (let t = 0; t < TAB_KEYS.length; t++) {\n      const k = TAB_KEYS[t];\n      const active = currentTab === k;\n      const tv = make(\"UIView\").initWithFrame_([pad + t * (tabW + gap * 0.5), curY, tabW, tabH]);\n      tv.layer().setCornerRadius_(13);\n      tv.setBackgroundColor_(active ? accent : thTheme.tileBg);\n      const tl = makeLabel(tabLabel(k), 10.5, active ? 0.65 : 0.35, active ? color(\"whiteColor\") : thTheme.fg, [2, 0, tabW - 4, tabH]);\n      tv.addSubview_(tl);\n      addGesture(\"UITapGestureRecognizer\", \"tab.\" + k, tv);\n      ui.content.addSubview_(tv);\n      ui.extraViews.push(tv);\n    }\n    curY += tabH + 10;\n  }\n\n  // ---- Main Grid ----\n  const allItems = resolveItemList();\n  const items = filterByTab(allItems, useTabs);\n  const rows = items.length ? Math.ceil(items.length / cols) : 0;\n  const topY = curY;\n\n  const tw = (panelW - pad * 2 - gap * (cols - 1)) / cols;\n  const iconSize = iconOnly ? 21 : (th >= 56 ? 20 : 17);\n  const fontSize = cols >= 5 ? 9.5 : 10.5;\n\n  for (let i = 0; i < items.length; i++) {\n    const r = Math.floor(i / cols), c = i % cols;\n    const x = pad + c * (tw + gap), y = topY + r * (th + gap);\n    const frame = [x, y, tw, th];\n    const item = items[i];\n\n    const tile = make(\"UIView\").initWithFrame_(frame);\n    tile.setBackgroundColor_(thTheme.tileBg);\n    tile.layer().setCornerRadius_(Math.min(16, radius - 6));\n    tile.setTag_(TAG_BASE + i);\n\n    let img;\n    if (item.appImage) {\n      const appSz = iconOnly ? Math.min(30, th - 12) : Math.min(28, th - 26);\n      img = make(\"UIImageView\").initWithImage_(item.appImage);\n      img.setContentMode_(1);\n      img.setClipsToBounds_(true);\n      img.layer().setCornerRadius_(Math.round(appSz * 0.24));\n      img.setFrame_([(tw - appSz) / 2, iconOnly ? (th - appSz) / 2 : Math.max(5, Math.round((th - 20 - appSz) / 2)), appSz, appSz]);\n    } else {\n      img = make(\"UIImageView\").initWithImage_(cls(\"UIImage\").call(\"systemImageNamed:\", item.icon));\n      img.setTintColor_(thTheme.fg);\n      img.setContentMode_(1);\n      img.setFrame_([(tw - iconSize) / 2, iconOnly ? (th - iconSize) / 2 : Math.round(th * 0.16), iconSize, iconSize]);\n    }\n    tile.addSubview_(img);\n\n    let lbl = null;\n    if (!iconOnly) {\n      lbl = makeLabel(item.title, fontSize, 0.25, thTheme.fg, [2, th - 20, tw - 4, 15]);\n      tile.addSubview_(lbl);\n    }\n\n    addGesture(\"UITapGestureRecognizer\", \"btn.\" + i, tile);\n    ui.content.addSubview_(tile);\n    buttons.push({ idx: i, view: tile, img, lbl, item, isRecent: false });\n  }\n  if (rows > 0) curY = topY + rows * th + (rows - 1) * gap;\n\n  // ---- Optional Brightness & Volume Pill Sliders ----\n  if (showSliders) {\n    curY += 10;\n    const sH = 28;\n    const sW = (panelW - pad * 2 - gap) / 2;\n    const accent = accentUIColor();\n\n    const showSliderPct = pref(\"showSliderPct\") !== false;\n    const makeSliderBar = (kind, x, iconName, initRatio) => {\n      const tr = make(\"UIView\").initWithFrame_([x, curY, sW, sH]);\n      tr.setBackgroundColor_(thTheme.track);\n      tr.layer().setCornerRadius_(sH / 2);\n      tr.setClipsToBounds_(true);\n\n      const fl = make(\"UIView\").initWithFrame_([0, 0, Math.max(sH, sW * clamp(initRatio, 0, 1)), sH]);\n      fl.setBackgroundColor_(kind === \"bri\" ? color(\"systemYellowColor\").call(\"colorWithAlphaComponent:\", 0.85) : accent);\n      fl.layer().setCornerRadius_(sH / 2);\n      tr.addSubview_(fl);\n\n      const ic = make(\"UIImageView\").initWithImage_(cls(\"UIImage\").call(\"systemImageNamed:\", iconName));\n      ic.setTintColor_(color(\"whiteColor\"));\n      ic.setContentMode_(1);\n      ic.setFrame_([8, 6, 16, 16]);\n      tr.addSubview_(ic);\n\n      let pctLbl = null;\n      if (showSliderPct) {\n        pctLbl = makeLabel(Math.round(clamp(initRatio, 0, 1) * 100) + \"%\", 10, 0.65, color(\"whiteColor\"), [sW - 42, 0, 34, sH]);\n        pctLbl.setTextAlignment_(2);\n        tr.addSubview_(pctLbl);\n      }\n\n      addGesture(\"UIPanGestureRecognizer\", \"slide.\" + kind, tr);\n      addGesture(\"UITapGestureRecognizer\", \"slidetap.\" + kind, tr);\n      ui.content.addSubview_(tr);\n      ui.extraViews.push(tr);\n      return { tr, fl, pctLbl };\n    };\n\n    const bri = makeSliderBar(\"bri\", pad, \"sun.max.fill\", getCurrentBrightness());\n    ui.briTrack = bri.tr; ui.briFill = bri.fl; ui.briPct = bri.pctLbl;\n    const vol = makeSliderBar(\"vol\", pad + sW + gap, \"speaker.wave.2.fill\", getCurrentVolume());\n    ui.volTrack = vol.tr; ui.volFill = vol.fl; ui.volPct = vol.pctLbl;\n    curY += sH;\n  }\n\n  // ---- Bottom Recent Apps icon bar ----\n  const showRecents = pref(\"showRecents\") !== false;\n  const recentLimit = clamp(Number(pref(\"recentCount\")) || 4, 3, 6);\n  const recents = showRecents ? getRecentApps(recentLimit) : [];\n  if (recents.length) {\n    ui.recentSep = make(\"UIView\").initWithFrame_([pad, curY + 10, panelW - pad * 2, 0.5]);\n    ui.recentSep.setBackgroundColor_(thTheme.sep);\n    ui.content.addSubview_(ui.recentSep);\n\n    ui.recentTitle = makeLabel(isEn() ? I18N_EN.recentTitle : \"最近使用\", 10.5, 0.4, thTheme.sub, [pad, curY + 15, panelW - pad * 2, 14]);\n    ui.recentTitle.setTextAlignment_(0);\n    ui.content.addSubview_(ui.recentTitle);\n\n    const slotW = (panelW - pad * 2) / recents.length;\n    const ico = recents.length >= 6 ? 34 : (recents.length === 5 ? 38 : 42);\n    const barY = curY + 32;\n\n    for (let j = 0; j < recents.length; j++) {\n      const a = recents[j];\n      const idx = items.length + j;\n      const sx = pad + j * slotW;\n      const holder = make(\"UIView\").initWithFrame_([sx, barY, slotW, 56]);\n      holder.setTag_(TAG_BASE + idx);\n\n      const appImg = appIconFor(a.id);\n      if (appImg) {\n        const iv = make(\"UIImageView\").initWithImage_(appImg);\n        iv.setFrame_([(slotW - ico) / 2, 0, ico, ico]);\n        iv.setContentMode_(1);\n        iv.setClipsToBounds_(true);\n        iv.layer().setCornerRadius_(Math.round(ico * 0.24));\n        holder.addSubview_(iv);\n      }\n\n      const nl = makeLabel(a.name, 9.5, 0.2, thTheme.sub, [1, ico + 2, slotW - 2, 13]);\n      holder.addSubview_(nl);\n\n      addGesture(\"UITapGestureRecognizer\", \"btn.\" + idx, holder);\n      ui.content.addSubview_(holder);\n      buttons.push({ idx, view: holder, isRecent: true, item: { bundleId: a.id, name: a.name } });\n    }\n    curY += 86;\n  }\n\n  panelH = curY + pad;\n  ui.card.layer().setCornerRadius_(radius);\n\n  refreshActiveColors();\n  placePanel();\n}\n\nfunction placeHandle(y) {\n  const hh = handleHeightVal();\n  handleY = clamp(y, 70, H - 70 - hh);\n  const out = OFF_X + (nubbed ? NUB_X : 0);\n  ui.handle.setFrame_([isRight() ? W - HANDLE_W + out : -out, handleY, HANDLE_W, hh]);\n  ui.blur.setFrame_([0, 0, HANDLE_W, hh]);\n  ui.icon.setFrame_([isRight() ? 8 : HANDLE_W - 28, Math.round((hh - 20) / 2), 20, 20]);\n  ui.handle.layer().setCornerRadius_(nubbed ? 7 : hh / 2);\n  ui.blur.layer().setCornerRadius_(nubbed ? 7 : hh / 2);\n}\n\nfunction placePanel() {\n  const pos = String(pref(\"panelPosition\") || \"Handle\");\n  let px, py;\n  if (pos === \"Center\") {\n    px = Math.round((W - panelW) / 2);\n    py = Math.round((H - panelH) / 2);\n  } else if (pos === \"Bottom\") {\n    px = Math.round((W - panelW) / 2);\n    py = H - panelH - 52;\n  } else {\n    px = isRight() ? (W - panelW - 14) : 14;\n    py = clamp(handleY - panelH / 2 + handleHeightVal() / 2, 54, H - panelH - 44);\n  }\n  ui.card.setFrame_([px, clamp(py, 44, H - panelH - 36), panelW, panelH]);\n}\n\nfunction applyAlpha() {\n  if (!ui) return;\n  const base = Number(pref(\"opacity\"));\n  ui.handle.setAlpha_(pref(\"showHandle\") ? clamp(isNaN(base) ? 0.85 : base, 0.2, 1) : 0.02);\n}\n\nfunction setNubbed(nub) {\n  if (nubbed === nub || !ui) return;\n  nubbed = nub;\n  animate(0.28, () => placeHandle(handleY));\n}\n\nfunction startIdle() {\n  const id = ++idleId;\n  if (pref(\"shrink\")) {\n    after(5, () => {\n      if (id === idleId && on && !isOpen) setNubbed(true);\n    });\n  }\n}\n\nfunction animDuration(kind) {\n  const sp = String(pref(\"panelAnim\") || \"Smooth\");\n  if (sp === \"None\") return 0;\n  if (sp === \"Fast\") return 0.1;\n  return kind === \"show\" ? 0.22 : 0.2;\n}\n\nfunction showPanel() {\n  if (!ui || isOpen) return;\n  isOpen = true;\n  idleId++;\n  nubbed = false;\n  tick();\n  buildPanelButtons();\n  placeHandle(handleY);\n  ui.card.setHidden_(false);\n  ui.shade.setUserInteractionEnabled_(true);\n  const d = animDuration(\"show\");\n  if (d <= 0) {\n    ui.shade.setAlpha_(1);\n    ui.card.setAlpha_(1);\n    ui.card.setTransform_([1, 0, 0, 1, 0, 0]);\n    ui.handle.setAlpha_(0);\n    return;\n  }\n  ui.card.setAlpha_(0);\n  ui.card.setTransform_([0.92, 0, 0, 0.92, 0, 0]);\n  animate(d, () => {\n    ui.shade.setAlpha_(1);\n    ui.card.setAlpha_(1);\n    ui.card.setTransform_([1, 0, 0, 1, 0, 0]);\n    ui.handle.setAlpha_(0);\n  });\n}\n\nfunction hidePanel() {\n  if (!ui || !isOpen) return;\n  isOpen = false;\n  ui.shade.setUserInteractionEnabled_(false);\n  const d = animDuration(\"hide\");\n  if (d <= 0) {\n    ui.shade.setAlpha_(0);\n    ui.card.setAlpha_(0);\n    ui.card.setHidden_(true);\n    applyAlpha();\n    startIdle();\n    return;\n  }\n  animate(d, () => {\n    ui.shade.setAlpha_(0);\n    ui.card.setAlpha_(0);\n    ui.card.setTransform_([0.94, 0, 0, 0.94, 0, 0]);\n    applyAlpha();\n  });\n  after(d + 0.03, () => {\n    if (!isOpen && ui) ui.card.setHidden_(true);\n  });\n  startIdle();\n}\n\nfunction updateVisibility() {\n  if (!ui) return;\n  ui.window.setHidden_(!on || locked || landscape || (autoHidden && !isOpen));\n}\n\nfunction build() {\n  const scene = send(sb(), \"windowSceneManager\") && send(sb().windowSceneManager(), \"embeddedDisplayWindowScene\");\n  if (!scene) {\n    after(1.5, () => { if (!ui) build(); });\n    return;\n  }\n  const sz = scene.screen().bounds();\n  W = Math.min(sz[2], sz[3]);\n  H = Math.max(sz[2], sz[3]);\n  state = make(\"NSUserDefaults\").initWithSuiteName_(\"com.leguan.edgequickpanel.jinsb\");\n  handleY = Number(state.objectForKey_(\"handleY\")) || H * 0.42;\n\n  const window = make(\"SBFTouchPassThroughWindow\").call(\"initWithWindowScene:role:debugName:\", scene, null, \"EdgeQuickPanel\");\n  window.setFrame_([0, 0, W, H]);\n  window.setWindowLevel_(1500);\n  window.setBackgroundColor_(color(\"clearColor\"));\n  whenGone(window, \"setHidden:\", 1);\n\n  ui = { window, target: make(TARGET) };\n\n  ui.shade = make(\"UIView\").initWithFrame_([0, 0, W, H]);\n  ui.shade.setBackgroundColor_(color(\"blackColor\").call(\"colorWithAlphaComponent:\", 0.25));\n  ui.shade.setAlpha_(0);\n  ui.shade.setUserInteractionEnabled_(false);\n  window.addSubview_(ui.shade);\n\n  ui.card = make(\"UIVisualEffectView\").initWithEffect_(cls(\"UIBlurEffect\").call(\"effectWithStyle:\", 8));\n  ui.card.setClipsToBounds_(true);\n  ui.card.layer().setCornerRadius_(24);\n  ui.card.setHidden_(true);\n  ui.content = ui.card.contentView();\n  window.addSubview_(ui.card);\n\n  ui.handle = make(\"UIView\").initWithFrame_([0, 0, HANDLE_W, HANDLE_H]);\n  const layer = ui.handle.layer();\n  layer.setShadowOpacity_(0.35);\n  layer.setShadowRadius_(5);\n  layer.setShadowOffset_([0, 0]);\n  ui.blur = make(\"UIVisualEffectView\").initWithEffect_(cls(\"UIBlurEffect\").call(\"effectWithStyle:\", 4));\n  ui.blur.setFrame_([0, 0, HANDLE_W, HANDLE_H]);\n  ui.blur.setUserInteractionEnabled_(false);\n  ui.blur.setClipsToBounds_(true);\n  ui.handle.addSubview_(ui.blur);\n\n  ui.icon = make(\"UIImageView\").initWithImage_(cls(\"UIImage\").call(\"systemImageNamed:\", \"slider.horizontal.3\"));\n  ui.icon.setTintColor_(color(\"labelColor\"));\n  ui.icon.setContentMode_(1);\n  ui.handle.addSubview_(ui.icon);\n  window.addSubview_(ui.handle);\n\n  ui.haptic = make(\"UIImpactFeedbackGenerator\").initWithStyle_(1);\n\n  const tapG = addGesture(\"UITapGestureRecognizer\", \"tap\", ui.handle);\n  const dtapG = addGesture(\"UITapGestureRecognizer\", \"dbltap\", ui.handle);\n  send(dtapG, \"setNumberOfTapsRequired:\", 2);\n  send(tapG, \"requireGestureRecognizerToFail:\", dtapG);\n  const lpG = addGesture(\"UILongPressGestureRecognizer\", \"longpress\", ui.handle);\n  send(lpG, \"setMinimumPressDuration:\", 0.45);\n  addGesture(\"UIPanGestureRecognizer\", \"pan\", ui.handle);\n  addGesture(\"UITapGestureRecognizer\", \"shade\", ui.shade);\n\n  every(2.5, () => {\n    if (!on || locked || !ui) return;\n    const hide = isCurrentAppAutoHidden();\n    if (hide !== autoHidden) {\n      autoHidden = hide;\n      updateVisibility();\n    }\n  });\n\n  landscape = Number(send(sb(), \"activeInterfaceOrientation\")) >= 3;\n  try {\n    const lsm = shared(\"SBLockScreenManager\");\n    locked = !!(lsm && has(lsm, \"isUILocked\") && lsm.isUILocked());\n  } catch (e) {}\n\n  placeHandle(handleY);\n  applyHandleTheme();\n  applyAlpha();\n  updateVisibility();\n  startIdle();\n  // Warm installed apps list gently after start\n  after(1.0, () => { try { ensureAppsLoaded(); } catch (e) {} });\n  log(TAG, `v${VERSION} 已就绪 · 侧边:`, isRight() ? \"右\" : \"左\");\n}\n\nhook(TARGET, ACTION, (self, orig, g) => {\n  const name = g && has(g, \"name\") ? String(g.name() || \"\") : \"\";\n  if (!name.startsWith(PREFIX)) return orig();\n\n  const kind = name.slice(PREFIX.length);\n  if (kind === \"tap\") {\n    if (isOpen) hidePanel();\n    else showPanel();\n    return;\n  }\n  if (kind === \"dbltap\") {\n    if (pref(\"enableDoubleTap\") === true) {\n      runQuickAction(String(pref(\"doubleTapAction\") || \"lock\"));\n    } else {\n      if (isOpen) hidePanel();\n      else showPanel();\n    }\n    return;\n  }\n  if (kind === \"longpress\") {\n    if (Number(g.state()) === 1 && pref(\"enableLongPress\") !== false) {\n      runQuickAction(String(pref(\"longPressAction\") || \"shot\"));\n    }\n    return;\n  }\n  if (kind === \"reset\") {\n    resetPanelState();\n    return;\n  }\n  if (kind === \"shade\") {\n    hidePanel();\n    return;\n  }\n  if (kind === \"pan\") {\n    const st = Number(g.state());\n    if (st === 1) {\n      idleId++;\n      if (nubbed) setNubbed(false);\n      dragStartY = handleY;\n    } else if (st === 2) {\n      const tr = g.translationInView_(ui.window);\n      placeHandle(dragStartY + tr[1]);\n    } else if (st === 3 || st === 4) {\n      if (state) state.call(\"setDouble:forKey:\", handleY, \"handleY\");\n      startIdle();\n    }\n    return;\n  }\n  if (kind.startsWith(\"tab.\")) {\n    const tKey = kind.slice(4);\n    if (TAB_KEYS.includes(tKey)) {\n      tick();\n      currentTab = tKey;\n      buildPanelButtons();\n    }\n    return;\n  }\n  if (kind.startsWith(\"slide.\") || kind.startsWith(\"slidetap.\")) {\n    const isTap = kind.startsWith(\"slidetap.\");\n    const sk = kind.slice(isTap ? 9 : 6);\n    const tr = sk === \"bri\" ? ui.briTrack : ui.volTrack;\n    if (tr) {\n      try {\n        const pt = g.locationInView_(tr);\n        const w = tr.bounds()[2] || 1;\n        const ratio = clamp(pt[0] / w, 0, 1);\n        updateSliderVisual(sk, ratio);\n        if (sk === \"bri\") setBrightnessLevel(ratio);\n        else setVolumeLevel(ratio);\n      } catch (e) {}\n    }\n    return;\n  }\n  if (kind.startsWith(\"btn.\")) {\n    const idx = Number(kind.slice(4));\n    const entry = buttons.find(b => b.idx === idx);\n    if (entry) {\n      tick();\n      if (entry.isRecent) {\n        hidePanel();\n        after(0.08, () => launchApp(entry.item.bundleId));\n      } else if (entry.item.targetKey) {\n        hidePanel();\n        after(0.08, () => openTarget(pref(entry.item.targetKey)));\n      } else if (entry.item.keepOpen) {\n        if (entry.item.fn) entry.item.fn();\n        after(0.15, () => { if (isOpen) refreshActiveColors(); });\n      } else {\n        hidePanel();\n        after(0.08, () => { if (entry.item.fn) entry.item.fn(); });\n      }\n    }\n    return;\n  }\n});\n\nif (cls(\"SBLockScreenManager\")) {\n  hook(\"SBLockScreenManager\", \"lockUIFromSource:withOptions:\", (self, orig, src, opts) => {\n    locked = true;\n    if (isOpen) hidePanel();\n    updateVisibility();\n    return orig();\n  });\n  hook(\"SBLockScreenManager\", \"_finishUIUnlockFromSource:withOptions:\", (self, orig, src, opts) => {\n    const r = orig();\n    locked = false;\n    updateVisibility();\n    return r;\n  });\n}\n\nonSwitch(enabled => {\n  on = !!enabled;\n  if (!on && isOpen) hidePanel();\n  updateVisibility();\n  log(TAG, on ? \"已启用\" : \"已隐藏\");\n});\n\nonPrefs(() => {\n  if (!ui) return;\n  placeHandle(handleY);\n  applyHandleTheme();\n  applyAlpha();\n  if (isOpen) buildPanelButtons();\n  if (!pref(\"shrink\") && nubbed) setNubbed(false);\n  else startIdle();\n  log(TAG, \"设置已更新\");\n});\n\nafter(0.3, build);\n"
+}

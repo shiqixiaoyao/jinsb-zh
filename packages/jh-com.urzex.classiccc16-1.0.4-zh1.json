@@ -1,0 +1,49 @@
+{
+ "id": "com.urzex.classiccc16",
+ "name": "iOS 16 样式控制中心",
+ "version": "1.0.4-zh1",
+ "author": "urzex-cool · 007over汉化",
+ "description": "iOS 16 风格控制中心（iOS 27.0–27.2.x）：模块磁贴与按钮变回圆角方形，去掉液态玻璃边框与高光，模块下加深色磨砂模糊。只改现有控制中心视图、不加覆盖窗口，不挡屏幕。（同类「控制中心样式」11 选 1，勿同时启用）",
+ "section": "控制中心",
+ "prefs": [
+  {
+   "key": "cornerRadius",
+   "title": "磁贴和按钮圆角（pt）",
+   "kind": "slider",
+   "default": 18,
+   "min": 8,
+   "max": 28,
+   "step": 1
+  },
+  {
+   "key": "sliderRadius",
+   "title": "圆角亮度与音量滑块 (pt)",
+   "kind": "slider",
+   "default": 22,
+   "min": 10,
+   "max": 30,
+   "step": 1
+  },
+  {
+   "key": "blurAlpha",
+   "title": "深色模糊浓度",
+   "kind": "slider",
+   "default": 0.58,
+   "min": 0.25,
+   "max": 0.9,
+   "step": 0.01
+  },
+  {
+   "key": "hideGlassBorders",
+   "title": "去除液态玻璃边框和高光",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "",
+   "kind": "note",
+   "title": "ClassicCC16 为系统控制中心带来革新：圆角模块视图与深色模糊。设置立即生效；关闭插件后，下次重绘控制中心时恢复。日志显示在 jinsb 日志标签页。"
+  }
+ ],
+ "script": "// ======================================================================\n// ClassicCC16 v1.0.4 for jinsb (iOS 27.0 - 27.2.x)\n// Clean, zero-lag iOS 16-inspired polish without \"circle inside square\" bugs:\n//   - Does NOT paint opaque boxes behind round buttons (removes ugly outlines)\n//   - Smoothly strips borders/shadows on CC containers and buttons\n//   - Enforces sane iOS 16 squircle radii (prevents broken sharp 1-2pt sliders)\n//   - No recursive walks, no extra UIVisualEffectView, no setValue: lag\n//   - Plain ASCII only\n// ======================================================================\n\nconst CC16_DEFAULT_RADIUS = 18;\nconst CC16_DEFAULT_SLIDER_RADIUS = 20;\n\nlet cc16Enabled = true;\nlet cc16HooksInstalled = false;\n\nfunction cc16Log(msg) { log(\"[ClassicCC16] \" + msg); }\nfunction cc16Cls(name) { try { return cls(name) || null; } catch (e) { return null; } }\nfunction cc16Num(v, d) { const n = Number(v); return isFinite(n) ? n : d; }\nfunction cc16Clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }\n\nfunction cc16Msg(obj, sel, args) {\n  if (!obj) return null;\n  const a = args || [];\n  const stem = sel.split(\":\").filter(function (s) { return s.length > 0; }).join(\"_\");\n  const order = sel.indexOf(\":\") < 0 ? [sel, stem + \"_\"] : [stem + \"_\", sel];\n  for (let i = 0; i < order.length; i++) {\n    const m = obj[order[i]];\n    if (typeof m === \"function\") { try { return m.apply(obj, a); } catch (e) {} }\n  }\n  try {\n    const c = obj.call;\n    if (typeof c === \"function\") return c.apply(obj, [sel].concat(a));\n  } catch (e) {}\n  return null;\n}\n\nfunction cc16Prefs() {\n  return {\n    // Keep minimum at 14pt so tiles look like clean iOS 16 squircles, not harsh boxes\n    radius: cc16Clamp(cc16Num(pref(\"cornerRadius\"), CC16_DEFAULT_RADIUS), 14, 24),\n    sliderRadius: cc16Clamp(cc16Num(pref(\"sliderRadius\"), CC16_DEFAULT_SLIDER_RADIUS), 16, 26),\n    hideBorders: pref(\"hideGlassBorders\") !== false\n  };\n}\n\nfunction cc16CleanLayer(view, targetRadius, hideBorders, clipWhenCompact) {\n  if (!view) return;\n  try {\n    const bounds = cc16Msg(view, \"bounds\");\n    if (!bounds || bounds.length < 4) return;\n    const w = cc16Num(bounds[2], 0);\n    const h = cc16Num(bounds[3], 0);\n    if (w < 28 || h < 28) return;\n\n    const layer = cc16Msg(view, \"layer\");\n    if (!layer) return;\n\n    const minSide = Math.min(w, h);\n    const r = Math.min(targetRadius, minSide * 0.34);\n\n    cc16Msg(layer, \"setCornerRadius:\", [r]);\n    cc16Msg(layer, \"setCornerCurve:\", [\"continuous\"]);\n\n    if (hideBorders) {\n      cc16Msg(layer, \"setBorderWidth:\", [0]);\n      cc16Msg(layer, \"setShadowOpacity:\", [0]);\n    }\n\n    // Never clip expanded modules or long-press context menus\n    const isExpanded = (w > 240 && h > 200);\n    if (isExpanded) {\n      cc16Msg(view, \"setClipsToBounds:\", [false]);\n    } else if (clipWhenCompact) {\n      cc16Msg(view, \"setClipsToBounds:\", [true]);\n    }\n  } catch (e) {}\n}\n\nfunction cc16StyleContainer(view) {\n  if (!cc16Enabled || !view) return;\n  const p = cc16Prefs();\n  // IMPORTANT: Do NOT set backgroundColor here - avoids dark square box around round buttons.\n  cc16CleanLayer(view, p.radius, p.hideBorders, false);\n}\n\nfunction cc16StyleButton(view) {\n  if (!cc16Enabled || !view) return;\n  const p = cc16Prefs();\n  cc16CleanLayer(view, p.radius, p.hideBorders, true);\n}\n\nfunction cc16StyleSlider(view) {\n  if (!cc16Enabled || !view) return;\n  const p = cc16Prefs();\n  cc16CleanLayer(view, p.sliderRadius, p.hideBorders, true);\n}\n\nfunction cc16RestyleOnce() {\n  if (!cc16Enabled) return;\n  let count = 0;\n\n  let containers = [];\n  try { containers = views(\"CCUIContentModuleContentContainerView\") || []; } catch (e) {}\n  for (let i = 0; i < containers.length; i++) {\n    cc16StyleContainer(containers[i]);\n    count++;\n  }\n\n  let btns = [];\n  try { btns = views(\"CCUIButtonModuleView\") || []; } catch (e) {}\n  for (let i = 0; i < btns.length; i++) {\n    cc16StyleButton(btns[i]);\n    count++;\n  }\n\n  let roundBtns = [];\n  try { roundBtns = views(\"CCUIRoundButton\") || []; } catch (e) {}\n  for (let i = 0; i < roundBtns.length; i++) {\n    cc16StyleButton(roundBtns[i]);\n    count++;\n  }\n\n  let sliders = [];\n  try { sliders = views(\"CCUIContinuousSliderView\") || []; } catch (e) {}\n  for (let i = 0; i < sliders.length; i++) {\n    cc16StyleSlider(sliders[i]);\n    count++;\n  }\n\n  cc16Log(\"v1.0.4 styled \" + count + \" view(s)\");\n}\n\nfunction cc16HookSafe(clsName, selName, fn) {\n  if (!cc16Cls(clsName)) {\n    cc16Log(\"skip missing class: \" + clsName);\n    return;\n  }\n  try {\n    hook(clsName, selName, fn);\n    cc16Log(\"hooked \" + clsName + \" \" + selName);\n  } catch (e) {\n    cc16Log(\"hook fail \" + clsName + \" \" + selName + \": \" + e);\n  }\n}\n\nfunction cc16InstallHooks() {\n  if (cc16HooksInstalled) return;\n  cc16HooksInstalled = true;\n\n  cc16HookSafe(\"CCUIContentModuleContentContainerView\", \"layoutSubviews\", function (self, orig) {\n    orig();\n    cc16StyleContainer(self);\n  });\n\n  cc16HookSafe(\"CCUIButtonModuleView\", \"layoutSubviews\", function (self, orig) {\n    orig();\n    cc16StyleButton(self);\n  });\n\n  cc16HookSafe(\"CCUIRoundButton\", \"layoutSubviews\", function (self, orig) {\n    orig();\n    cc16StyleButton(self);\n  });\n\n  cc16HookSafe(\"CCUIContinuousSliderView\", \"layoutSubviews\", function (self, orig) {\n    orig();\n    cc16StyleSlider(self);\n  });\n\n  cc16Log(\"v1.0.4 hooks ready\");\n}\n\ncc16InstallHooks();\nafter(0.4, function () {\n  if (cc16Enabled) cc16RestyleOnce();\n});\n\nonSwitch(function (on) {\n  cc16Enabled = !!on;\n  if (cc16Enabled) {\n    cc16InstallHooks();\n    after(0.2, function () { cc16RestyleOnce(); });\n  }\n  cc16Log(cc16Enabled ? \"on\" : \"off\");\n});\n\nonPrefs(function () {\n  if (cc16Enabled) {\n    after(0.05, function () { cc16RestyleOnce(); });\n  }\n});\n\ncc16Log(\"v1.0.4 loaded\");\n"
+}

@@ -1,0 +1,122 @@
+{
+ "id": "ch.xxtou.trollspeed.jinsb",
+ "name": "TrollSpeed 网速",
+ "version": "1.0.0",
+ "author": "Arsh Nijjar",
+ "description": "常驻 SpringBoard 的网速 HUD，灵感来自 Lessica 的 TrollSpeed。（与同类网速 HUD 插件勿同时启用）",
+ "section": "状态栏",
+ "prefs": [
+  {
+   "key": "incomingOnly",
+   "title": "仅测下行（下载）",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "bitsPerSecond",
+   "title": "用 bit（b/s）代替 byte（B/s）",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "arrowPrefixes",
+   "title": "用箭头 ↑ ↓ 代替 ▲ ▼",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "largeFont",
+   "title": "大字体",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "invertedAppearance",
+   "title": "亮色胶囊 / 深色字",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "followLandscape",
+   "title": "横屏时也显示",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "alignment",
+   "title": "对齐（0 左 / 1 中 / 2 右）",
+   "kind": "slider",
+   "default": 1,
+   "min": 0,
+   "max": 2,
+   "step": 1
+  },
+  {
+   "key": "useCustomFontSize",
+   "title": "使用自定义字号",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "fontSize",
+   "title": "自定义字号",
+   "kind": "slider",
+   "default": 9,
+   "min": 8,
+   "max": 12,
+   "step": 0.5
+  },
+  {
+   "key": "offsetX",
+   "title": "横向偏移",
+   "kind": "slider",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 1
+  },
+  {
+   "key": "offsetY",
+   "title": "纵向偏移",
+   "kind": "slider",
+   "default": 0,
+   "min": -50,
+   "max": 100,
+   "step": 1
+  },
+  {
+   "key": "updateInterval",
+   "title": "刷新周期（秒）",
+   "kind": "slider",
+   "default": 1,
+   "min": 0.5,
+   "max": 2,
+   "step": 0.5
+  },
+  {
+   "key": "compactBox",
+   "title": "紧凑 HUD 框",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "textScale",
+   "title": "文字比例",
+   "kind": "slider",
+   "default": 0.9,
+   "min": 0.7,
+   "max": 1.2,
+   "step": 0.05
+  },
+  {
+   "key": "boxOpacity",
+   "title": "黑底不透明度",
+   "kind": "slider",
+   "default": 0.42,
+   "min": 0.15,
+   "max": 0.8,
+   "step": 0.05
+  }
+ ],
+ "script": "/*\n * TrollSpeed for Jinsb — source-template implementation.\n *\n * Runtime: Jinsb's documented SpringBoard JavaScript source API.\n * Network counters: traffic() -> [receivedBytes, sentBytes].\n * UI: adds a non-interactive UILabel inside the active status-bar window.\n *\n * This is an experimental first port. It intentionally does not implement\n * TrollSpeed's native FPS sampler, draggable/touch focus mode, or screenshot-\n * exclusion container because those depend on native APIs not exposed by the\n * documented source-template interface.\n */\n(function () {\n  \"use strict\";\n\n  const OVERLAY_TAG = 1414677315; // 'TSPD'\n  const LABEL_TAG = 1414677316;\n  const BAR_CLASSES = [\"UIStatusBar\", \"_UIStatusBar\", \"UIStatusBar_Modern\"];\n  const WINDOW_CLASSES = [\"UIStatusBarWindow\", \"_UIStatusBarWindow\", \"SBStatusBarWindow\"];\n\n  let enabled = true;\n  let timerStop = null;\n  let previousTraffic = null;\n  let previousTime = 0;\n  let hostWindow = null;\n  let pillView = null;\n  let speedLabel = null;\n  let missingHostLogged = false;\n  let config = {};\n\n  function readConfig() {\n    config = {\n      incomingOnly: !!pref(\"incomingOnly\"),\n      bitsPerSecond: !!pref(\"bitsPerSecond\"),\n      arrowPrefixes: !!pref(\"arrowPrefixes\"),\n      largeFont: !!pref(\"largeFont\"),\n      invertedAppearance: !!pref(\"invertedAppearance\"),\n      followLandscape: !!pref(\"followLandscape\"),\n      alignment: clampNumber(pref(\"alignment\"), 0, 2, 1),\n      useCustomFontSize: !!pref(\"useCustomFontSize\"),\n      fontSize: clampNumber(pref(\"fontSize\"), 8, 12, 9),\n      offsetX: clampNumber(pref(\"offsetX\"), -100, 100, 0),\n      offsetY: clampNumber(pref(\"offsetY\"), -50, 100, 0),\n      updateInterval: clampNumber(pref(\"updateInterval\"), 0.5, 2, 1),\n      compactBox: pref(\"compactBox\") !== false,\n      textScale: clampNumber(pref(\"textScale\"), 0.7, 1.2, 0.9),\n      boxOpacity: clampNumber(pref(\"boxOpacity\"), 0.15, 0.8, 0.42)\n    };\n  }\n\n  function clampNumber(value, min, max, fallback) {\n    const n = Number(value);\n    if (!Number.isFinite(n)) return fallback;\n    return Math.max(min, Math.min(max, n));\n  }\n\n  function firstObject(collection) {\n    if (!collection) return null;\n    try {\n      if (typeof collection.length === \"number\") return collection.length ? collection[0] : null;\n      const count = collection.count();\n      return count > 0 ? collection.objectAtIndex_(0) : null;\n    } catch (_) {\n      return null;\n    }\n  }\n\n  function firstViewOf(classes) {\n    for (let i = 0; i < classes.length; i++) {\n      try {\n        const found = firstObject(views(classes[i]));\n        if (found) return { view: found, className: classes[i] };\n      } catch (_) {}\n    }\n    return null;\n  }\n\n  function getStatusBarContext() {\n    const status = firstViewOf(BAR_CLASSES);\n    if (status) {\n      try {\n        const win = status.view.window();\n        if (win) return { window: win, statusBar: status.view, statusBarClass: status.className };\n      } catch (_) {}\n    }\n\n    const window = firstViewOf(WINDOW_CLASSES);\n    if (window) return { window: window.view, statusBar: null, statusBarClass: null };\n    return null;\n  }\n\n  function rectArray(value) {\n    if (!value) return null;\n    try {\n      if (typeof value.length === \"number\" && value.length >= 4) {\n        return [Number(value[0]), Number(value[1]), Number(value[2]), Number(value[3])];\n      }\n    } catch (_) {}\n    return null;\n  }\n\n  function getStatusBarRect(context, windowBounds) {\n    if (context.statusBar) {\n      try {\n        const localBounds = context.statusBar.bounds();\n        const converted = context.statusBar.convertRect_toView_(localBounds, context.window);\n        const r = rectArray(converted);\n        if (r && r[3] > 0) return r;\n      } catch (_) {}\n      try {\n        const r = rectArray(context.statusBar.frame());\n        if (r && r[3] > 0) return r;\n      } catch (_) {}\n    }\n    // Fallback for builds where Jinsb exposes the status-bar window but not\n    // the status-bar view. Safe-area height varies by device; 54 pt is a\n    // conservative starting point and must be checked on the target device.\n    return [0, 0, windowBounds[2], Math.min(54, windowBounds[3])];\n  }\n\n  function makeOverlay(window) {\n    try {\n      let pill = window.viewWithTag_(OVERLAY_TAG);\n      if (!pill) {\n        pill = cls(\"UIView\").alloc().initWithFrame_([0, 0, 1, 1]);\n        pill.setTag_(OVERLAY_TAG);\n        pill.setUserInteractionEnabled_(false);\n        pill.setClipsToBounds_(true);\n        window.addSubview_(pill);\n      }\n\n      let label = pill.viewWithTag_(LABEL_TAG);\n      if (!label) {\n        label = cls(\"UILabel\").alloc().initWithFrame_([0, 0, 1, 1]);\n        label.setTag_(LABEL_TAG);\n        label.setBackgroundColor_(cls(\"UIColor\").clearColor());\n        label.setTextAlignment_(1);\n        label.setNumberOfLines_(2);\n        label.setAdjustsFontSizeToFitWidth_(true);\n        label.setMinimumScaleFactor_(0.7);\n        pill.addSubview_(label);\n      }\n\n      return { pill: pill, label: label };\n    } catch (e) {\n      log(\"TrollSpeed: could not create status-bar overlay: \" + String(e));\n      return null;\n    }\n  }\n\n  function formatRate(bytesPerSecond) {\n    if (config.bitsPerSecond) {\n      const bits = Math.max(0, bytesPerSecond * 8);\n      if (bits < 1000) return \"0 b/s\";\n      if (bits < 1000000) return Math.round(bits / 1000) + \" Kb/s\";\n      if (bits < 1000000000) return (bits / 1000000).toFixed(2) + \" Mb/s\";\n      return (bits / 1000000000).toFixed(2) + \" Gb/s\";\n    }\n\n    const value = Math.max(0, bytesPerSecond);\n    if (value < 1024) return \"0 KB/s\";\n    if (value < 1024 * 1024) return Math.round(value / 1024) + \" KB/s\";\n    if (value < 1024 * 1024 * 1024) return (value / (1024 * 1024)).toFixed(2) + \" MB/s\";\n    return (value / (1024 * 1024 * 1024)).toFixed(2) + \" GB/s\";\n  }\n\n  function buildText(uploadRate, downloadRate) {\n    const upPrefix = config.arrowPrefixes ? \"↑\" : \"▲\";\n    const downPrefix = config.arrowPrefixes ? \"↓\" : \"▼\";\n    const download = downPrefix + \" \" + formatRate(downloadRate);\n    if (config.incomingOnly) return download;\n\n    const upload = upPrefix + \" \" + formatRate(uploadRate);\n    if (config.alignment === 1) return download + \"    \" + upload;\n    return upload + \"\\n\" + download;\n  }\n\n  function applyStyle(text) {\n    if (!pillView || !speedLabel) return;\n    const size = config.useCustomFontSize ? config.fontSize : (config.largeFont ? 10 : 9);\n    const UIColor = cls(\"UIColor\");\n    const UIFont = cls(\"UIFont\");\n\n    speedLabel.setText_(text);\n    speedLabel.setTextColor_(config.invertedAppearance ? UIColor.blackColor() : UIColor.whiteColor());\n    speedLabel.setTextAlignment_(config.alignment === 0 ? 0 : (config.alignment === 2 ? 2 : 1));\n\n    let font = null;\n    try { font = UIFont.monospacedDigitSystemFontOfSize_weight_(size, 0); } catch (_) {}\n    if (!font) font = UIFont.systemFontOfSize_(size);\n    speedLabel.setFont_(font);\n\n    pillView.setBackgroundColor_(config.invertedAppearance\n      ? UIColor.colorWithWhite_alpha_(1, 0.88)\n      : UIColor.colorWithWhite_alpha_(0, config.boxOpacity));\n    pillView.setAlpha_(config.invertedAppearance ? 0.96 : 0.86);\n    try { pillView.layer().setCornerRadius_(config.largeFont ? 5 : 4.5); } catch (_) {}\n  }\n\n  function layoutOverlay(context) {\n    const bounds = rectArray(context.window.bounds());\n    if (!bounds || bounds[2] <= 0 || bounds[3] <= 0) return false;\n\n    const landscape = bounds[2] > bounds[3];\n    if (landscape && !config.followLandscape) {\n      pillView.setHidden_(true);\n      return true;\n    }\n\n    const statusRect = getStatusBarRect(context, bounds);\n    const twoLines = !config.incomingOnly && config.alignment !== 1;\n    const size = (config.useCustomFontSize ? config.fontSize : (config.largeFont ? 10 : 9)) * config.textScale;\n    const text = speedLabel.text() || \"\";\n    const longestLine = String(text).split(\"\\n\").reduce((a, b) => Math.max(a, b.length), 0);\n    const horizontalPad = config.compactBox ? 12 : 20;\n    const minimumWidth = config.compactBox ? (config.incomingOnly ? 58 : 92) : 94;\n    const width = Math.min(bounds[2] - 8, Math.max(minimumWidth, longestLine * size * 0.56 + horizontalPad));\n    const height = twoLines\n      ? Math.max(config.compactBox ? 24 : 28, size * 2 + (config.compactBox ? 7 : 12))\n      : Math.max(config.compactBox ? 18 : 19, size + (config.compactBox ? 7 : 10));\n\n    let x = 8;\n    if (config.alignment === 1) x = (bounds[2] - width) / 2;\n    if (config.alignment === 2) x = bounds[2] - width - 8;\n    x += config.offsetX;\n    x = Math.max(0, Math.min(bounds[2] - width, x));\n\n    let y = statusRect[1] + statusRect[3] + 1 + config.offsetY;\n    y = Math.max(0, Math.min(bounds[3] - height, y));\n\n    pillView.setFrame_([x, y, width, height]);\n    const inset = config.compactBox ? 3 : 6;\n    speedLabel.setFrame_([inset, 0, Math.max(1, width - inset * 2), Math.max(1, height)]);\n    pillView.setHidden_(false);\n    return true;\n  }\n\n  function update() {\n    if (!enabled) return;\n    try {\n      const context = getStatusBarContext();\n      if (!context) {\n        if (!missingHostLogged) {\n          log(\"TrollSpeed: no known UIStatusBar / UIStatusBarWindow found. Check class names on this iOS build.\");\n          missingHostLogged = true;\n        }\n        return;\n      }\n      missingHostLogged = false;\n\n      if (hostWindow !== context.window || !pillView || !speedLabel) {\n        hostWindow = context.window;\n        const created = makeOverlay(hostWindow);\n        if (!created) return;\n        pillView = created.pill;\n        speedLabel = created.label;\n      }\n\n      const counters = traffic();\n      if (!counters || counters.length < 2) {\n        log(\"TrollSpeed: traffic() did not return [received, sent].\");\n        return;\n      }\n\n      const now = new Date().getTime();\n      const rx = Math.max(0, Number(counters[0]) || 0);\n      const tx = Math.max(0, Number(counters[1]) || 0);\n      let downloadRate = 0;\n      let uploadRate = 0;\n\n      if (previousTraffic !== null && previousTime > 0) {\n        const elapsed = Math.max(0.1, (now - previousTime) / 1000);\n        downloadRate = Math.max(0, rx - previousTraffic[0]) / elapsed;\n        uploadRate = Math.max(0, tx - previousTraffic[1]) / elapsed;\n      }\n\n      previousTraffic = [rx, tx];\n      previousTime = now;\n      const text = buildText(uploadRate, downloadRate);\n      applyStyle(text);\n      layoutOverlay(context);\n    } catch (e) {\n      log(\"TrollSpeed: update failed: \" + String(e));\n    }\n  }\n\n  function stopTimer() {\n    if (timerStop) {\n      try { timerStop(); } catch (_) {}\n      timerStop = null;\n    }\n  }\n\n  function startTimer() {\n    stopTimer();\n    previousTraffic = null;\n    previousTime = 0;\n    update();\n    timerStop = every(config.updateInterval, update);\n  }\n\n  readConfig();\n  startTimer();\n\n  onPrefs(function () {\n    readConfig();\n    startTimer();\n  });\n\n  onSwitch(function (on) {\n    enabled = !!on;\n    if (enabled) {\n      startTimer();\n    } else {\n      stopTimer();\n      if (pillView) pillView.setHidden_(true);\n    }\n  });\n\n  log(\"TrollSpeed for Jinsb loaded — experimental source port v0.1.0\");\n})();\n"
+}

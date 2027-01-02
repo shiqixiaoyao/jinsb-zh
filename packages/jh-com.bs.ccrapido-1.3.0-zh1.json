@@ -1,0 +1,39 @@
+{
+ "id": "com.bs.ccrapido",
+ "name": "控制中心快速关闭",
+ "version": "1.3.0-zh1",
+ "author": "BS · 007over汉化",
+ "description": "在控制中心展开菜单里选完 Wi-Fi 网络或蓝牙设备后自动关闭控制中心；在控制中心内长按也可关闭。灵感来自 ichitaso 的 QuickCC，代码为新写。GPL-3.0。",
+ "section": "控制中心",
+ "prefs": [
+  {
+   "key": "afterSelect",
+   "title": "选择后自动关闭",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "longPress",
+   "title": "长按关闭",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "haptic",
+   "title": "振动",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "kind": "note",
+   "title": "“选择后自动关闭”：在控制中心展开菜单中点按 Wi-Fi 网络或蓝牙设备后自动关闭。“长按关闭”：在控制中心长按关闭。安装后，注销主屏再注入。"
+  },
+  {
+   "key": "on",
+   "title": "选完 Wi-Fi 自动关闭控制中心",
+   "kind": "switch",
+   "default": true
+  }
+ ],
+ "script": "// BS Cerrar CC (Wi-Fi): cierra el Centro de Control al tocar una red en la lista Wi-Fi expandida (iOS 26/27). Código propio. GPL-3.0.\nconst VERSION = \"1.0.0\";\nlet ccCtrl = null;\n\n// Capturar la instancia del Centro de Control cuando se va a mostrar\nhook(\"SBControlCenterController\", \"_willPresent\", (self, orig) => { ccCtrl = self; orig(); });\nhook(\"SBControlCenterController\", \"_willPresent:\", (self, orig, a) => { ccCtrl = self; return orig(a); });\n\nfunction closeCC(from) {\n  if (!pref(\"on\", true)) return;\n  let c = ccCtrl;\n  if (!c) { try { c = cls(\"SBControlCenterController\").call(\"sharedInstance\"); } catch (e) {} }\n  if (!c) { log(\"Cerrar CC: aún no tengo la instancia\"); return; }\n  try { c.call(\"dismissAnimated:\", true); log(\"Cerrar CC: cerrado (\" + from + \")\"); }\n  catch (e) { log(\"Cerrar CC error:\", String(e)); }\n}\n\n// Tocar una red en el módulo Wi-Fi expandido (probamos tabla y colección)\nconst hTable = hook(\"CCUIWiFiModuleViewController\", \"tableView:didSelectRowAtIndexPath:\", (self, orig, tv, ip) => {\n  orig(tv, ip); closeCC(\"tabla\");\n});\nconst hColl = hook(\"CCUIWiFiModuleViewController\", \"collectionView:didSelectItemAtIndexPath:\", (self, orig, cv, ip) => {\n  orig(cv, ip); closeCC(\"coleccion\");\n});\nif (!hTable && !hColl) log(\"Cerrar CC: no encontré el método de selección del módulo Wi-Fi\");\nelse log(\"Cerrar CC (Wi-Fi)\", VERSION, \"listo — tabla:\" + !!hTable + \" coleccion:\" + !!hColl);\n"
+}

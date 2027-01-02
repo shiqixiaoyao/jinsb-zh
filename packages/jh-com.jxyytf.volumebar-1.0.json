@@ -1,0 +1,83 @@
+{
+ "id": "com.jxyytf.volumebar",
+ "name": "音量条",
+ "version": "1.0",
+ "author": "jxyytf",
+ "description": "自定义 iOS 音量条的颜色、形状和位置，仍可正常拖动。（与同类音量 HUD 插件勿同时启用）",
+ "section": "系统",
+ "prefs": [
+  {
+   "key": "colors",
+   "title": "颜色",
+   "kind": "choice",
+   "default": "日落",
+   "options": [
+    "日落",
+    "海洋",
+    "极光",
+    "糖果",
+    "青柠",
+    "火焰",
+    "金色",
+    "午夜",
+    "响度",
+    "自定义",
+    "Apple"
+   ]
+  },
+  {
+   "key": "color1",
+   "title": "自定义颜色，下（如 #FF2D78）",
+   "kind": "text",
+   "default": "#FF2D78"
+  },
+  {
+   "key": "color2",
+   "title": "自定义颜色，上（如 #FF9A3D）",
+   "kind": "text",
+   "default": "#FF9A3D"
+  },
+  {
+   "key": "shape",
+   "title": "形状",
+   "kind": "choice",
+   "default": "Apple",
+   "options": [
+    "Apple",
+    "纤细",
+    "粗壮",
+    "高挑"
+   ]
+  },
+  {
+   "key": "side",
+   "title": "屏幕侧",
+   "kind": "choice",
+   "default": "左侧",
+   "options": [
+    "左侧",
+    "右侧"
+   ]
+  },
+  {
+   "key": "percent",
+   "title": "以数字显示音量",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "stay",
+   "title": "停留时长（秒）",
+   "kind": "slider",
+   "default": 1,
+   "min": 1,
+   "max": 5,
+   "step": 0.5
+  },
+  {
+   "kind": "note",
+   "title": "「响度」随音量变大从绿变红。改设置时音量条会显示以便即时预览。"
+  }
+ ],
+ "script": "// 汉化：choice 中文新值映射回脚本逻辑值，旧值直通（双值兼容）\ntry{var __zhO=pref;pref=function(k){var v=__zhO(k);var m={\"colors\": {\"日落\": \"Sunset\", \"海洋\": \"Ocean\", \"极光\": \"Aurora\", \"糖果\": \"Candy\", \"青柠\": \"Lime\", \"火焰\": \"Fire\", \"金色\": \"Gold\", \"午夜\": \"Midnight\", \"响度\": \"Loudness\", \"自定义\": \"Custom\"}, \"shape\": {\"纤细\": \"Slim\", \"粗壮\": \"Chunky\", \"高挑\": \"Tall\"}, \"side\": {\"左侧\": \"Left\", \"右侧\": \"Right\"}};return (m[k]&&m[k][v]!==undefined)?m[k][v]:v;};}catch(e){}\n// Volume Bar - your own colors, shape and side for the volume bar of iOS.\n//\n// It restyles Apple's bar instead of drawing another one, so dragging, the lock screen and hiding work as always:\n//  - Shape and time come from SBElasticHUDSettings, the object SpringBoard itself reads them from.\n//  - The color is a view inside the bar's fill (valueIndicatorClippingView). It is put there once, when a bar is made,\n//    and follows the volume by itself. On the left side, without the number, no code runs while you drag the bar.\n//  - The number and the \"Loudness\" colors need the volume, so they are set each time it changes.\n\nconst TAG = 934531;\nconst PALETTES = {\n  \"Sunset\": [\"#FF2D78\", \"#FF9A3D\"], \"Ocean\": [\"#0A5BFF\", \"#22E1FF\"], \"Aurora\": [\"#7B2FFF\", \"#1DF2A4\"], \"Candy\": [\"#FF5FD2\", \"#8C7BFF\"],\n  \"Lime\": [\"#00B84A\", \"#C6FF3D\"], \"Fire\": [\"#E3170A\", \"#FFD23D\"], \"Gold\": [\"#B8791A\", \"#FFE08A\"], \"Midnight\": [\"#1B1F4B\", \"#5B6BFF\"],\n};\n// [width, height] of the bar: as it appears, while you press the buttons, while you drag it; then the same in landscape,\n// where the bar lies at the top of the screen\nconst SHAPES = {\n  \"Slim\":   [[30, 160], [5, 150], [40, 185], [209, 22], [238, 4], [260, 28]],\n  \"Chunky\": [[62, 170], [18, 156], [74, 195], [220, 44], [238, 12], [265, 50]],\n  \"Tall\":   [[47, 230], [9, 215], [58, 255], [300, 32], [330, 7], [345, 37]],\n};\nconst SIZES = [\"PortraitState1\", \"PortraitState2\", \"PortraitState3\", \"LandscapeState1\", \"LandscapeState2\", \"LandscapeState3\"];\n\nlet on = true, fill = null, gradient = false, number = null, side = \"Left\", percent = false, loudness = false, painted = \"\", written = \"\", placed = \"\";\nlet following = false, dragged = 0, upright = null, tinted = false, leaning = false, change = 0;\n\nfunction settings() { return cls(\"SBElasticHUDDomain\").rootSettings(); }\nfunction control() { return cls(\"UIApplication\").sharedApplication().volumeControl(); }\nfunction hex(text, or) {\n  let s = String(text || \"\").replace(/[^0-9a-f]/gi, \"\");\n  if (s.length === 3) s = s.replace(/./g, c => c + c);\n  return s.length === 6 ? \"#\" + s : or;\n}\nfunction rgb(h) { return [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255); }\nfunction color(h) { const c = rgb(h); return cls(\"UIColor\").colorWithRed_green_blue_alpha_(c[0], c[1], c[2], 1); }\nfunction mix(a, b, t) { const x = rgb(a), y = rgb(b); return \"#\" + x.map((v, i) => Math.round((v + (y[i] - v) * t) * 255).toString(16).padStart(2, \"0\")).join(\"\"); }\nfunction colors(volume) {                                       // [bottom, top], or null for Apple's own\n  const name = String(pref(\"colors\") || \"Sunset\");\n  if (name === \"Apple\") return null;\n  if (name === \"Custom\") { const a = hex(pref(\"color1\"), \"#FF2D78\"); return [a, hex(pref(\"color2\"), a)]; }\n  if (name === \"Loudness\") { const c = volume < 0.5 ? mix(\"#1DD75B\", \"#FFC83D\", volume * 2) : mix(\"#FFC83D\", \"#FF2D2D\", volume * 2 - 1); return [c, c]; }\n  return PALETTES[name] || PALETTES.Sunset;\n}\n\n// --- shape, side and time ------------------------------------------------------------------------------------\nfunction applySettings() {\n  const s = settings(), shape = SHAPES[String(pref(\"shape\"))];\n  s.restoreDefaultValues();\n  if (shape) SIZES.forEach((k, i) => { s[\"set\" + k + \"Width_\"](shape[i][0]); s[\"set\" + k + \"Height_\"](shape[i][1]); });\n  const stay = Number(pref(\"stay\")) || 1;\n  if (stay !== 1) { s.setDismissalInterval_(stay); s.setPostTransitionDismissalInterval_(stay); }\n}\nfunction readPrefs() {\n  side = String(pref(\"side\") || \"Left\"); percent = !!pref(\"percent\"); loudness = String(pref(\"colors\")) === \"Loudness\";\n}\n\n// --- the color and the number --------------------------------------------------------------------------------\nfunction build() {\n  gradient = !!cls(\"SBHGradientView\");\n  fill = cls(gradient ? \"SBHGradientView\" : \"UIView\").alloc().init();\n  turnTo(true);\n  fill.setTag_(TAG); fill.setUserInteractionEnabled_(false); fill.setAutoresizingMask_(2 | 16);                    // grows with the fill\n  whenGone(fill, \"removeFromSuperview\", 0);\n  number = cls(\"UILabel\").alloc().init();\n  number.setTag_(TAG); number.setTextColor_(cls(\"UIColor\").whiteColor());\n  number.setFont_(cls(\"UIFont\").monospacedDigitSystemFontOfSize_weight_(13, 0.4));\n  const l = number.layer(); l.setShadowOpacity_(0.55); l.setShadowRadius_(2.5); l.setShadowOffset_([0, 0]);        // readable on any wallpaper\n  whenGone(number, \"removeFromSuperview\", 0);\n}\nfunction turnTo(up) {                                           // the gradient runs along the bar\n  if (upright === up) return; upright = up;\n  if (gradient) { fill.setStartPoint_(up ? [0.5, 1] : [0, 0.5]); fill.setEndPoint_(up ? [0.5, 0] : [1, 0.5]); }\n}\nfunction tint(volume) {\n  const c = colors(volume), key = String(c); if (!c || key === painted) return; painted = key;\n  fill.setBackgroundColor_(color(c[0]));                        // (what is seen if there is no gradient view)\n  if (gradient) fill.setColors_(c.map(color));                  // SBHGradientView takes UIColors\n}\nfunction show(volume) {\n  if (loudness) tint(volume);\n  const text = String(Math.round(volume * 100));\n  if (percent && text !== written) { written = text; number.setText_(text); }\n}\nfunction whiten(icon) {                                          // the speaker, AirPods, ... are black and take no tint: inverted\n  if (icon) icon.layer().setFilters_(tinted ? [cls(\"CAFilter\").filterWithType_(\"colorInvert\")] : null);\n}\nfunction paint(slider) {\n  const volume = control()._effectiveVolume();\n  if (colors(volume)) {\n    tint(volume);\n    const clip = slider.valueIndicatorClippingView(); fill.setFrame_(clip.bounds()); clip.addSubview_(fill);\n  } else fill.removeFromSuperview();\n  tinted = !!colors(volume);\n  for (const v of slider.glyphContainerView().subviews()) if (/PackageView|ImageView/.test(String(v.class()))) whiten(v);\n  // The number is under the bar and stays there while the bar changes its size. One that is there already is left alone:\n  // placed anew in a bar that is just moving, it would be off until the bar rests.\n  if (!percent) number.removeFromSuperview();\n  else if (placed !== side || !number.isDescendantOfView_(slider)) {\n    const b = slider.bounds(), right = side === \"Right\"; placed = side;\n    number.setTextAlignment_(right ? 2 : 0); number.setFrame_([right ? b[2] - 44 : 0, b[3] + 6, 44, 18]);\n    number.setAutoresizingMask_(8 | (right ? 1 : 4)); slider.addSubview_(number);\n  }\n  show(volume);\n}\nfunction follow() {                                             // only for a look that needs the volume: a drag calls this for every step\n  if (following || !(percent || loudness)) return; following = true;\n  const live = () => on && (percent || loudness);\n  hook(\"SBVolumeControl\", \"elasticValueViewController:updateCurrentValue:\", (self, orig, bar, volume) => { orig(bar, volume); if (live()) { dragged = Date.now(); show(volume); } });\n  // buttons, Control Center, apps; while a finger drags the bar this one is late, so the drag goes first\n  hook(\"SBVolumeControl\", \"_updateEffectiveVolume:\", (self, orig, volume) => { orig(volume); if (live() && Date.now() - dragged > 400) show(volume); });\n}\nfunction lean() {                                               // only for the right side\n  if (leaning || side !== \"Right\") return; leaning = true;\n  // the name of a device above the bar (while you drag it) starts at the bar's left edge and would run off the screen\n  hook(\"SBElasticSliderView\", \"_layoutAccessoryViews\", (self, orig) => {\n    orig(); if (!on || side !== \"Right\" || upright === false) return;\n    const name = self.leadingAccessoryView(); if (!name) return;\n    const f = name.frame(), w = self.bounds()[2];\n    if (f[0] + f[2] > w + 4) name.setFrame_([w - 2 - f[2], f[1], f[2], f[3]]);\n  });\n}\nfunction current() {                                            // the bar that is on the screen now, if any\n  const hud = control().existingVolumeHUDViewController(), value = hud ? hud.elasticValueViewController() : null;\n  return value ? value.sliderView() : null;\n}\n\nfunction preview() { const c = control(); c._presentVolumeHUDWithVolume_(c._effectiveVolume()); }\nfunction restyle() { applySettings(); follow(); lean(); const bar = current(); if (bar) paint(bar); }\n\nlog(\"Volume Bar 1.0: start on\", device.model, \"iOS\", device.system);\nreadPrefs(); build(); applySettings(); follow(); lean();\nwhenGone(settings(), \"restoreDefaultValues\", 0);\n\nhook(\"SBElasticVolumeViewController\", \"createSliderView\", (self, orig) => {\n  const slider = orig();\n  if (on) try { paint(slider); } catch (e) { log(\"Volume Bar: could not paint the bar: \" + e); }\n  return slider;\n});\nhook(\"SBElasticValueViewController\", \"centerForState:sliderSize:bounds:\", (self, orig, state, size, bounds) => {\n  const c = orig(state, size, bounds); if (!on) return c;\n  const up = size[1] > size[0]; turnTo(up);\n  return up && side === \"Right\" ? [bounds[2] - c[0], c[1]] : c;\n});\n\n// a new icon, for example when AirPods connect (Control Center has sliders of the same kind: not those)\nhook(\"SBElasticSliderView\", \"_setActiveGlyphView:\", (self, orig, icon) => {\n  orig(icon); if (on && tinted && icon && String(self.class()) === \"SBElasticSliderView\") whiten(icon);\n});\n\nonPrefs(() => {\n  readPrefs(); if (!on) return;\n  restyle();\n  preview(); const mine = ++change, last = () => on && mine === change;\n  // a bar that was just going away is gone now: once more, after the time Apple's code still hides it\n  after(0.7, () => { if (last() && !control().presentedVolumeHUDViewController()) after(0.6, () => { if (last()) preview(); }); });\n});\nonSwitch(state => {\n  on = !!state;\n  if (on) { restyle(); return; }\n  settings().restoreDefaultValues(); fill.removeFromSuperview(); number.removeFromSuperview();\n});\n"
+}

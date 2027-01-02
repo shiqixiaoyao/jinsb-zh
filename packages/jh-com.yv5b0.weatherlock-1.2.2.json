@@ -1,0 +1,148 @@
+{
+ "id": "com.yv5b0.weatherlock",
+ "name": "天气时间",
+ "version": "1.2.2",
+ "author": "YV5B0",
+ "description": "锁屏、主屏幕或两者上并排显示天气、时间、日期和电池，支持 17 种语言。（天气来自 Open-Meteo，填城市名或用定位查询）",
+ "section": "锁屏",
+ "prefs": [
+  {
+   "key": "ou",
+   "title": "显示位置",
+   "kind": "choice",
+   "default": "锁屏",
+   "options": [
+    "锁屏",
+    "主屏幕",
+    "两者"
+   ]
+  },
+  {
+   "key": "ville",
+   "title": "城市",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "unite",
+   "title": "温度单位",
+   "kind": "choice",
+   "default": "自动",
+   "options": [
+    "自动",
+    "°C",
+    "°F"
+   ]
+  },
+  {
+   "key": "langue",
+   "title": "语言",
+   "kind": "choice",
+   "default": "自动",
+   "options": [
+    "自动",
+    "Français",
+    "English",
+    "Español",
+    "Deutsch",
+    "Italiano",
+    "Português",
+    "Nederlands",
+    "Polski",
+    "Türkçe",
+    "Русский",
+    "Українська",
+    "العربية",
+    "Tiếng Việt",
+    "简体中文",
+    "繁體中文",
+    "日本語",
+    "한국어"
+   ]
+  },
+  {
+   "key": "inverser",
+   "title": "天气在右侧",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "voirBatterie",
+   "title": "显示电量",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "ronde",
+   "title": "圆体字体",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "tailleGrand",
+   "title": "时间字号",
+   "kind": "slider",
+   "default": 50,
+   "min": 30,
+   "max": 70,
+   "step": 1
+  },
+  {
+   "key": "taillePetit",
+   "title": "文字字号",
+   "kind": "slider",
+   "default": 18,
+   "min": 12,
+   "max": 26,
+   "step": 1
+  },
+  {
+   "key": "haut",
+   "title": "锁屏纵向偏移",
+   "kind": "slider",
+   "default": 0,
+   "min": -40,
+   "max": 300,
+   "step": 1
+  },
+  {
+   "key": "hautAccueil",
+   "title": "主屏幕纵向偏移",
+   "kind": "slider",
+   "default": 0,
+   "min": -20,
+   "max": 640,
+   "step": 5
+  },
+  {
+   "key": "marge",
+   "title": "左右边距",
+   "kind": "slider",
+   "default": 36,
+   "min": 8,
+   "max": 70,
+   "step": 1
+  },
+  {
+   "key": "couleur",
+   "title": "颜色（如 #FFFFFF）",
+   "kind": "text",
+   "default": "#FFFFFF"
+  },
+  {
+   "key": "apercu",
+   "title": "实时预览",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "kind": "note",
+   "title": "填城市（留空 = 按定位自动）。"
+  },
+  {
+   "kind": "note",
+   "title": "作者 YV5B0 · X：@YV5B0"
+  }
+ ],
+ "script": "// 汉化：choice 中文新值映射回脚本逻辑值，旧值直通（双值兼容）\ntry{var __zhO=pref;pref=function(k){var v=__zhO(k);var m={\"ou\": {\"锁屏\": \"Lock Screen\", \"主屏幕\": \"Home Screen\", \"两者\": \"Both\"}, \"unite\": {\"自动\": \"Automatic\"}, \"langue\": {\"自动\": \"Automatic\"}};return (m[k]&&m[k][v]!==undefined)?m[k][v]:v;};}catch(e){}\n// WeatherTime : la météo à gauche ; la batterie, l'heure et la date à droite, sur l'écran verrouillé. Aperçu en direct pendant les réglages.\n// Par YV5B0. Licence GPLv3. Météo : Open-Meteo.com (CC BY 4.0), à partir de la ville écrite dans les réglages.\nconst CLASSE = \"SBFLockScreenDateView\", TAG = 731000;      // le bloc ; ses lignes portent TAG+1 à TAG+6\nconst W = Math.min(device.width, device.height), H = Math.max(device.width, device.height);\nlet actif = true, enCours = false, avertis = {}, dernier = \"\";\nconst nombre = cle => Number(pref(cle)) || 0;\nconst connait = (o, s) => !!o && !!o.respondsToSelector_(s);\nfunction noter(m) { if (!avertis[m]) { avertis[m] = true; log(\"WeatherTime : \" + m); } }\n\n// ======== textes ========\n// [modèle, jours depuis dimanche, mois] ; noms tirés des données de langue Unicode (CLDR)\nconst DATES = {\n  fr: [\"{j} {d} {m}\", \"dimanche|lundi|mardi|mercredi|jeudi|vendredi|samedi\", \"janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre\"],\n  en: [\"{j}, {m} {d}\", \"Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday\", \"January|February|March|April|May|June|July|August|September|October|November|December\"],\n  es: [\"{j}, {d} de {m}\", \"domingo|lunes|martes|miércoles|jueves|viernes|sábado\", \"enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre\"],\n  de: [\"{j}, {d}. {m}\", \"Sonntag|Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag\", \"Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember\"],\n  it: [\"{j} {d} {m}\", \"domenica|lunedì|martedì|mercoledì|giovedì|venerdì|sabato\", \"gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre\"],\n  pt: [\"{j}, {d} de {m}\", \"domingo|segunda-feira|terça-feira|quarta-feira|quinta-feira|sexta-feira|sábado\", \"janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro\"],\n  nl: [\"{j} {d} {m}\", \"zondag|maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag\", \"januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december\"],\n  pl: [\"{j}, {d} {m}\", \"niedziela|poniedziałek|wtorek|środa|czwartek|piątek|sobota\", \"stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|września|października|listopada|grudnia\"],\n  tr: [\"{d} {m} {j}\", \"Pazar|Pazartesi|Salı|Çarşamba|Perşembe|Cuma|Cumartesi\", \"Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık\"],\n  ru: [\"{j}, {d} {m}\", \"воскресенье|понедельник|вторник|среда|четверг|пятница|суббота\", \"января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря\"],\n  uk: [\"{j}, {d} {m}\", \"неділя|понеділок|вівторок|середа|четвер|пʼятниця|субота\", \"січня|лютого|березня|квітня|травня|червня|липня|серпня|вересня|жовтня|листопада|грудня\"],\n  ar: [\"{j}، {d} {m}\", \"الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت\", \"يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر\"],\n  vi: [\"{j}, {d} {m}\", \"Chủ Nhật|Thứ Hai|Thứ Ba|Thứ Tư|Thứ Năm|Thứ Sáu|Thứ Bảy\", \"tháng 1|tháng 2|tháng 3|tháng 4|tháng 5|tháng 6|tháng 7|tháng 8|tháng 9|tháng 10|tháng 11|tháng 12\"],\n  zh: [\"{m}月{d}日{j}\", \"星期日|星期一|星期二|星期三|星期四|星期五|星期六\", \"1|2|3|4|5|6|7|8|9|10|11|12\"],\n  \"zh-Hant\": [\"{m}月{d}日{j}\", \"星期日|星期一|星期二|星期三|星期四|星期五|星期六\", \"1|2|3|4|5|6|7|8|9|10|11|12\"],\n  ja: [\"{m}月{d}日{j}\", \"日曜日|月曜日|火曜日|水曜日|木曜日|金曜日|土曜日\", \"1|2|3|4|5|6|7|8|9|10|11|12\"],\n  ko: [\"{m} {d}일 {j}\", \"일요일|월요일|화요일|수요일|목요일|금요일|토요일\", \"1월|2월|3월|4월|5월|6월|7월|8월|9월|10월|11월|12월\"]\n};\nconst CHOIX = { \"Français\": \"fr\", \"English\": \"en\", \"Español\": \"es\", \"Deutsch\": \"de\", \"Italiano\": \"it\", \"Português\": \"pt\", \"Nederlands\": \"nl\", \"Polski\": \"pl\", \"Türkçe\": \"tr\",\n  \"Русский\": \"ru\", \"Українська\": \"uk\", \"العربية\": \"ar\", \"Tiếng Việt\": \"vi\", \"简体中文\": \"zh\", \"繁體中文\": \"zh-Hant\", \"日本語\": \"ja\", \"한국어\": \"ko\" };\nfunction langue() {\n  const choix = CHOIX[pref(\"langue\")];\n  if (choix) return choix;\n  for (const l of cls(\"NSLocale\").preferredLanguages() || []) {        // celles de l'iPhone, par ordre de préférence\n    const t = String(l);\n    if (/^zh/.test(t)) return /Hant|TW|HK|MO/.test(t) ? \"zh-Hant\" : \"zh\";\n    if (DATES[t.slice(0, 2)]) return t.slice(0, 2);\n  }\n  return \"en\";\n}\nfunction dateEcrite(d) {\n  const l = langue(), [modele, jours, mois] = DATES[l], j = d.getDate();\n  // anglais hors États-Unis : le jour passe avant le mois\n  const sens = l === \"en\" && !/^en-(US|CA)|^en$/.test(regionAnglaise()) ? \"{j} {d} {m}\" : modele;\n  return sens.replace(\"{j}\", jours.split(\"|\")[d.getDay()]).replace(\"{d}\", l === \"fr\" && j === 1 ? \"1er\" : j).replace(\"{m}\", mois.split(\"|\")[d.getMonth()]);\n}\nfunction regionAnglaise() {\n  for (const t of cls(\"NSLocale\").preferredLanguages() || []) if (/^en/.test(String(t))) return String(t);\n  return \"en\";\n}\nfunction texteDate(d) {\n  const t = dateEcrite(d);\n  return langue() === \"tr\" ? t : t.charAt(0).toUpperCase() + t.slice(1);\n}\nconst texteHeure = d => String(d.getHours()).padStart(2, \"0\") + \":\" + String(d.getMinutes()).padStart(2, \"0\");\nfunction texteBatterie() {\n  const a = cls(\"UIDevice\").currentDevice();\n  a.setBatteryMonitoringEnabled_(true);\n  const n = Math.round(a.batteryLevel() * 100);\n  if (n < 0) return \"\";\n  const l = langue();\n  return (a.batteryState() >= 2 ? \"⚡︎ \" : \"\") + (l === \"tr\" ? \"%\" + n : n + (/^(fr|es|de|ru|uk)$/.test(l) ? \" %\" : \"%\"));\n}\n// soleil | nuit claire | éclaircies | couvert | brouillard | pluie | neige | orage\nconst CIEL = {\n  fr: \"Ensoleillé|Clair|Éclaircies|Couvert|Brouillard|Pluie|Neige|Orage\", en: \"Sunny|Clear|Partly Cloudy|Cloudy|Fog|Rain|Snow|Thunderstorm\", es: \"Soleado|Despejado|Algo nublado|Nublado|Niebla|Lluvia|Nieve|Tormenta\",\n  de: \"Sonnig|Klar|Teils bewölkt|Bewölkt|Nebel|Regen|Schnee|Gewitter\", it: \"Soleggiato|Sereno|Poco nuvoloso|Nuvoloso|Nebbia|Pioggia|Neve|Temporale\", pt: \"Ensolarado|Limpo|Pouco nublado|Nublado|Nevoeiro|Chuva|Neve|Trovoada\",\n  nl: \"Zonnig|Helder|Halfbewolkt|Bewolkt|Mist|Regen|Sneeuw|Onweer\", pl: \"Słonecznie|Bezchmurnie|Małe chmury|Pochmurno|Mgła|Deszcz|Śnieg|Burza\", tr: \"Güneşli|Açık|Parçalı bulutlu|Bulutlu|Sis|Yağmur|Kar|Fırtına\",\n  ru: \"Солнечно|Ясно|Малооблачно|Облачно|Туман|Дождь|Снег|Гроза\", uk: \"Сонячно|Ясно|Мінлива хмарність|Хмарно|Туман|Дощ|Сніг|Гроза\", ar: \"مشمس|صافٍ|غائم جزئيًا|غائم|ضباب|مطر|ثلج|عاصفة رعدية\",\n  vi: \"Nắng|Quang đãng|Ít mây|Nhiều mây|Sương mù|Mưa|Tuyết|Dông\", zh: \"晴|晴|局部多云|阴|雾|雨|雪|雷暴\", \"zh-Hant\": \"晴|晴|局部多雲|陰|霧|雨|雪|雷暴\", ja: \"晴れ|晴れ|一部曇り|曇り|霧|雨|雪|雷雨\", ko: \"맑음|맑음|구름 조금|흐림|안개|비|눈|뇌우\"\n};\nconst SYMBOLES = [\"sun.max.fill\", \"moon.stars.fill\", \"cloud.sun.fill\", \"cloud.fill\", \"cloud.fog.fill\", \"cloud.rain.fill\", \"cloud.snow.fill\", \"cloud.bolt.rain.fill\"];\n// codes météo de l'OMM\nfunction genre(code, jour) {\n  if (code <= 1) return jour ? 0 : 1;\n  if (code === 2) return 2;\n  if (code === 3) return 3;\n  if (code === 45 || code === 48) return 4;\n  if (code >= 95) return 7;\n  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 6;\n  return 5;\n}\n\n// ======== météo ========\n// La page est lue par une opération d'iOS, hors du fil principal : rien ne se fige en attendant.\nlet meteo = null, endroit = null, occupe = false, prochaine = 0, file = null;\nfunction telecharger(adresse, suite) {\n  const url = cls(\"NSURL\").URLWithString_(adresse);\n  const op = cls(\"NSInvocationOperation\").alloc().call(\"initWithTarget:selector:object:\", cls(\"NSData\"), \"dataWithContentsOfURL:\", url);\n  file = file || cls(\"NSOperationQueue\").alloc().init();\n  file.addOperation_(op);\n  let tours = 0;\n  const voir = () => {\n    try {\n      if (!op.isFinished()) { if (++tours < 70) after(1, voir); else suite(null); return; }\n      const d = op.result();\n      if (!d || !d.length()) { suite(null); return; }\n      suite(JSON.parse(String(cls(\"NSString\").alloc().call(\"initWithData:encoding:\", d, 4))));\n    } catch (e) { noter(\"lecture de la météo : \" + e); suite(null); }\n  };\n  after(1, voir);\n}\nconst ville = () => String(pref(\"ville\") || \"\").trim();\nfunction fahrenheit() {\n  const u = String(pref(\"unite\"));\n  return /°F/.test(u) || (!/°C/.test(u) && /US$/.test(String(cls(\"NSLocale\").currentLocale().localeIdentifier())));\n}\nfunction echec(m) { occupe = false; prochaine = Date.now() + 300000; noter(m + \", nouvel essai dans 5 minutes\"); }\nfunction chercherMeteo() {\n  const v = ville();\n  if (!actif || occupe || !v) return;\n  if (endroit && endroit.demande === v) { lireMeteo(); return; }\n  occupe = true;\n  telecharger(\"https://geocoding-api.open-meteo.com/v1/search?count=1&format=json&language=\" + langue().slice(0, 2) + \"&name=\" + encodeURIComponent(v), r => {\n    if (!r) { echec(\"ville non vérifiée, pas de réseau ?\"); return; }\n    const x = r.results && r.results[0];\n    occupe = false;\n    if (!x) { prochaine = Date.now() + 3600000; noter(\"ville introuvable, vérifiez son nom\"); return; }\n    endroit = { demande: v, lat: Number(x.latitude), lon: Number(x.longitude) };\n    lireMeteo();\n  });\n}\nfunction lireMeteo() {\n  if (occupe || !endroit) return;\n  occupe = true;\n  const pour = endroit.demande;\n  telecharger(\"https://api.open-meteo.com/v1/forecast?latitude=\" + endroit.lat.toFixed(2) + \"&longitude=\" + endroit.lon.toFixed(2) + \"&current=temperature_2m,weather_code,is_day\", r => {\n    const c = r && r.current;\n    if (!c || !Number.isFinite(Number(c.temperature_2m))) { echec(\"météo non reçue\"); return; }\n    occupe = false;\n    if (pour !== ville()) { prochaine = 0; return; }                // la ville a changé entre-temps\n    meteo = { degres: Number(c.temperature_2m), code: Number(c.weather_code), jour: !!Number(c.is_day), lue: Date.now(), ville: pour };\n    prochaine = Date.now() + 1800000;\n    noter(\"météo reçue\");\n    toutAfficher();\n  });\n}\n// [symbole, température, ciel], ou des vides quand la météo manque ou date de plus de 6 heures\nfunction temps(exemple) {\n  let m = meteo && meteo.ville === ville() && Date.now() - meteo.lue < 21600000 ? meteo : null;\n  if (!m && exemple) m = { degres: 21, code: 1, jour: true };\n  if (!m) return [\"\", \"\", \"\"];\n  const g = genre(m.code, m.jour), t = Math.round(fahrenheit() ? m.degres * 9 / 5 + 32 : m.degres);\n  return [SYMBOLES[g], (t === 0 ? 0 : t) + \"°\", CIEL[langue()].split(\"|\")[g]];\n}\nfunction lignes(exemple) {\n  const d = new Date();\n  return [...temps(exemple), pref(\"voirBatterie\") ? texteBatterie() : \"\", texteHeure(d), texteDate(d)];\n}\n\n// ======== vues ========\nfunction creerBloc() {\n  const bloc = cls(\"UIView\").alloc().init();\n  bloc.setTag_(TAG);\n  bloc.setUserInteractionEnabled_(false);\n  for (let i = 1; i <= 6; i++) {\n    const v = cls(i === 1 ? \"UIImageView\" : \"UILabel\").alloc().init();\n    v.setTag_(TAG + i);\n    if (i === 1) v.setContentMode_(1); else { v.setAdjustsFontSizeToFitWidth_(true); v.setMinimumScaleFactor_(0.5); }\n    bloc.addSubview_(v);\n  }\n  return bloc;\n}\nfunction teinte(alpha) {\n  const code = String(pref(\"couleur\") || \"\").replace(\"#\", \"\").trim(), v = /^[0-9a-f]{6}$/i.test(code) ? parseInt(code, 16) : 0xffffff;\n  return cls(\"UIColor\").call(\"colorWithRed:green:blue:alpha:\", ((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255, alpha);\n}\nfunction police(taille, graisse) {\n  const f = cls(\"UIFont\").call(\"systemFontOfSize:weight:\", taille, graisse);\n  const d = pref(\"ronde\") ? f.fontDescriptor().fontDescriptorWithDesign_(\"NSCTFontUIFontDesignRounded\") : null;\n  return d ? cls(\"UIFont\").fontWithDescriptor_size_(d, taille) : f;\n}\nconst hauteurBloc = () => Math.ceil(nombre(\"taillePetit\") * 1.35) * 2 + Math.ceil(nombre(\"tailleGrand\") * 1.2);\n// trois rangées : batterie ; température et heure ; ciel et date\nfunction remplir(bloc, t, largeur) {\n  const grand = nombre(\"tailleGrand\"), petit = nombre(\"taillePetit\"), hp = Math.ceil(petit * 1.35), hg = Math.ceil(grand * 1.2);\n  const gauche = Math.floor(largeur * 0.44), droite = largeur - gauche - 8, meteoADroite = pref(\"inverser\");\n  const xM = meteoADroite ? largeur - gauche : 0, xH = meteoADroite ? 0 : largeur - droite, coteM = meteoADroite ? 2 : 0, coteH = meteoADroite ? 0 : 2;\n  const mettre = (i, texte, x, y, l, h, taille, graisse, cote) => {\n    const v = bloc.viewWithTag_(TAG + i);\n    v.setHidden_(!texte);\n    if (!texte) return;\n    v.setText_(texte);\n    v.setFont_(police(taille, graisse));\n    v.setTextColor_(teinte(1));\n    v.setTextAlignment_(cote);\n    v.setFrame_([x, y, l, h]);\n  };\n  mettre(4, t[3], xH, 0, droite, hp, petit, 0, coteH);\n  mettre(5, t[4], xH, hp, droite, hg, grand, 0.4, coteH);\n  mettre(6, t[5], xH, hp + hg, droite, hp, petit, 0, coteH);\n  const image = bloc.viewWithTag_(TAG + 1), cote = t[0] ? Math.round(grand * 0.95) : 0;\n  image.setHidden_(!t[0]);\n  mettre(2, t[1], 0, hp, gauche, hg, grand, 0.4, 0);\n  mettre(3, t[2], xM, hp + hg, gauche, hp, petit, 0, coteM);\n  if (!t[0]) return;\n  const nom = bloc.viewWithTag_(TAG + 2), l = Math.min(gauche - cote - 6, Math.ceil(nom.intrinsicContentSize()[0]) + 1);\n  const debut = meteoADroite ? largeur - l - cote - 6 : 0;\n  image.setImage_(cls(\"UIImage\").systemImageNamed_(t[0]));\n  image.setTintColor_(teinte(1));\n  image.setFrame_([debut, hp + (hg - cote) / 2, cote, cote]);\n  nom.setFrame_([debut + cote + 6, hp, l, hg]);\n}\nfunction masquer(hote, oui) {\n  for (const v of hote.subviews()) {\n    if (v.tag() === TAG || v.isHidden() === oui) continue;\n    v.setHidden_(oui);\n  }\n}\nfunction afficher(hote, t, refaire) {\n  let bloc = hote.viewWithTag_(TAG);\n  const neuf = !bloc;\n  if (neuf) { bloc = creerBloc(); hote.addSubview_(bloc); }\n  const parent = hote.superview(), cadre = hote.frame(), largeur = parent ? parent.bounds()[2] : hote.bounds()[2];\n  const f = hote.window(), encoche = Math.max(20, f ? f.safeAreaInsets()[0] : 47), marge = nombre(\"marge\");\n  const voulu = [marge - (parent ? cadre[0] : 0), Math.max(0, encoche + 24 - cadre[1]) + nombre(\"haut\"), Math.max(200, largeur - 2 * marge), hauteurBloc()];\n  const a = bloc.frame(), bouge = voulu.some((v, i) => Math.abs(v - a[i]) > 0.5);\n  if (bouge) bloc.setFrame_(voulu);\n  if (neuf || bouge || refaire) remplir(bloc, t, voulu[2]);\n  masquer(hote, true);\n  bloc.setAlpha_(hote.timeAlpha());\n}\n// Où l'afficher : « Lock Screen », « Home Screen » ou « Both »\nconst surVerrou = () => !/^Home/.test(pref(\"ou\")), surAccueil = () => /^(Home|Both)/.test(pref(\"ou\"));\nfunction toutAfficher() {\n  if (!actif) return;\n  const t = lignes(false);\n  dernier = JSON.stringify(t);\n  if (surVerrou()) for (const hote of views(CLASSE)) afficher(hote, t, true); else retirerVerrou();\n  accueil(t, true);\n}\n// La première page de l'accueil : le bloc est posé dedans, sous les icônes, et glisse avec elle\nlet hautPage = 0;\nfunction accueil(t, refaire) {\n  try {\n    const pages = views(\"SBIconListView\").filter(l => /^SBIconLocationRoot/.test(String(l.iconLocation() || \"\")) && !/Dock/.test(String(l.iconLocation())));\n    const premiere = actif && surAccueil() ? pages.reduce((a, l) => !a || l.frame()[0] < a.frame()[0] ? l : a, null) : null;\n    for (const l of pages) {\n      let bloc = l.viewWithTag_(TAG);\n      if (!premiere || !l.isEqual_(premiere)) { if (bloc) bloc.removeFromSuperview(); continue; }\n      const neuf = !bloc;\n      if (neuf) { bloc = creerBloc(); l.insertSubview_atIndex_(bloc, 0); }\n      const marge = nombre(\"marge\"), largeur = l.bounds()[2], vu = l.call(\"convertRect:toView:\", l.bounds(), null);\n      // pendant un zoom d'iOS (app ouverte, sélecteur), la page n'est pas à sa taille : on garde la dernière bonne mesure\n      if (Math.abs(vu[2] - largeur) < 1 && vu[1] >= 0 && vu[1] < 200) hautPage = vu[1];\n      const voulu = [marge, 67 - hautPage + nombre(\"hautAccueil\"), Math.max(200, largeur - 2 * marge), hauteurBloc()];\n      const a = bloc.frame(), bouge = voulu.some((v, i) => Math.abs(v - a[i]) > 0.5);\n      if (bouge) bloc.setFrame_(voulu);\n      if (neuf || bouge || refaire) remplir(bloc, t, voulu[2]);\n    }\n    if (premiere) noter(\"affiché sur la première page de l'accueil\");\n  } catch (e) { noter(\"accueil : \" + e); }\n}\nfunction toutRetirer() { retirerVerrou(); accueil(null, false); }\nfunction retirerVerrou() {\n  for (const hote of views(CLASSE)) {\n    const b = hote.viewWithTag_(TAG);\n    if (b) b.removeFromSuperview();\n    masquer(hote, false);\n  }\n}\n\n// ======== aperçu ========\n// Une carte au-dessus des réglages de jinsb, qui suit chaque changement et s'en va 6 secondes après le dernier\nlet carte = null, finApercu = 0;\nfunction scene() {\n  const a = cls(\"UIApplication\").sharedApplication(), G = connait(a, \"windowSceneManager\") ? a.windowSceneManager() : null;\n  const s = connait(G, \"activeDisplayWindowScene\") ? G.activeDisplayWindowScene() : null;\n  if (s) return s;\n  const f = a.keyWindow() || (a.windows() || [])[0];\n  return f ? f.windowScene() : null;\n}\nfunction fermerApercu() { if (carte) { carte.setHidden_(true); carte = null; } }\nfunction apercu() {\n  const U = cls(\"UIColor\"), e = (W - 24) / W, haut = hauteurBloc(), h = Math.round(haut * e + 52);\n  if (!carte) {\n    const s = scene();\n    if (!s) return;\n    carte = cls(\"UIWindow\").alloc().initWithWindowScene_(s);\n    carte.setWindowLevel_(9600);\n    carte.setUserInteractionEnabled_(false);               // les réglages restent utilisables dessous\n    for (const m of [\"_setWindowIgnoresHitTest:\", \"setWindowIgnoresHitTest:\"]) if (connait(carte, m)) carte.call(m, true);\n    carte.setBackgroundColor_(U.call(\"colorWithRed:green:blue:alpha:\", 0.36, 0.2, 0.5, 1));\n    carte.layer().setCornerRadius_(30);\n    carte.setClipsToBounds_(true);\n    const titre = cls(\"UILabel\").alloc().init();\n    titre.setFont_(cls(\"UIFont\").call(\"systemFontOfSize:weight:\", 12, 0.3));\n    titre.setTextColor_(U.call(\"colorWithRed:green:blue:alpha:\", 1, 1, 1, 0.7));\n    titre.setTextAlignment_(1);\n    titre.setFrame_([0, 10, W - 24, 16]);\n    titre.setText_(langue() === \"fr\" ? \"Aperçu\" : \"Preview\");\n    carte.addSubview_(titre);\n    carte.addSubview_(creerBloc());\n  }\n  carte.setFrame_([12, H - 104 - h, W - 24, h]);\n  const b = carte.viewWithTag_(TAG), m = nombre(\"marge\"), l = Math.max(200, W - 2 * m);\n  b.setTransform_([1, 0, 0, 1, 0, 0]);\n  b.setFrame_([0, 0, l, haut]);\n  remplir(b, lignes(true), l);\n  b.setTransform_([e, 0, 0, e, 0, 0]);                     // à l'échelle de l'écran\n  b.setCenter_([(W - 24) / 2, 34 + haut * e / 2]);\n  carte.setHidden_(false);\n  finApercu = Date.now() + 6000;\n  after(6.2, () => { if (Date.now() >= finApercu) fermerApercu(); });\n}\n\n// ======== branchements ========\nhook(CLASSE, \"layoutSubviews\", (hote, orig) => {\n  orig();\n  if (!actif || enCours || !surVerrou()) return;\n  enCours = true;\n  try { const t = lignes(false), x = JSON.stringify(t), change = x !== dernier; dernier = x; afficher(hote, t, change); } catch (e) { noter(\"affichage : \" + e); } finally { enCours = false; }\n});\nhook(CLASSE, \"_updateLabelAlpha\", (hote, orig) => {         // fondu quand les notifications passent dessus\n  orig();\n  const b = actif && hote.viewWithTag_(TAG);\n  if (b) b.setAlpha_(hote.timeAlpha());\n});\nlet villeVue = ville();\nonPrefs(() => {\n  if (!actif) return;\n  try { toutAfficher(); if (pref(\"apercu\")) apercu(); else fermerApercu(); } catch (e) { noter(\"réglages : \" + e); }\n  const v = ville();\n  if (v !== villeVue) { villeVue = v; avertis = {}; after(2.5, () => { if (ville() === v) { prochaine = 0; chercherMeteo(); } }); }      // attend la fin de la saisie\n});\nonSwitch(etat => { actif = etat; if (etat) { toutAfficher(); prochaine = 0; } else { toutRetirer(); fermerApercu(); } });\nevery(5, () => {\n  if (!actif) return;\n  try {\n    const t = lignes(false);\n    if (JSON.stringify(t) !== dernier) toutAfficher(); else if (surAccueil()) accueil(t, false);      // la page peut avoir été refaite par iOS\n    if (ville() && Date.now() >= prochaine) chercherMeteo();\n  } catch (e) { noter(\"suivi : \" + e); }\n});\ntoutAfficher();\nlog(\"WeatherTime : horloges trouvées\", views(CLASSE).length, \"- ville\", ville() ? \"choisie\" : \"à écrire dans les réglages\");\n"
+}

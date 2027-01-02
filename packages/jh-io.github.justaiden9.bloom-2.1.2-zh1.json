@@ -1,0 +1,105 @@
+{
+ "id": "io.github.justaiden9.bloom",
+ "name": "通知展开效果",
+ "version": "2.1.2-zh1",
+ "author": "Aiden · 007over汉化",
+ "description": "每条通知到达时，摄像头周围出现半透明气泡、展开花瓣或光晕。",
+ "section": "锁屏",
+ "prefs": [
+  {
+   "key": "preview",
+   "kind": "switch",
+   "title": "实验性动画切换",
+   "default": false
+  },
+  {
+   "key": "style",
+   "kind": "choice",
+   "title": "动画",
+   "options": [
+    "花",
+    "花",
+    "光晕",
+    "轨道",
+    "脉冲",
+    "回声"
+   ],
+   "default": "花"
+  },
+  {
+   "key": "camera",
+   "kind": "choice",
+   "title": "相机形状",
+   "options": [
+    "自动",
+    "刘海",
+    "岛形",
+    "平面"
+   ],
+   "default": "自动"
+  },
+  {
+   "key": "tone",
+   "kind": "choice",
+   "title": "光效",
+   "options": [
+    "桃子",
+    "蓝带",
+    "兰花色",
+    "柑橘橙色",
+    "自定义"
+   ],
+   "default": "桃子"
+  },
+  {
+   "key": "custom",
+   "kind": "text",
+   "title": "自定义颜色（hex）",
+   "default": "#70F4FF"
+  },
+  {
+   "key": "seconds",
+   "kind": "slider",
+   "title": "每圈秒数",
+   "min": 1,
+   "max": 4,
+   "step": 0.1,
+   "default": 2.2
+  },
+  {
+   "key": "passes",
+   "kind": "slider",
+   "title": "圈数",
+   "min": 1,
+   "max": 3,
+   "step": 1,
+   "default": 1
+  },
+  {
+   "key": "weight",
+   "kind": "slider",
+   "title": "线宽",
+   "min": 1,
+   "max": 5,
+   "step": 0.5,
+   "default": 2
+  },
+  {
+   "key": "dim",
+   "kind": "switch",
+   "title": "锁屏深色背景",
+   "default": false
+  },
+  {
+   "key": "debug",
+   "kind": "switch",
+   "title": "记录动画激活",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "注入后，只需切换一次检查开关。壁纸会自动变暗，且永不改变屏幕电源状态。"
+  }
+ ],
+ "script": "// 汉化：choice 中文新值映射回脚本逻辑值，旧值直通（双值兼容）\ntry{var __zhO=pref;pref=function(k){var v=__zhO(k);var m={\"style\": {\"光晕\": \"Halo\", \"脉冲\": \"Pulse\", \"回声\": \"Echo\"}, \"camera\": {\"自动\": \"Auto\", \"刘海\": \"Notch\", \"岛形\": \"Island\"}, \"tone\": {\"兰花色\": \"Orchid\", \"自定义\": \"Custom\"}};return (m[k]&&m[k][v]!==undefined)?m[k][v]:v;};}catch(e){}\n// Shared geometry for Core Animation and the web preview. Each path starts\n// near the camera and travels along one half of the display.\nfunction lightPaths(w, h, radius, notch, style, weight) {\n  const m = w / 2, output = [];\n  for (const sign of [-1, 1]) {\n    const x = d => m + sign * d;\n    for (let i = 0; i < (style === \"Echo\" ? 3 : 1); i++) {\n      const pad = 3 + weight / 2 + i * 7;\n      const r = Math.max(4, radius - pad), edge = m - pad;\n      const d = notch ? Math.min(84, m * 0.46) : 0;\n      const path = notch\n        ? [[m, 34 + pad], [x(d-20), 34 + pad],\n           [x(d+6), 34+pad, x(d-8), pad, x(d+11), pad]]\n        : [[m,pad]];\n      const a = edge - r;\n      path.push([x(a),pad], [x(edge-.448*r),pad,x(edge),pad+.448*r,x(edge),pad+r],\n        [x(edge),h-pad-r], [x(edge),h-pad-.448*r,x(edge-.448*r),h-pad,x(a),h-pad], [m,h-pad]);\n      const pulse = style === \"Pulse\";\n      output.push({path, times:[0,.015+i*.075,.19+i*.075,.53+i*.075,.81+i*.075,1],\n        opacity:pulse ? [0,.05,1,.77,.29,0] : [0,0,1,1,.84,0],\n        start:pulse ? null : [0,0,0,.13,.79,1],\n        end:pulse ? null : [0,0,.23,.88,1,1],\n        width:weight*(1-i*.19), strength:1-i*.24});\n    }\n  }\n  return output;\n}\n\n// Shapes use local coordinates around their own animation pivot.\n// The browser preview and native layers consume the same keyframes.\nfunction cameraArt(w, format, style, weight, safeTop, height) {\n  const cx = w/2, island = format === \"Island\", flat = format === \"Flat\";\n  const h = height || w * 2.16;\n  const base = flat ? 0 : island ? 48 : 33;\n  // Keep camera-anchored artwork below the physical cutout. Native passes the\n  // display's top safe-area inset so wider sensors clear the artwork too.\n  const top = flat ? 0 : Math.max(base, Number(safeTop) || 0) + 3;\n  const unit = Math.max(.85, Math.min(1.45, w/390));\n  const span = Math.min(w*.245, island ? 63 : 80);\n  const items = [];\n  function add(x,y,delay,alpha,shade,tracks,shape) {\n    const times = [0,delay,delay+.12,delay+.28,delay+.49,delay+.66,1];\n    tracks.opacity = [0,0,.72,1,.83,0,0].map(v=>v*alpha);\n    items.push({x,y,times,tracks,shade,...shape});\n  }\n  if (style === \"Bloom\") {\n    // Two staggered clusters bloom out of the camera and spread over the\n    // display, with larger dimmer discs floating behind the brighter ones.\n    const reach = Math.min(w*.46, h*.72);\n    const fall = Math.max(6, (h-top)*.018);\n    const origin = Math.min(52*unit, w*.14);\n    const seeds = [\n      // lateral position, radius, drop, drift, delay, tint level\n      [.89,20,23, 9,.03,0],[.55,19,31,-5,.07,0],[.24,15,19,-7,.17,1],\n      [.73,17,26, 5,.12,1],[.99,12,15, 8,.13,2],[.41,16,21, 8,.21,2],\n      [.65,14,35,-6,.22,1],[.82,12,20,-8,.28,3],[.12,12,14,-6,.26,2],\n      [.51,10,29, 5,.31,3],[.34,18,24,-4,.09,1],[.92,15,32, 7,.19,2]\n    ];\n    for (const sign of [-1,1]) {\n      seeds.forEach(([u,r,dy,dx,t,s],i)=>{\n        const delay=t+(sign===1 ? .016 : 0), radius=r*unit;\n        const target=u*reach+dx*1.2*unit, start=Math.min(target,origin);\n        const startY=top+radius+3+(i%4)*2;\n        const travel=Math.max(radius*2,(dy+sign*(i%3))*fall);\n        add(cx+sign*start,startY,delay,[.58,.74,.82,.68][s],s,{\n          \"transform.scale\":[.06,.06,.81,1,.86,.12,.06],\n          \"position.y\":[0,0,.26,.54,.8,1,1].map(v=>startY+v*travel),\n          \"position.x\":[0,0,.28,.58,.84,1,1].map(v=>cx+sign*(start+(target-start)*v))\n        },{r:radius});\n      });\n    }\n  } else if (style === \"Blossom\") {\n    // Three alternating fans of pointed petals unfurl from the camera and\n    // cover the upper display, with drifting points of light around them.\n    const reach = Math.min(w*.64, h*.46);\n    for (let row=0; row<3; row++) {\n      const path=[], n=9-row*2, length=reach-row*reach*.24;\n      const pw=14*unit, step=.26+.07*row;\n      for(let i=0;i<n;i++){\n        const angle=(i-(n-1)/2)*step;\n        const point=(x,y)=>[x*Math.cos(angle)+y*Math.sin(angle),y*Math.cos(angle)-x*Math.sin(angle)];\n        const tip=length*(1-.14*Math.abs(Math.sin(angle)));\n        if(!i) path.push([0,0]);\n        path.push([...point(-pw*.86,tip*.35),...point(-pw,tip*.67),...point(0,tip)],\n                  [...point(pw,tip*.67),...point(pw*.86,tip*.35),0,0]);\n      }\n      add(cx,top,.02+row*.091,.87,1+row,{\n        \"transform.scale\":[.02,.02,.56,1.05,1,.45,.02],\n        \"transform.rotation.z\":[-.26,-.26,-.13,0,.055,.18,.18].map(v=>row===1?-v:v),\n        strokeEnd:[0,0,.48,1,1,1,1]\n      },{path,width:weight*.55,fill:.045+row*.026});\n    }\n    for(let i=0;i<11;i++){\n      const angle=(i-5)*.255;\n      const distance=reach*(.62+.17*(i%3));\n      const x=cx+Math.sin(angle)*distance, y=top+Math.cos(angle)*distance;\n      const radius=(i%3===0?3.2:i%3===1?2.4:1.8)*unit;\n      add(x,y,.2+.026*(i%5),.94,3,{\n        \"transform.scale\":[0,0,1,.54,.82,0,0],\n        \"position.y\":[-22,-22,-11,0,6,13,13].map(d=>d*unit+y)\n      },{r:radius});\n    }\n  } else if (style === \"Halo\") {\n    const drop = format === \"Notch\" ? base : 0;\n    for(const sign of [-1,1]) {\n      const side=w/2-4;\n      const path = island\n        ? [[0,base+3],[sign*(span-18),base+3],[sign*(span+10),base+3,sign*(span+10),9,sign*(span-18),9],[0,9]]\n        : [[0,base+3],[sign*(span-18),base+3],\n          [sign*(span+5),base+3,sign*(span-5),4,sign*(span+14),4],\n          [sign*(side-43),4],[sign*(side-18),4,sign*side,22,sign*side,47],[sign*side,92]];\n      for(let n=0;n<2;n++) add(cx,drop,.015+n*.19,n?.55:1,n?1:3,{\n        strokeStart:[0,0,0,.18,.63,1,1],strokeEnd:[0,0,.34,.8,1,1,1]\n      },{path,width:weight*(n?3.3:1.5),fill:0});\n    }\n  }\n  return items;\n}\n\nfunction pigment(code,level) {\n  const mix=[-.38,0,.29,.67][level];\n  return [code>>16,(code>>8)&255,code&255].map(c=>\n    (mix<0 ? c*(1+mix) : c+(255-c)*mix)/255);\n}\n\nfunction installBloom() {\n  let windowRef, current, generation = 0, previous = -Infinity;\n  let test = !!pref(\"preview\"), running = true;\n  const visited = new Map();\n  const supports = (obj, name) => obj && obj.call(\"respondsToSelector:\", name);\n  const read = (obj, key) => supports(obj,key) ? obj.call(key) : null;\n  const limit = (key, fallback, low, high) =>\n    Math.min(high, Math.max(low, Number(pref(key)) || fallback));\n  function dismiss() {\n    if (windowRef) windowRef.setHidden_(true);\n    if (current) current.removeFromSuperview();\n    current = null;\n  }\n  function panel() {\n    const app = cls(\"UIApplication\").sharedApplication();\n    const scene = read(app,\"embeddedDisplayWindowScene\") ||\n      read(read(app,\"windowSceneManager\"),\"embeddedDisplayWindowScene\");\n    if (!scene) throw Error(\"No display scene\");\n    if (!windowRef) {\n      const win = cls(\"UIWindow\").alloc().initWithWindowScene_(scene);\n      win.setUserInteractionEnabled_(false);\n      win.setBackgroundColor_(cls(\"UIColor\").clearColor());\n      win.setWindowLevel_(100000);\n      whenGone(win,\"setHidden:\",1);\n      windowRef = win;\n    }\n    windowRef.setFrame_(scene.coordinateSpace().bounds());\n    return windowRef;\n  }\n  function illuminate(locked, token) {\n    dismiss();\n    const win = panel(), rect = win.bounds();\n    const w = rect[2], h = rect[3], screen = win.windowScene().screen();\n    const radius = Number(read(screen,\"_displayCornerRadius\")) || (w < 500 ? 46 : 22);\n    const inset = win.safeAreaInsets()[0];\n    const notch = h > w && w < 500 && ((inset >= 40 && inset < 55) ||\n      (!inset && /^iPhone1[1-4],/.test(device.model)));\n    const seconds = limit(\"seconds\",2.2,1,4), count = Math.round(limit(\"passes\",1,1,3));\n    const colors = {Peach:\"FF8366\",Ice:\"63EAFF\",Orchid:\"D08BFF\",Citrus:\"FFCF45\",Custom:pref(\"custom\")};\n    const hex = String(colors[pref(\"tone\")] || \"\").trim().replace(/^#/,\"\");\n    const code = parseInt(/^[\\da-f]{6}$/i.test(hex) ? hex : \"63EAFF\",16);\n    const tint = cls(\"UIColor\").colorWithRed_green_blue_alpha_(\n      (code >> 16)/255, ((code >> 8)&255)/255, (code&255)/255, 1);\n    const root = cls(\"UIView\").alloc().initWithFrame_(rect);\n    current = root;\n    root.setUserInteractionEnabled_(false);\n    function animate(layer, property, times, values, repeats) {\n      const motion = cls(\"CAKeyframeAnimation\").animationWithKeyPath_(property);\n      motion.setDuration_(repeats ? seconds : seconds * count);\n      motion.setRepeatCount_(repeats ? count : 1);\n      motion.setKeyTimes_(times);\n      motion.setValues_(values);\n      layer.addAnimation_forKey_(motion, property);\n    }\n    if (locked && pref(\"dim\")) {\n      const shade = cls(\"UIView\").alloc().initWithFrame_(rect);\n      shade.setBackgroundColor_(cls(\"UIColor\").blackColor());\n      shade.layer().setOpacity_(0);\n      root.addSubview_(shade);\n      animate(shade.layer(),\"opacity\",[0,.06,.83,1],[0,.94,.94,0],false);\n    }\n    const style = pref(\"style\") || \"Bloom\", weight = limit(\"weight\",2,1,5);\n    let format = pref(\"camera\");\n    if (![\"Notch\",\"Island\",\"Flat\"].includes(format))\n      format = w>=500 || w>h ? \"Flat\" : notch ? \"Notch\" : \"Island\";\n    const artwork = cameraArt(w,format,style,weight,inset,h);\n    if (artwork.length) {\n      const palette = [0,1,2,3].map(level=>\n        cls(\"UIColor\").colorWithRed_green_blue_alpha_(...pigment(code,level),1));\n      for (const art of artwork) {\n        const layer = cls(\"CAShapeLayer\").layer();\n        layer.setPosition_([art.x,art.y]);\n        const color = palette[art.shade];\n        if (art.r) {\n          const r = art.r;\n          layer.setBounds_([0,0,2*r,2*r]);\n          layer.setCornerRadius_(r);\n          layer.setBackgroundColor_(color.CGColor());\n          layer.setShadowColor_(tint.CGColor());\n          layer.setShadowOffset_([0,0]);\n          layer.setShadowRadius_(6);\n          layer.setShadowOpacity_(.55);\n        } else {\n          const curve = cls(\"UIBezierPath\").bezierPath();\n          curve.moveToPoint_(art.path[0]);\n          for(const p of art.path.slice(1)){\n            if (p.length===2) curve.addLineToPoint_(p);\n            else curve.addCurveToPoint_controlPoint1_controlPoint2_(p.slice(4),p.slice(0,2),p.slice(2,4));\n          }\n          const half = Math.max(140, h * .46);\n          layer.setBounds_([-w/2,-half,w,half*2]);\n          layer.setPath_(curve.CGPath());\n          const fill = color.colorWithAlphaComponent_(art.fill);\n          layer.setFillColor_(fill.CGColor());\n          layer.setStrokeColor_(color.CGColor());\n          layer.setLineWidth_(art.width);\n          layer.setLineCap_(\"round\");\n          layer.setShadowColor_(tint.CGColor());\n          layer.setShadowOffset_([0,0]);\n          layer.setShadowRadius_(style===\"Halo\"?5:2);\n          layer.setShadowOpacity_(.85);\n        }\n        layer.setOpacity_(0);\n        root.layer().addSublayer_(layer);\n        for (const key of Object.keys(art.tracks))\n          animate(layer,key,art.times,art.tracks[key],true);\n      }\n    }\n    const paths = artwork.length ? [] : lightPaths(w,h,radius,notch,style,weight);\n    for (const p of paths) {\n      const curve = cls(\"UIBezierPath\").bezierPath();\n      curve.moveToPoint_(p.path[0]);\n      for (const points of p.path.slice(1)) {\n        if (points.length === 2) curve.addLineToPoint_(points);\n        else curve.addCurveToPoint_controlPoint1_controlPoint2_(points.slice(4),points.slice(0,2),points.slice(2,4));\n      }\n      const line = cls(\"CAShapeLayer\").layer();\n      line.setFrame_(rect);\n      line.setPath_(curve.CGPath());\n      line.setFillColor_(null);\n      line.setStrokeColor_(tint.CGColor());\n      line.setLineWidth_(p.width);\n      line.setLineCap_(\"round\");\n      line.setShadowColor_(tint.CGColor());\n      line.setShadowOffset_([0,0]);\n      line.setShadowRadius_(5);\n      line.setShadowOpacity_(.95);\n      line.setOpacity_(0);\n      root.layer().addSublayer_(line);\n      animate(line,\"opacity\",p.times,p.opacity.map(v=>v*p.strength),true);\n      if (p.start) {\n        animate(line,\"strokeStart\",p.times,p.start,true);\n        animate(line,\"strokeEnd\",p.times,p.end,true);\n      }\n    }\n    win.addSubview_(root);\n    win.setHidden_(false);\n    after(seconds*count+.15, () => { if (generation === token) dismiss(); });\n  }\n  function queue(source, delay) {\n    const token = ++generation;\n    after(delay, () => {\n      if (!running || token !== generation) return;\n      try {\n        const manager = read(cls(\"SBLockScreenManager\"),\"sharedInstanceForMainDisplay\");\n        illuminate(!!read(manager,\"isUILocked\"), token);\n        if (pref(\"debug\") || source === \"test\") log(\"Bloom played\",source);\n      } catch (e) { log(\"Bloom display error\", String(e)); dismiss(); }\n    });\n  }\n  function receive(request, source) {\n    if (!running || !request) return;\n    const now = Date.now();\n    const stamp = Number(read(read(request,\"timestamp\"),\"timeIntervalSince1970\"));\n    if (stamp && now - stamp*1000 > 10000) return;\n    const id = read(request,\"notificationIdentifier\");\n    for (const [key,time] of visited) if (now-time > 10000) visited.delete(key);\n    if (id && visited.has(String(id))) return;\n    if (id) visited.set(String(id),now);\n    if (now-previous < 600) return;\n    previous = now;\n    queue(source,source === \"list\" ? .28 : .045);\n  }\n  function listen(name, method, source) {\n    return hook(name,method,(_self,original,request) => {\n      const result = original(request);\n      try { receive(request,source); } catch(e) { log(\"Bloom event error\",String(e)); }\n      return result;\n    });\n  }\n  const banner = listen(\"SBNotificationBannerDestination\",\"postNotificationRequest:\",\"banner\");\n  const list = listen(\"NCNotificationStructuredListViewController\",\"insertNotificationRequest:\",\"list\");\n  log(\"Bloom • banner\",banner,\"list\",list);\n  onPrefs(() => {\n    const next = !!pref(\"preview\");\n    if (running && next !== test) queue(\"test\",.08);\n    test = next;\n  });\n  onSwitch(on => {\n    running = !!on;\n    if (!running) { generation++; dismiss(); visited.clear(); previous = -Infinity; }\n  });\n}\nif (typeof hook === \"function\") installBloom();\n"
+}

@@ -1,10 +1,10 @@
 # jinsb 插件源汉化合集
 
-11 个 jinsb 插件源 + jinsb 内置插件、共 **427 个插件**（去重后）的简体中文汉化版。2027-01-01 抓取各上游源当日版本汉化（源更新很快，包数比研究报告时已多：Jond_ie 11→15、Mr-P0tat00 14→15、Lober26 1→5）。
+11 个 jinsb 插件源 + jinsb 内置插件 + John Herry 源、共 **441 个插件**（去重后）的简体中文汉化版。2027-01-01 抓取各上游源当日版本汉化，2027-01-02 同步上游更新（见文末记录）。
 
 ## 结构
 
-- `combined/` — **合集源（推荐）**：一个 `repo.json` + `packages/` 427 个包文件，加一个源地址即可。已发布：https://shiqixiaoyao.github.io/jinsb-zh/repo.json
+- `combined/` — **合集源（推荐）**：一个 `repo.json` + `packages/` 441 个包文件，加一个源地址即可。已发布：https://shiqixiaoyao.github.io/jinsb-zh/repo.json
 - `<源名>/` — 11 个分源汉化版 + `builtin/` 内置源汉化版，结构与上游一致（文件式源为 `repo.json` + `packages/`；lober26、arctic 上游是内嵌式，汉化版保持内嵌）。
 - `original/` — 抓取的原始文件（未改动）；`translations/` — 逐源翻译表；`fetch.py` / `extract.py` / `build.py` / `verify.py` — 抓取、抽取、构建、校验脚本，上游更新后可重跑（新包需补翻译表）。
 
@@ -48,11 +48,13 @@ Skylo 新增 Shimeji（桌面宠物）0.12，汉化版已加入合集（55 → 5
 | jond-ie | 15 | AppData、FaceSkip、PullOver Pro、Triggr Lite 等，质量最高 |
 | mr-potat00 | 15 | Cask 3 滚动动画 ×10、DuoBar、Gravity Lite 等 |
 | skylo | 6（合集另同步新增 Shimeji） | Atria Lite、ClearDock、Now Playing、Shimeji（桌面宠物）等美化；上游已下架 ClearDock/GridSize/Now Playing，合集按惯例保留现有汉化版 |
-| alaa | 6 | ArcDock、MilkyWay Pro、SwitcherStyle 等 |
+| alaa | 6（合集） | ArcDock、MilkyWay Pro、SwitcherStyle、CraneLite+ 等；上游已下架 SwitcherStyle，合集保留；Arabize - Instagram 因默认上传 UI 字符串未收录（见文末） |
 | lober26 | 5 | DuoBar Ring/Capsule、AniTime 等（俄语源） |
-| zyn | 3 | NoIslandActivities、NoTodayView、AppData |
+| zyn | 4（合集） | NoIslandActivities、NoTodayView、AppData、CraneLite |
 | xnucade | 3 | Badge Tint、Low Battery Clock、Quiet Bar |
-| rin / hvrizxn / dynamic / arctic | 各 1 | BatteryGIF / Anime Clock / Island Topo / Camera Remap |
+| rin / hvrizxn / dynamic | 各 1 | BatteryGIF / Anime Clock / Island Topo（合集已更新为 John Herry 源 4.3-zh1） |
+| arctic | 2（合集） | Camera Remap、LockHTML Touch |
+| john-herry | 383（合集） | John Herry 源汉化加入部分（与原 11 源/内置重复的未重复加） |
 | builtin（内置源） | 7（合集入 6） | LabelFade、NoPageDots、Facebook/TikTok/X/YouTube Lite；ClearDock 去重未入合集 |
 
 ## 怎么添加
@@ -71,3 +73,5 @@ Skylo 新增 Shimeji（桌面宠物）0.12，汉化版已加入合集（55 → 5
 2027-01-01 自制插件「Dock 透明度（pan 定制）」已按用户要求移除，合集回到 410 个。
 
 2027-01-01 晚同步上游：John Herry 新增 17 个汉化加入（灵动岛图片出处、灵动岛液态玻璃、相机键菜单、悬浮聊天、安静状态栏、2027 新年快乐、Dock 图标跳动、迷你横条、解锁转场·CRT、粒子飘落、按 App 规则、音量键切歌、锁屏音乐波浪、灵动岛歌词、网易云歌词源、QQ音乐歌词源、防拉群），已有 11 个更新到新版（微信防撤回+ 3.3、控制中心 iOS 18 1.7.10、动态彩色边框 0.1.2、iPad 悬浮 Dock 0.1.7、法语日期与时间 1.1.5、法语时钟 1.2.5、按 App 设置角标颜色 1.3.2-zh1、电池条 1.1.6-zh1、隐藏底栏 FR 1.0.5-zh1、主题测试 1.1.3-zh1、一键关闭 1.5）；内置 LabelFade 同版本同步上游静默修复（targetScale 空值回退）。合集 410 → 427 个。11 源无新增/更新：Skylo 上游已下架 ClearDock/GridSize/Now Playing，合集按惯例保留现有汉化版不随上游删除；ZYN CraneLite 已在合集内。
+
+2027-01-02 同步上游：新增 14 个汉化加入——John Herry 源 12 个（漂移粒子、侧边栏音乐播放器、侧边全能效率面板、标签角标、通知降噪与锁屏隐私盾、角标脉冲、锁屏短视、滑动解锁、TrollSpeed 网速、音量条、天气时间、Zeppelin 重生），Alaa 新增 CraneLite+（应用分身增强，与 CraneLite 二选一勿同开），Arctic 新增 LockHTML Touch（锁屏网页触控，需搭配 LockHTML Reborn）；已有 32 个更新到新版（ZYN：NoIslandActivities 1.0.6、AppData 1.2.8、CraneLite 1.0.14 改从 ZYN 原源同步；John Herry 源 28 个，含悬浮聊天 1.8.19、灵动岛歌词 0.46.0、QQ音乐歌词源 0.5.0、SideDock 2.4-zh1、微信增强 Lite 1.0 等；Island Topo 由 dynamic 源 2.6 更新为 John Herry 源 4.3-zh1，新增主题设置）。合集 427 → 441 个。未收录：Alaa 新增 Arabize - Instagram 1.0.1——默认开启记录 Instagram 界面字符串并每 60 秒 POST 上传到作者服务器（kitten.space），审计判定高危，合集不收。下架保留：Alaa 上游下架 SwitcherStyle、Skylo 此前下架 ClearDock/GridSize/Now Playing，合集按惯例保留现有汉化版不随上游删除。审计：新增/更新 46 包静态审计，无 eval/混淆后门/凭据窃取；功能内联网为歌词查询（QQ/网易云/酷狗/LRCLIB，发送歌名歌手）、天气（Open-Meteo）、Live2D 远程加载 CDN 库（旧版已有）；CraneLite/CraneLite+ 搬移删除 App 容器数据属功能本身，启用前备份。校验：46 个新/改脚本全部通过 `node --check`，441 包 sha256 与 repo.json 一致、无重复 id、包文件齐全。

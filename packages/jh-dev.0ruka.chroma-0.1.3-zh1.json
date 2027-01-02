@@ -1,0 +1,163 @@
+{
+ "id": "dev.0ruka.chroma",
+ "name": "动态彩色边框",
+ "version": "0.1.3-zh1",
+ "author": "Jamie · 007over汉化",
+ "description": "让屏幕边缘与底部小白条流动彩色渐变，支持自定义配色、宽度、内缩、柔光与独立速度。",
+ "section": "界面",
+ "prefs": [
+  {
+   "kind": "note",
+   "title": "屏幕边缘"
+  },
+  {
+   "key": "edge",
+   "title": "启用彩色屏幕边缘",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "width",
+   "title": "边框宽度 (pt)",
+   "kind": "slider",
+   "min": 1,
+   "max": 6,
+   "step": 1,
+   "default": 2
+  },
+  {
+   "key": "opacity",
+   "title": "边缘亮度/不透明度 (%)",
+   "kind": "slider",
+   "min": 20,
+   "max": 100,
+   "step": 5,
+   "default": 100
+  },
+  {
+   "key": "inset",
+   "title": "内缩距离（pt）",
+   "kind": "slider",
+   "min": 0,
+   "max": 6,
+   "step": 1,
+   "default": 0
+  },
+  {
+   "key": "glow",
+   "title": "柔光半径（pt，0 关闭）",
+   "kind": "slider",
+   "min": 0,
+   "max": 20,
+   "step": 1,
+   "default": 8
+  },
+  {
+   "key": "glowstrength",
+   "title": "柔光强度（%）",
+   "kind": "slider",
+   "min": 10,
+   "max": 100,
+   "step": 10,
+   "default": 70
+  },
+  {
+   "key": "speed",
+   "title": "边缘流动速度（0 静止）",
+   "kind": "slider",
+   "min": 0,
+   "max": 10,
+   "step": 1,
+   "default": 4
+  },
+  {
+   "key": "reverse",
+   "title": "反向流动",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "配色"
+  },
+  {
+   "key": "style",
+   "title": "配色风格",
+   "kind": "choice",
+   "default": "彩虹",
+   "options": [
+    "彩虹",
+    "日落",
+    "海洋",
+    "霓虹",
+    "自定义"
+   ]
+  },
+  {
+   "key": "colors",
+   "title": "自定义颜色代码（逗号分隔，如 #00E5FF, #FF4081）",
+   "kind": "text",
+   "default": "#00E5FF,#7C4DFF,#FF4081"
+  },
+  {
+   "key": "vivid",
+   "title": "默认风格饱和度（%）",
+   "kind": "slider",
+   "min": 30,
+   "max": 100,
+   "step": 5,
+   "default": 90
+  },
+  {
+   "kind": "note",
+   "title": "底部横条"
+  },
+  {
+   "key": "bar",
+   "title": "启用彩色底部横条",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "barspeed",
+   "title": "横条流动速度（0 静止）",
+   "kind": "slider",
+   "min": 0,
+   "max": 10,
+   "step": 1,
+   "default": 4
+  },
+  {
+   "kind": "note",
+   "title": "显示时机"
+  },
+  {
+   "key": "lock",
+   "title": "锁屏也显示",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "fps",
+   "title": "流畅度（每秒格数）",
+   "kind": "slider",
+   "min": 5,
+   "max": 30,
+   "step": 1,
+   "default": 10
+  },
+  {
+   "key": "appstill",
+   "title": "App 内停止流动",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "lowpower",
+   "title": "低电量模式时停止流动",
+   "kind": "switch",
+   "default": true
+  }
+ ],
+ "script": "// 汉化：choice 中文新值映射回脚本逻辑值，旧值直通（双值兼容）\ntry{var __zhO=pref;pref=function(k){var v=__zhO(k);var m={\"style\": {\"彩虹\": \"Rainbow\", \"日落\": \"Sunset\", \"海洋\": \"Ocean\", \"霓虹\": \"Neon\", \"自定义\": \"Custom\"}};return (m[k]&&m[k][v]!==undefined)?m[k][v]:v;};}catch(e){}\n// Chroma for jinsb, iOS 27: adjustable rainbow screen edge glow and home bar.\n// Homage to Edge and ChromaHomeBarX. All motion runs on the render server via Core Animation\n// (low preferredFrameRateRange, static rasterized mask, zero repeating timers, hooks defer work via after).\nconst VERSION = \"0.1.3\";\nconst REPEAT_FOREVER = 1e9, WINDOW_LEVEL = 100000000, BAR_TAG = 0x43485201;\nconst EDGE_ANIM = \"chroma.edge\", BAR_ANIM = \"chroma.bar\", DEFAULT_COLORS = \"#00E5FF,#7C4DFF,#FF4081\";\nconst PILL_CLASSES = [\"MTLumaDodgePillView\", \"MTStaticColorPillView\", \"CSAlwaysOnHomeAffordancePillView\"];\nconst STYLES = [\"Rainbow\", \"Sunset\", \"Ocean\", \"Neon\", \"Custom\"];\nconst PALETTES = {\n  Rainbow: { hues: [0, 1/6, 2/6, 3/6, 4/6, 5/6], b: 1.0 },\n  Sunset:  { hues: [18/360, 44/360, 355/360, 326/360, 286/360, 340/360], b: 1.0 },\n  Ocean:   { hues: [212/360, 194/360, 176/360, 156/360, 202/360, 232/360], b: 0.96 },\n  Neon:    { hues: [312/360, 186/360, 128/360, 276/360, 342/360, 52/360], b: 1.0 },\n};\n\nconst clamp = (v, lo, hi, fb) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : fb; };\nconst GLOW_STOPS = [\n  { span: 0.04, blur: 0.18, alpha: 0.88 },\n  { span: 0.10, blur: 0.34, alpha: 0.66 },\n  { span: 0.20, blur: 0.56, alpha: 0.42 },\n];\nconst glowRings = (width, glow, strength) => {\n  const g = Math.max(0, Number(glow) || 0), s = clamp(strength, 0.1, 1, 0.7);\n  if (g <= 0) return [];\n  return GLOW_STOPS.map(st => ({ extra: g * st.span, borderWidth: width + g * st.span, shadowRadius: Math.max(1, g * st.blur), opacity: st.alpha * s }));\n};\nconst has = (o, sel) => !!o && !!o.respondsToSelector_(sel);\nconst same = (a, b) => !!a && !!b && !!a.isEqual_(b);\nconst classHas = (name, sel) => { const c = cls(name); return !!c && !!c.instancesRespondToSelector_(sel); };\nconst isPillClass = name => PILL_CLASSES.indexOf(name) >= 0;\nconst warned = new Set();\nconst warnOnce = (k, msg) => { if (!warned.has(k)) { warned.add(k); log(\"Chroma:\", msg); } };\nconst cycleDuration = speed => (speed > 0 ? 32 / speed : 0);\nconst concentricRadius = (screenR, inset) => Math.max(0, (Number(screenR) || 0) - Math.max(0, Number(inset) || 0));\n\nfunction fpsRange(fps, speed) {\n  const s = clamp(speed, 0, 10, 0);\n  if (s <= 0) return null;\n  const pref = Math.round(clamp(fps, 5, 30, 10));\n  const lo = Math.max(5, Math.floor(pref * 0.75));\n  return [lo, pref, pref];\n}\n\nfunction advancePhase(phase, elapsed, duration, dir, period) {\n  const p = Number(period) || 0;\n  if (p <= 0) return 0;\n  const norm = x => ((x % p) + p) % p;\n  const base = norm(Number(phase) || 0);\n  const d = Number(duration) || 0, dt = Number(elapsed) || 0;\n  if (d <= 0 || dt <= 0) return base;\n  const frac = (dt % d) / d;\n  return norm(base + frac * (dir < 0 ? -1 : 1) * p);\n}\n\nfunction edgeDecision(st) {\n  const visible = !!(st.on && st.enabled && st.displayActive && (st.lock || !st.locked));\n  const animate = visible && !st.solid && st.speed > 0\n    && !(st.lowpowerPref && st.lowPowerMode)\n    && !(st.appstillPref && st.inApp && !st.locked);\n  return { visible, animate };\n}\n\nfunction barDecision(st) {\n  const attach = !!(st.on && st.enabled && (st.lock || !st.onLock));\n  const animate = attach && !!st.displayActive && !!st.onScreen && !st.solid && st.speed > 0\n    && !(st.lowpowerPref && st.lowPowerMode)\n    && !(st.appstillPref && st.inApp && !st.locked);\n  return { attach, animate };\n}\n\nfunction maskSignature(W, H, scale, r, width, inset, glow, strength) {\n  return [W, H, scale, r, width, inset, glow, strength].join(\"|\");\n}\n\nfunction parseHexColors(text) {\n  const parts = String(text || \"\").split(\",\"), out = [];\n  for (let i = 0; i < parts.length; i++) {\n    let s = parts[i].trim().replace(/^#/, \"\");\n    if (/^[0-9a-fA-F]{3}$/.test(s)) s = s[0] + s[0] + s[1] + s[1] + s[2] + s[2];\n    if (!/^[0-9a-fA-F]{6}$/.test(s)) continue;\n    const n = parseInt(s, 16);\n    out.push([((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]);\n  }\n  return out;\n}\n\nconst cfg = () => {\n  const style = STYLES.indexOf(String(pref(\"style\"))) >= 0 ? String(pref(\"style\")) : \"Rainbow\";\n  return {\n    edge: pref(\"edge\") !== false,\n    width: clamp(pref(\"width\"), 1, 6, 2),\n    opacity: clamp(pref(\"opacity\"), 20, 100, 100) / 100,\n    inset: clamp(pref(\"inset\"), 0, 6, 0),\n    glow: clamp(pref(\"glow\"), 0, 20, 8),\n    glowstrength: clamp(pref(\"glowstrength\"), 10, 100, 70) / 100,\n    speed: clamp(pref(\"speed\"), 0, 10, 4),\n    reverse: !!pref(\"reverse\"),\n    fps: Math.round(clamp(pref(\"fps\"), 5, 30, 10)),\n    style,\n    colors: String(pref(\"colors\") || DEFAULT_COLORS),\n    vivid: clamp(pref(\"vivid\"), 30, 100, 90) / 100,\n    bar: pref(\"bar\") !== false,\n    barspeed: clamp(pref(\"barspeed\"), 0, 10, 4),\n    lock: pref(\"lock\") !== false,\n    appstill: pref(\"appstill\") !== false,\n    lowpower: pref(\"lowpower\") !== false,\n  };\n};\n\n// Bounded cache keeping UIColor objects alive alongside their CGColor, in the two forms jinsb needs: an object (cg) for\n// arrays such as setColors_, and a pointer (ptr) for setters that take a CGColorRef. Such a setter reads an object as NULL.\n// On device the autorelease pool drains between cross-process calls, so UIColor must stay referenced here.\nconst colorCache = new Map(), MAX_COLORS = 128;\nfunction cachedColor(key, make) {\n  let e = colorCache.get(key);\n  if (e) return e;\n  if (colorCache.size >= MAX_COLORS) colorCache.delete(colorCache.keys().next().value);\n  const ui = make(), cg = ui.performSelector_(\"CGColor\");\n  e = { ui, cg, ptr: ui.CGColor() }; colorCache.set(key, e);\n  return e;\n}\nconst whiteCG = () => cachedColor(\"white\", () => cls(\"UIColor\").whiteColor()).ptr;\nconst hsbCG = (h, s, b) => cachedColor(\"hsb:\" + h.toFixed(4) + \":\" + s.toFixed(2) + \":\" + b.toFixed(2),\n  () => cls(\"UIColor\").colorWithHue_saturation_brightness_alpha_(h, s, b, 1)).cg;\nconst rgbCG = ([r, g, b]) => cachedColor(\"rgb:\" + r.toFixed(3) + \":\" + g.toFixed(3) + \":\" + b.toFixed(3),\n  () => cls(\"UIColor\").colorWithRed_green_blue_alpha_(r, g, b, 1)).cg;\n\nfunction paletteColors(c, cycles) {\n  const out = [];\n  if (c.style === \"Custom\") {\n    let list = parseHexColors(c.colors);\n    if (!list.length) list = parseHexColors(DEFAULT_COLORS);\n    const cgs = list.map(rgbCG);\n    if (cgs.length === 1) return { colors: [cgs[0], cgs[0]], solid: true };\n    for (let k = 0; k < (cycles || 1); k++) for (let i = 0; i < cgs.length; i++) out.push(cgs[i]);\n    out.push(cgs[0]);\n    return { colors: out, solid: false };\n  }\n  const p = PALETTES[c.style] || PALETTES.Rainbow;\n  for (let k = 0; k < (cycles || 1); k++) for (let i = 0; i < p.hues.length; i++) out.push(hsbCG(p.hues[i], c.vivid, p.b));\n  out.push(hsbCG(p.hues[0], c.vivid, p.b));\n  return { colors: out, solid: false };\n}\n\nfunction makeAnim(keyPath, from, to, duration, range) {\n  const a = cls(\"CABasicAnimation\").animationWithKeyPath_(keyPath);\n  a.setFromValue_(from); a.setToValue_(to);\n  a.setDuration_(duration); a.setRepeatCount_(REPEAT_FOREVER);\n  a.setRemovedOnCompletion_(false);\n  const tf = cls(\"CAMediaTimingFunction\");\n  if (tf) a.setTimingFunction_(tf.functionWithName_(\"linear\"));\n  if (range && has(a, \"setPreferredFrameRateRange:\")) a.setPreferredFrameRateRange_(range);\n  return a;\n}\nfunction noImplicit(fn) {\n  const CAT = cls(\"CATransaction\");\n  CAT.begin(); CAT.setDisableActions_(true);\n  try { fn(); } finally { CAT.commit(); }\n}\n\n// ---- System state (lock, display active/dim, front app, low power) ----\nlet lockMgr = null, backlight = null, procInfo = null, cachedScene = null, cachedSwc = null;\nfunction uptime() {\n  if (!procInfo) { const c = cls(\"NSProcessInfo\"); procInfo = has(c, \"processInfo\") ? c.processInfo() : null; }\n  return has(procInfo, \"systemUptime\") ? Number(procInfo.systemUptime()) : Date.now() / 1000;\n}\nfunction isLowPowerMode() {\n  if (!procInfo) { const c = cls(\"NSProcessInfo\"); procInfo = has(c, \"processInfo\") ? c.processInfo() : null; }\n  return has(procInfo, \"isLowPowerModeEnabled\") && !!procInfo.isLowPowerModeEnabled();\n}\nfunction isLocked() {\n  if (!lockMgr) { const c = cls(\"SBLockScreenManager\"); lockMgr = has(c, \"sharedInstance\") ? c.sharedInstance() : null; }\n  return has(lockMgr, \"isUILocked\") && !!lockMgr.isUILocked();\n}\nfunction getBacklight() {\n  if (!backlight) {\n    const c = cls(\"SBBacklightController\");\n    backlight = has(c, \"sharedInstanceForMainDisplayIfExists\") ? c.sharedInstanceForMainDisplayIfExists() : null;\n  }\n  return backlight;\n}\n// Proven from SpringBoard disassembly:\n//   screenIsOn  => blsBacklight.backlightState == 2 || 3\n//   screenIsDim => blsBacklight.backlightState != 2 (3 is Always-On / dimmed, 0/1 is off)\nfunction isDisplayActive() {\n  const b = getBacklight();\n  if (!b) return true;\n  if (has(b, \"screenIsOn\") && !b.screenIsOn()) return false;\n  if (has(b, \"screenIsDim\") && !!b.screenIsDim()) return false;\n  return true;\n}\nfunction getSwitcher() {\n  if (cachedSwc && has(cachedSwc, \"unlockedEnvironmentMode\")) return cachedSwc;\n  const sc = (edge && edge.scene) || cachedScene || findScene();\n  if (!sc) return null;\n  cachedScene = sc;\n  try {\n    const del = has(sc, \"delegate\") ? sc.delegate() : null;\n    const ctx = has(del, \"_sbWindowSceneContext\") ? del._sbWindowSceneContext() : null;\n    cachedSwc = has(ctx, \"switcherController\") ? ctx.switcherController() : null;\n  } catch (_) {}\n  return cachedSwc;\n}\nfunction isInApp(locked) {\n  if (locked) return false;\n  const swc = getSwitcher();\n  return !!(swc && has(swc, \"unlockedEnvironmentMode\") && Number(swc.unlockedEnvironmentMode()) === 3);\n}\nfunction runtimeState(c) {\n  const locked = isLocked();\n  return {\n    on,\n    locked,\n    displayActive: isDisplayActive(),\n    lowPowerMode: c.lowpower ? isLowPowerMode() : false,\n    inApp: c.appstill ? isInApp(locked) : false,\n  };\n}\n\n// ---- Home bar pills ----\nlet pills = [], pending = [], flushScheduled = false, on = true;\n\nfunction findBarHost(pill) {\n  const subs = pill.subviews();\n  if (!subs) return null;\n  for (let i = 0; i < subs.length; i++) if (Number(subs[i].tag()) === BAR_TAG) return subs[i];\n  return null;\n}\nfunction suppressPillLook(pill, entry) {\n  if (entry.saved) return;\n  const layer = pill.layer(), hostLayer = entry.host ? entry.host.layer() : null, saved = [];\n  const subs = layer ? layer.sublayers() : null;\n  if (subs) for (let i = 0; i < subs.length; i++) {\n    const l = subs[i];\n    if (same(l, hostLayer)) continue;\n    saved.push({ layer: l, opacity: Number(l.opacity()) });\n    l.setOpacity_(0);\n  }\n  entry.origEnabled = has(layer, \"isEnabled\") && has(layer, \"setEnabled:\") ? !!layer.isEnabled() : null;\n  if (entry.origEnabled === true) layer.setEnabled_(false);\n  entry.saved = saved;\n}\nfunction restorePillLook(entry) {\n  if (!entry.saved) return;\n  noImplicit(() => {\n    for (let i = 0; i < entry.saved.length; i++) try { entry.saved[i].layer.setOpacity_(entry.saved[i].opacity); } catch (_) {}\n    try { const l = entry.view.layer(); if (entry.origEnabled !== null && has(l, \"setEnabled:\")) l.setEnabled_(entry.origEnabled); } catch (_) {}\n  });\n  entry.saved = null;\n}\n// The lock screen has its own bar, separate from the one in apps, so it needs no lock event.\nfunction onLockScreen(pill) {\n  const holder = cls(\"CSHomeAffordanceView\");\n  for (let v = pill.superview(), i = 0; holder && v && i < 6; v = v.superview(), i++) if (v.isKindOfClass_(holder)) return true;\n  return false;\n}\nfunction isPillOnScreen(pill, onLock, locked) {\n  try {\n    if (!pill || !pill.superview() || !pill.window()) return false;\n    if (onLock !== locked) return false;\n    for (let v = pill; v; v = v.superview()) {\n      if (has(v, \"isHidden\") && v.isHidden()) return false;\n      if (has(v, \"alpha\") && Number(v.alpha()) <= 0.01) return false;\n    }\n    const w = pill.window();\n    if (has(w, \"isHidden\") && w.isHidden()) return false;\n    const b = pill.bounds();\n    return !!b && Number(b[2]) > 0 && Number(b[3]) > 0;\n  } catch (_) { return false; }\n}\nfunction detachEntry(entry) {\n  entry.grad.removeAnimationForKey_(BAR_ANIM);\n  entry.anim = null;\n  entry.host.removeFromSuperview(); restorePillLook(entry);\n}\nfunction dropLockPills() {\n  const keep = [];\n  for (let i = 0; i < pills.length; i++) try { if (onLockScreen(pills[i].view)) detachEntry(pills[i]); else keep.push(pills[i]); } catch (_) {}\n  pills = keep;\n}\nfunction freezeBarEntry(entry, now) {\n  if (entry.anim) {\n    entry.phase = advancePhase(entry.anim.phase, now - entry.anim.startTime, entry.anim.duration, 1, entry.anim.cycleW);\n    entry.anim = null;\n  }\n  entry.grad.removeAnimationForKey_(BAR_ANIM);\n  entry.grad.setValue_forKeyPath_(-entry.phase, \"transform.translation.x\");\n}\nfunction styleBarEntry(entry, c, pal, rs) {\n  const b = entry.view.bounds(), w = Math.max(Number(b[2]) || 0, 120), h = Math.max(Number(b[3]) || 0, 5), cycleW = w * 3;\n  const onLock = onLockScreen(entry.view);\n  const onScreen = isPillOnScreen(entry.view, onLock, rs.locked);\n  const dec = barDecision({\n    on: rs.on, enabled: c.bar, lock: c.lock, locked: rs.locked,\n    displayActive: rs.displayActive, lowPowerMode: rs.lowPowerMode, lowpowerPref: c.lowpower,\n    inApp: rs.inApp, appstillPref: c.appstill, solid: pal.solid, speed: c.barspeed,\n    onLock, onScreen,\n  });\n  const now = uptime();\n  const layoutKey = [b[2] || w, b[3] || h, cycleW, c.style, c.style === \"Custom\" ? c.colors : c.vivid].join(\"|\");\n  noImplicit(() => {\n    if (entry.layoutKey !== layoutKey) {\n      entry.host.setFrame_([0, 0, b[2] || w, b[3] || h]);\n      const hl = entry.host.layer();\n      hl.setOpacity_(1); hl.setCornerRadius_(h / 2); hl.setCornerCurve_(\"continuous\"); hl.setMasksToBounds_(true);\n      entry.grad.setFrame_([0, 0, cycleW * 2, b[3] || h]);\n      entry.grad.setColors_(pal.colors);\n      entry.grad.setStartPoint_([0, 0.5]); entry.grad.setEndPoint_([1, 0.5]);\n      entry.layoutKey = layoutKey;\n    }\n    if (entry.phase == null) entry.phase = 0;\n    else entry.phase = ((entry.phase % cycleW) + cycleW) % cycleW;\n    if (!dec.animate) {\n      freezeBarEntry(entry, now);\n      return;\n    }\n    const range = fpsRange(c.fps, c.barspeed);\n    const dur = cycleDuration(c.barspeed);\n    const cur = entry.anim;\n    if (cur && cur.cycleW === cycleW && cur.duration === dur && cur.rangeKey === String(range) && entry.grad.animationForKey_(BAR_ANIM)) {\n      return;\n    }\n    if (cur) entry.phase = advancePhase(cur.phase, now - cur.startTime, cur.duration, 1, cur.cycleW);\n    entry.phase = ((entry.phase % cycleW) + cycleW) % cycleW;\n    entry.grad.removeAnimationForKey_(BAR_ANIM);\n    entry.grad.setValue_forKeyPath_(-entry.phase, \"transform.translation.x\");\n    entry.grad.addAnimation_forKey_(makeAnim(\"transform.translation.x\", -entry.phase, -entry.phase - cycleW, dur, range), BAR_ANIM);\n    entry.anim = { phase: entry.phase, startTime: now, duration: dur, cycleW, rangeKey: String(range) };\n  });\n}\nfunction attachPill(pill, c, pal, rs) {\n  if (!pill || !has(pill, \"layer\") || !has(pill, \"bounds\")) return;\n  try {\n    // Without a superview yet, didMoveToWindow queues the pill again once its place is known.\n    if (!c.lock && (!pill.superview() || onLockScreen(pill))) return;\n    let entry = null;\n    for (let i = 0; i < pills.length; i++) if (same(pills[i].view, pill)) { entry = pills[i]; break; }\n    if (!entry) {\n      let host = findBarHost(pill), grad = null;\n      if (!host) {\n        host = cls(\"UIView\").alloc().initWithFrame_(pill.bounds());\n        host.setTag_(BAR_TAG); host.setUserInteractionEnabled_(false);\n        host.setAutoresizingMask_(18); host.setClipsToBounds_(true); host.setOpaque_(true);\n        host.layer().setAllowsHitTesting_(false);\n        grad = cls(\"CAGradientLayer\").layer();\n        host.layer().addSublayer_(grad); pill.addSubview_(host);\n        whenGone(host, \"setHidden:\", 1);\n      } else {\n        const sl = host.layer().sublayers();\n        grad = (sl && sl.length) ? sl[0] : cls(\"CAGradientLayer\").layer();\n        if (!sl || !sl.length) host.layer().addSublayer_(grad);\n      }\n      entry = { view: pill, host, grad, saved: null, seen: !!pill.superview(), phase: 0, anim: null, layoutKey: \"\" };\n      pills.push(entry);\n    }\n    if (pill.superview()) entry.seen = true;\n    suppressPillLook(pill, entry); styleBarEntry(entry, c, pal, rs);\n  } catch (e) { warnOnce(\"bar-attach\", String(e)); }\n}\nfunction queuePill(view) {\n  pending.push(view);\n  if (flushScheduled) return;\n  flushScheduled = true;\n  after(0.02, () => {\n    flushScheduled = false;\n    const batch = pending; pending = [];\n    if (!on) return;\n    const c = cfg(); if (!c.bar) return;\n    const pal = paletteColors(c, 2), rs = runtimeState(c);\n    for (let i = 0; i < batch.length; i++) attachPill(batch[i], c, pal, rs);\n  });\n}\nfunction prunePills() {\n  const alive = [];\n  for (let i = 0; i < pills.length; i++) try {\n    if (pills[i].view.superview()) { pills[i].seen = true; alive.push(pills[i]); }\n    else if (!pills[i].seen && pills.length - i <= 12) alive.push(pills[i]);\n  } catch (_) {}\n  pills = alive;\n}\nfunction clearBars() {\n  pending = [];\n  for (let i = 0; i < pills.length; i++) try { detachEntry(pills[i]); } catch (_) {}\n  pills = [];\n  for (let ci = 0; ci < PILL_CLASSES.length; ci++) {\n    if (!cls(PILL_CLASSES[ci])) continue;\n    const found = views(PILL_CLASSES[ci]);\n    for (let i = 0; i < found.length; i++) { const h = findBarHost(found[i]); if (h) try { h.removeFromSuperview(); } catch (_) {} }\n  }\n}\n// scan: also look for pills in the view tree. Lock and app-switch events skip it, since new pills arrive through the hooks.\nfunction applyBars(c, rs, scan) {\n  prunePills();\n  if (!on || !c.bar) return clearBars();\n  if (!c.lock) dropLockPills();\n  const pal = paletteColors(c, 2);\n  for (let ci = 0; scan && ci < PILL_CLASSES.length; ci++) {\n    if (!cls(PILL_CLASSES[ci])) continue;\n    const found = views(PILL_CLASSES[ci]);\n    for (let i = 0; i < found.length; i++) attachPill(found[i], c, pal, rs);\n  }\n  for (let i = 0; i < pills.length; i++) try { styleBarEntry(pills[i], c, pal, rs); } catch (_) {}\n}\n\n// ---- Screen edge overlay ----\nlet edge = null;\n\nfunction findScene() {\n  const app = cls(\"UIApplication\").sharedApplication();\n  if (has(app, \"windowSceneManager\")) {\n    const mgr = app.windowSceneManager();\n    if (has(mgr, \"embeddedDisplayWindowScene\")) { const s = mgr.embeddedDisplayWindowScene(); if (s) return s; }\n  }\n  const scenes = app.connectedScenes();\n  let best = null, bestScore = -1;\n  for (let i = 0; i < scenes.length; i++) {\n    const s = scenes[i]; if (!s.isKindOfClass_(cls(\"UIWindowScene\"))) continue;\n    const score = (Number(s.activationState()) === 0 ? 1 : 0) + (String(s.session().role()) === \"UIWindowSceneSessionRoleApplication\" ? 2 : 0);\n    if (score > bestScore) { bestScore = score; best = s; }\n  }\n  return best;\n}\nfunction screenCornerRadius(scene, window) {\n  const scr = scene ? scene.screen() : cls(\"UIScreen\").mainScreen();\n  if (has(scr, \"_displayCornerRadius\")) { const r = Number(scr._displayCornerRadius()); if (r > 0) return r; }\n  const tc = window ? window.traitCollection() : null;\n  if (has(tc, \"displayCornerRadius\")) { const r = Number(tc.displayCornerRadius()); if (r > 0) return r; }\n  return 0;\n}\nfunction screenScale(scene, window) {\n  const scr = scene ? scene.screen() : cls(\"UIScreen\").mainScreen();\n  if (has(scr, \"scale\")) { const s = Number(scr.scale()); if (s > 0) return s; }\n  const tc = window ? window.traitCollection() : null;\n  if (has(tc, \"displayScale\")) { const s = Number(tc.displayScale()); if (s > 0) return s; }\n  return 2;\n}\nfunction ensureEdge() {\n  if (edge) return edge;\n  const scene = findScene();\n  if (!scene) { warnOnce(\"no-scene\", \"no window scene for edge overlay\"); return null; }\n  cachedScene = scene;\n  const b = scene.screen().bounds(), W = Number(b[2]), H = Number(b[3]);\n  const PassWin = cls(\"SBFTouchPassThroughWindow\");\n  const window = PassWin && classHas(\"SBFTouchPassThroughWindow\", \"initWithWindowScene:role:debugName:\")\n    ? PassWin.alloc().initWithWindowScene_role_debugName_(scene, null, \"Chroma\")\n    : cls(\"UIWindow\").alloc().initWithWindowScene_(scene);\n  window.setFrame_([0, 0, W, H]); window.setWindowLevel_(WINDOW_LEVEL);\n  window.setBackgroundColor_(cls(\"UIColor\").clearColor());\n  window.setUserInteractionEnabled_(false); window.setClipsToBounds_(true);\n  window.layer().setAllowsHitTesting_(false);\n  const vc = cls(\"UIViewController\").alloc().init();\n  vc.view().setBackgroundColor_(cls(\"UIColor\").clearColor()); vc.view().setUserInteractionEnabled_(false);\n  window.setRootViewController_(vc);\n  whenGone(window, \"setHidden:\", 1);\n  const host = cls(\"CALayer\").layer(); host.setFrame_([0, 0, W, H]); host.setMasksToBounds_(true);\n  const grad = cls(\"CAGradientLayer\").layer(); grad.setType_(\"conic\"); grad.setStartPoint_([0.5, 0.5]); grad.setEndPoint_([0.5, 0]);\n  const mask = cls(\"CALayer\").layer(); mask.setFrame_([0, 0, W, H]);\n  // Glow rings sit beneath the crisp line inside a static rasterized mask layer (zero per-frame shadow blurs).\n  const glowLayers = GLOW_STOPS.map(() => { const gl = cls(\"CALayer\").layer(); mask.addSublayer_(gl); return gl; });\n  const line = cls(\"CALayer\").layer(); mask.addSublayer_(line);\n  host.setMask_(mask); host.addSublayer_(grad); vc.view().layer().addSublayer_(host);\n  return (edge = { window, vc, host, grad, mask, line, glowLayers, scene, W, H, maskKey: \"\", palKey: \"\", phase: 0, anim: null });\n}\nfunction freezeEdge(e, now) {\n  if (e.anim) {\n    e.phase = advancePhase(e.anim.phase, now - e.anim.startTime, e.anim.duration, e.anim.dir, Math.PI * 2);\n    e.anim = null;\n  }\n  e.grad.removeAnimationForKey_(EDGE_ANIM);\n  e.grad.setValue_forKeyPath_(e.phase, \"transform.rotation.z\");\n}\nfunction applyEdge(c, rs) {\n  if (!rs.on || !c.edge) {\n    if (edge) noImplicit(() => { freezeEdge(edge, uptime()); edge.window.setHidden_(true); });\n    return;\n  }\n  const e = ensureEdge(); if (!e) return;\n  const { W, H, host, grad, mask, line, glowLayers, window, scene } = e;\n  const r = concentricRadius(screenCornerRadius(scene, window), c.inset);\n  const scale = screenScale(scene, window);\n  const side = Math.ceil(Math.hypot(W, H)) + 4, pal = paletteColors(c, 1);\n  const dir = c.reverse ? -1 : 1;\n  const dec = edgeDecision({\n    on: rs.on, enabled: c.edge, lock: c.lock, locked: rs.locked,\n    displayActive: rs.displayActive, lowPowerMode: rs.lowPowerMode, lowpowerPref: c.lowpower,\n    inApp: rs.inApp, appstillPref: c.appstill, solid: pal.solid, speed: c.speed,\n  });\n  const mKey = maskSignature(W, H, scale, r, c.width, c.inset, c.glow, c.glowstrength);\n  const pKey = [c.style, c.style === \"Custom\" ? c.colors : c.vivid].join(\"|\");\n  const now = uptime();\n  noImplicit(() => {\n    host.setOpacity_(c.opacity);\n    if (e.palKey !== pKey) {\n      grad.setFrame_([(W - side) / 2, (H - side) / 2, side, side]); grad.setColors_(pal.colors);\n      e.palKey = pKey;\n    }\n    if (e.maskKey !== mKey) {\n      const wcg = whiteCG(), rings = glowRings(c.width, c.glow, c.glowstrength);\n      mask.setFrame_([0, 0, W, H]);\n      for (let i = 0; i < glowLayers.length; i++) {\n        const gl = glowLayers[i], ring = rings[i];\n        if (!ring) { gl.setOpacity_(0); gl.setHidden_(true); continue; }\n        const shift = c.inset > 0 ? Math.min(c.inset, ring.extra / 2) : 0;\n        const off = c.inset - shift;\n        gl.setHidden_(false);\n        gl.setFrame_([off, off, Math.max(0, W - off * 2), Math.max(0, H - off * 2)]);\n        gl.setCornerRadius_(r + shift); gl.setCornerCurve_(\"continuous\");\n        gl.setBorderWidth_(ring.borderWidth); gl.setBorderColor_(wcg);\n        gl.setShadowColor_(wcg); gl.setShadowOpacity_(1); gl.setShadowOffset_([0, 0]);\n        gl.setShadowRadius_(ring.shadowRadius); gl.setOpacity_(ring.opacity);\n      }\n      line.setFrame_([c.inset, c.inset, Math.max(0, W - c.inset * 2), Math.max(0, H - c.inset * 2)]);\n      line.setCornerRadius_(r); line.setCornerCurve_(\"continuous\");\n      line.setBorderWidth_(c.width); line.setBorderColor_(wcg);\n      mask.setShouldRasterize_(true); mask.setRasterizationScale_(scale);\n      e.maskKey = mKey;\n    }\n    if (!dec.animate) {\n      freezeEdge(e, now);\n    } else {\n      const range = fpsRange(c.fps, c.speed);\n      const dur = cycleDuration(c.speed);\n      const cur = e.anim;\n      const sameAnim = cur && cur.duration === dur && cur.dir === dir && cur.rangeKey === String(range) && grad.animationForKey_(EDGE_ANIM);\n      if (!sameAnim) {\n        if (cur) e.phase = advancePhase(cur.phase, now - cur.startTime, cur.duration, cur.dir, Math.PI * 2);\n        grad.removeAnimationForKey_(EDGE_ANIM);\n        grad.setValue_forKeyPath_(e.phase, \"transform.rotation.z\");\n        grad.addAnimation_forKey_(makeAnim(\"transform.rotation.z\", e.phase, e.phase + dir * Math.PI * 2, dur, range), EDGE_ANIM);\n        e.anim = { phase: e.phase, startTime: now, duration: dur, dir, rangeKey: String(range) };\n      }\n    }\n    window.setHidden_(!dec.visible);\n  });\n}\n// Coalesce lock, backlight, and app-switch events into one deferred refresh.\nlet refreshQueued = false;\nfunction queueRefresh() {\n  if (refreshQueued) return;\n  refreshQueued = true;\n  after(0.08, () => {\n    refreshQueued = false;\n    if (on) applyAll(false);\n  });\n}\nfunction removeEdge() {\n  if (!edge) return;\n  try { edge.grad.removeAnimationForKey_(EDGE_ANIM); edge.anim = null; edge.host.removeFromSuperlayer(); edge.window.setHidden_(true); edge.window.setRootViewController_(null); } catch (_) {}\n  edge = null;\n}\nfunction applyAll(scan = true) {\n  try {\n    const c = cfg(), rs = runtimeState(c);\n    applyBars(c, rs, scan);\n    applyEdge(c, rs);\n  } catch (e) { warnOnce(\"apply\", String(e)); }\n}\n\n// ---- Low-frequency hooks: return immediately and defer attachment ----\nfunction hookFactory(className, sel) {\n  if (!classHas(className, sel)) return;\n  hook(className, sel, (self, orig, ...args) => {\n    const view = orig(...args);\n    if (on && view) try { if (isPillClass(String(view.class()))) queuePill(view); } catch (_) {}\n    return view;\n  });\n}\nif (typeof cls === \"function\") {\n  hookFactory(\"SBHomeGrabberView\", \"_newPillView\");\n  [\"_newHomeAffordanceView\", \"_newStaticColorPillView\", \"_newLumaDodgePillView\", \"_newAlwaysOnHomeAffordancePillView\"].forEach(s => hookFactory(\"CSHomeAffordanceView\", s));\n  PILL_CLASSES.forEach(name => {\n    if (!classHas(name, \"didMoveToWindow\")) return;\n    hook(name, \"didMoveToWindow\", (self, orig) => { orig(); if (on) try { if (self.window()) queuePill(self); } catch (_) {} });\n  });\n  if (classHas(\"SBLockScreenManager\", \"_setUILocked:\")) hook(\"SBLockScreenManager\", \"_setUILocked:\", (self, orig) => { orig(); if (on) queueRefresh(); });\n  else warnOnce(\"lock-hook\", \"SBLockScreenManager _setUILocked: unavailable\");\n  if (classHas(\"SBBacklightController\", \"_notifyObserversDidTransitionToBacklightState:source:\"))\n    hook(\"SBBacklightController\", \"_notifyObserversDidTransitionToBacklightState:source:\", (self, orig, st, src) => { orig(st, src); if (on) queueRefresh(); });\n  else warnOnce(\"backlight-hook\", \"SBBacklightController _notifyObserversDidTransitionToBacklightState:source: unavailable\");\n  if (classHas(\"SBSwitcherController\", \"layoutStateTransitionCoordinator:transitionDidBeginWithTransitionContext:\"))\n    hook(\"SBSwitcherController\", \"layoutStateTransitionCoordinator:transitionDidBeginWithTransitionContext:\", (self, orig, coord, ctx) => { orig(coord, ctx); if (on) queueRefresh(); });\n  if (classHas(\"SBSwitcherController\", \"layoutStateTransitionCoordinator:transitionDidEndWithTransitionContext:\"))\n    hook(\"SBSwitcherController\", \"layoutStateTransitionCoordinator:transitionDidEndWithTransitionContext:\", (self, orig, coord, ctx) => { orig(coord, ctx); if (on) queueRefresh(); });\n  onPrefs(() => applyAll());\n  onSwitch(v => { on = !!v; if (!on) { clearBars(); removeEdge(); return; } applyAll(); });\n  applyAll();\n  log(\"Chroma ready v\" + VERSION);\n}\n"
+}
