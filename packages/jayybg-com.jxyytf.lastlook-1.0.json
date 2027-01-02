@@ -1,0 +1,141 @@
+{
+  "id": "com.jxyytf.lastlook",
+  "name": "LastLook Reborn（锁屏速览）",
+  "version": "1.0",
+  "author": "jxyytf",
+  "description": "锁屏后屏幕变黑，只留时间和错过消息的应用。可显示几秒，也可常亮。",
+  "section": "锁屏",
+  "prefs": [
+    {
+      "key": "mode",
+      "title": "停留时长",
+      "kind": "choice",
+      "default": "自动",
+      "options": [
+        "自动",
+        "几秒钟",
+        "常亮"
+      ]
+    },
+    {
+      "key": "seconds",
+      "title": "几秒钟：具体秒数",
+      "kind": "slider",
+      "default": 8,
+      "min": 3,
+      "max": 30,
+      "step": 1
+    },
+    {
+      "key": "place",
+      "title": "时钟位置",
+      "kind": "choice",
+      "default": "居中",
+      "options": [
+        "居中",
+        "顶部"
+      ]
+    },
+    {
+      "key": "style",
+      "title": "时钟字重",
+      "kind": "choice",
+      "default": "细体",
+      "options": [
+        "极细",
+        "细体",
+        "常规",
+        "粗体",
+        "圆体"
+      ]
+    },
+    {
+      "key": "color",
+      "title": "颜色",
+      "kind": "choice",
+      "default": "白色",
+      "options": [
+        "白色",
+        "红色",
+        "橙色",
+        "绿色",
+        "蓝色",
+        "粉色"
+      ]
+    },
+    {
+      "key": "brightness",
+      "title": "亮度（%）",
+      "kind": "slider",
+      "default": 85,
+      "min": 30,
+      "max": 100,
+      "step": 5
+    },
+    {
+      "key": "icons",
+      "title": "错过的消息",
+      "kind": "choice",
+      "default": "应用图标",
+      "options": [
+        "应用图标",
+        "彩色圆点",
+        "仅数字",
+        "不显示"
+      ]
+    },
+    {
+      "key": "counts",
+      "title": "显示数量",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "old",
+      "title": "包含较早通知",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "date",
+      "title": "显示日期",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "battery",
+      "title": "显示电量",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "song",
+      "title": "显示正在播放的歌曲",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "minutes",
+      "title": "常亮：多久后熄屏（分钟）",
+      "kind": "slider",
+      "default": 30,
+      "min": 5,
+      "max": 240,
+      "step": 5
+    },
+    {
+      "key": "low",
+      "title": "常亮：电量不低于此值（%）",
+      "kind": "slider",
+      "default": 20,
+      "min": 0,
+      "max": 80,
+      "step": 5
+    },
+    {
+      "kind": "note",
+      "title": "自动：iPhone 开了全天候显示就常驻，否则锁屏后显示几秒。常亮：没有全天候显示的 iPhone 也常驻，会保持亮屏更耗电，故到上面设定的分钟数、电量低或低电量模式时熄屏。点按回到锁屏（Face ID 到那时才工作），按侧边键熄屏。"
+    }
+  ],
+  "script": "// LastLook Reborn - lock the iPhone and the screen turns black, with only the time and what you missed.\n// The idea is from LastLook by AnthoPak. All of this is written new.\n//\n// Everything is one view on top of the lock screen. It is made once and used again. There are two ways it stays visible:\n//  - iPhones with an always-on display: it lies on top of Apple's. iOS draws that display some minutes ahead: it tells its own\n//    clock each coming minute and keeps the picture. So the time is written when Apple's clock is told (setDate:), never from a timer.\n//  - otherwise the screen is turned on again once it went dark (\"lit\"). Then the screen must not dim, and Face ID must not unlock:\n//    both are held back as long as it is shown, and let go in end().\n\nconst MANAGER = \"SBLockScreenManager\", ON = 1, AMBIENT = 3, OFF = 4;       // states of the screen: in use, always-on display, dark\nconst COLORS = { \"白色\": [1, 1, 1], \"红色\": [1, 0.27, 0.23], \"橙色\": [1, 0.62, 0.04], \"绿色\": [0.19, 0.82, 0.35], \"蓝色\": [0.3, 0.62, 1], \"粉色\": [1, 0.42, 0.66] };\nconst WEIGHTS = { \"极细\": -0.6, \"细体\": -0.4, \"常规\": 0, \"粗体\": 0.4, \"圆体\": 0 };\nconst MOST = 6;                                                 // so many apps fit in the row\n\nlet on = true, ui = null, shown = false, lit = false, fresh = false, rest = false, before = ON, next = ON, turn = 0, mine = false, holds = [], stopWatching = null, until = 0, list = null, song = \"\", songs = false, hearing = 0;\nlet clock = null, calendar = null; const pictures = {}, tints = {};\n\nconst P = (k, or) => { const v = pref(k); return v === undefined || v === null || v === \"\" ? or : v; };\nconst number = (k, or) => { const n = Number(P(k, or)); return n >= 0 ? n : or; };\nfunction safely(f, or) { try { return f(); } catch (e) { log(\"LastLook: \" + e); return or; } }\nconst manager = () => cls(MANAGER).sharedInstance(), light = () => cls(\"SBBacklightController\").sharedInstanceForMainDisplay(), now = () => cls(\"NSDate\").date();\nfunction host() { const c = manager().coverSheetViewController(), v = c ? c.viewIfLoaded() : null; return v && v.window() ? v : null; }\nfunction ink(alpha) { const c = COLORS[String(P(\"color\", \"白色\"))] || COLORS[\"白色\"]; return cls(\"UIColor\").colorWithRed_green_blue_alpha_(c[0], c[1], c[2], alpha * Math.min(1, Math.max(0.2, number(\"brightness\", 85) / 100))); }\n\n// --- the view ----------------------------------------------------------------------------------------------------\nfunction label(font, alpha) { const l = cls(\"UILabel\").alloc().init(); l.setFont_(font); l.setTextAlignment_(1); l.setTextColor_(ink(alpha)); l.setAdjustsFontSizeToFitWidth_(true); l.setMinimumScaleFactor_(0.5); return l; }\nfunction build() {\n  const style = String(P(\"style\", \"细体\")), F = cls(\"UIFont\"), weight = WEIGHTS[style] === undefined ? -0.4 : WEIGHTS[style]; let big = F.monospacedDigitSystemFontOfSize_weight_(92, weight);\n  if (style === \"圆体\") { const d = F.systemFontOfSize_weight_(92, 0.23).fontDescriptor().fontDescriptorWithDesign_(\"NSCTFontUIFontDesignRounded\"); if (d) big = F.fontWithDescriptor_size_(d, 92); }       // (only Apple's own weights have it)\n  const box = cls(\"UIControl\").alloc().init(), all = cls(\"UIView\").alloc().init(); box.setBackgroundColor_(cls(\"UIColor\").blackColor()); box.addSubview_(all);      // (a control: it is told of a touch)\n  const date = label(F.systemFontOfSize_weight_(19, 0.1), 0.7), time = label(big, 1), row = cls(\"UIView\").alloc().init(), tune = label(F.systemFontOfSize_weight_(15, 0.1), 0.6), power = label(F.systemFontOfSize_weight_(15, 0.1), 0.5);\n  for (const v of [date, time, row, tune, power]) all.addSubview_(v); all.setUserInteractionEnabled_(false);\n  box.setHidden_(true); whenGone(box, \"removeFromSuperview\", 0); ui = { box, all, date, time, row, tune, power, items: [], key: null, said: null };\n  const N = cls(\"NSDateFormatter\"), L = cls(\"NSLocale\").currentLocale(), format = (template, tidy) => { const f = N.alloc().init(); f.setLocale_(L); f.setDateFormat_(tidy(String(N.dateFormatFromTemplate_options_locale_(template, 0, L)))); return f; };\n  clock = format(\"jmm\", s => s.replace(/[\\s\\u00a0\\u202f]*[abB]+[\\s\\u00a0\\u202f]*/g, \"\")); calendar = format(\"EEEEdMMMM\", s => s);       // (without AM and PM)\n}\nfunction picture(id) {\n  if (!(id in pictures)) pictures[id] = safely(() => cls(\"UIImage\")._applicationIconImageForBundleIdentifier_format_scale_(id, 2, device.scale || 3), null);\n  return pictures[id];\n}\nfunction tint(id) {                                             // the strongest color of its icon\n  if (id in tints) return tints[id]; let best = null, most = -1;\n  for (const c of safely(() => picture(id)._lp_dominantColors(), null) || []) {\n    const n = (String(c).match(/-?\\d+(\\.\\d+)?/g) || []).map(Number).slice(-4), strong = n.length === 4 ? (Math.max(n[0], n[1], n[2]) - Math.min(n[0], n[1], n[2])) * Math.max(n[0], n[1], n[2]) : -1;\n    if (strong > most) { most = strong; best = c; }\n  }\n  return tints[id] = most > 0.15 ? best : null;\n}\n\n// --- what was missed ---------------------------------------------------------------------------------------------\nfunction missed() {                                             // [{ id, n }], the newest first\n  const out = []; if (P(\"icons\", \"应用图标\") === \"不显示\") return out;\n  if (!list) for (const v of views(\"NCNotificationListView\")) { let r = v.nextResponder(); for (let i = 0; r && i < 16 && !list; i++, r = r.nextResponder()) if (r.isKindOfClass_(cls(\"NCNotificationStructuredListViewController\"))) list = r; if (list) break; }\n  const root = list && list.listModel(); if (!root) return out; const old = P(\"old\", false) ? null : root.historySectionList(), found = [];\n  for (const s of root.notificationListSections()) {\n    if (!s.isKindOfClass_(cls(\"NCNotificationStructuredSectionList\")) || (old && s.isEqual_(old))) continue;\n    for (const r of s.allNotificationRequests() || []) { const t = r.timestamp(); found.push({ id: String(r.topLevelSectionIdentifier() || r.sectionIdentifier()), at: t ? (t instanceof Date ? t.getTime() / 1000 : Number(t.timeIntervalSince1970())) : 0 }); }\n  }\n  for (const f of found.sort((a, b) => b.at - a.at)) { const o = out.find(o => o.id === f.id); if (o) o.n++; else out.push({ id: f.id, n: 1 }); }\n  return out;\n}\nfunction dressRow(W) {                                          // the row below the clock; the height it takes\n  const kind = String(P(\"icons\", \"应用图标\")), counts = !!P(\"counts\", true), all = missed(), key = kind + counts + JSON.stringify(all); if (ui.key === key) return ui.high; ui.key = key;\n  for (const v of ui.items) v.removeFromSuperview(); ui.items = []; const put = (v, f) => { v.setFrame_(f); ui.row.addSubview_(v); ui.items.push(v); };\n  const few = all.slice(0, MOST), more = all.length - few.length, dim = Math.min(1, Math.max(0.2, number(\"brightness\", 85) / 100)), small = cls(\"UIFont\").systemFontOfSize_weight_(13, 0.2); ui.high = 0;\n  if (!few.length) return 0;\n  if (kind === \"仅数字\") { const l = label(cls(\"UIFont\").systemFontOfSize_weight_(17, 0.2), 0.8); l.setText_(\"\\u25CF  \" + all.reduce((n, o) => n + o.n, 0)); put(l, [0, 0, W, 24]); return ui.high = 24; }\n  const dots = kind === \"彩色圆点\", S = dots ? 12 : 34, G = dots ? 18 : 20, n = few.length + (more ? 1 : 0); let x = (W - n * S - (n - 1) * G) / 2;\n  for (const o of few) {\n    if (dots) { const v = cls(\"UIView\").alloc().init(); v.setBackgroundColor_(tint(o.id) || cls(\"UIColor\").whiteColor()); v.layer().setCornerRadius_(S / 2); v.setAlpha_(dim); put(v, [x, 0, S, S]); }\n    else { const v = cls(\"UIImageView\").alloc().initWithImage_(picture(o.id)); v.setAlpha_(dim); put(v, [x, 0, S, S]); }\n    if (counts && o.n > 1) { const l = label(small, 0.7); l.setText_(String(o.n)); put(l, [x - 8, S + 5, S + 16, 16]); }\n    x += S + G;\n  }\n  if (more) { const l = label(small, 0.7); l.setText_(\"+\" + more); put(l, [x - 6, S / 2 - 9, S + 12, 18]); }\n  return ui.high = S + (counts ? 22 : 0);\n}\nfunction battery() {                                            // the same number as in the status bar\n  const c = safely(() => cls(\"UIApplication\").sharedApplication().chargingController(), null), n = c ? Number(c.batteryCapacityAsPercentage()) : 0;\n  return { level: n > 0 ? n : -1, charging: !!c && !!c.isOnAC() };       // (below 0: it cannot be read)\n}\nfunction listen() {                                             // the song that plays: told when it changes\n  if (songs || !P(\"song\", true)) return; songs = true;\n  for (const m of [\"_mediaRemoteNowPlayingInfoDidChange:\", \"_mediaRemoteNowPlayingApplicationDidChange:\", \"_mediaRemoteNowPlayingApplicationIsPlayingDidChange:\"])\n    hook(\"SBMediaController\", m, (self, orig, note) => { orig(note); if (on) heard(); });\n}\nfunction readSong() {                                           // (SpringBoard itself no longer keeps the name on iOS 27: setNowPlayingInfo: only says \"first track, last track\". MediaRemote has it)\n  song = \"\"; if (!P(\"song\", true)) return; const R = cls(\"MRNowPlayingRequest\"), item = R ? R.localNowPlayingItem() : null, m = item ? item.metadata() : null; if (!m || !R.localIsPlaying()) return;       // (SBMediaController isPlaying says no after SpringBoard was restarted while music plays)\n  const t = m.title(), a = m.trackArtistName(); song = t ? String(t) + (a ? \" \\u2013 \" + String(a) : \"\") : \"\";\n}\nfunction heard() {                                              // another song, or it stops: shown at once, but only if the text changes (apps report the same song again and again)\n  const mine = ++hearing; after(0.4, () => { if (mine !== hearing || !shown || !ui) return; safely(readSong); safely(() => redraw(5)); });       // (a moment later: first comes the name, then that it plays)\n}\nfunction redraw(tries) {                                        // if the song on the screen is not the one that plays\n  if (!shown || !ui || ui.sung === playing()) return; if (lit) { write(now()); return; }\n  const w = host(), scene = w ? w.window().windowScene()._backlightSceneEnvironment() : null; if (!scene) return;\n  scene.invalidateAllTimelinesForReason_(\"LastLook\");           // the always-on display: iOS asks for now and all its coming minutes again. While it still does that, it does not listen: so look again later\n  const mine = turn; if (tries > 1) after(1.5, () => { if (mine === turn) safely(() => redraw(tries - 1)); });\n}\nfunction playing() { return P(\"song\", true) && song ? \"\\u266B  \" + song : \"\"; }       // (song is empty while nothing plays)\n\n// --- writing it --------------------------------------------------------------------------------------------------\n// date: the minute this is for. It may be one that is still to come (see the top).\nfunction write(date) {\n  if (!ui || !ui.size) return; const [W, H] = ui.size, at = date instanceof Date ? date.getTime() / 1000 : Number(date.timeIntervalSince1970()), minute = Math.floor(at / 60), b = P(\"battery\", true) ? battery() : null;\n  const time = String(clock.stringFromDate_(date)), day = P(\"date\", true) ? String(calendar.stringFromDate_(date)) : \"\", tune = playing(), power = b && b.level >= 0 ? (b.charging ? \"\\u26A1\\uFE0E \" : \"\") + b.level + \"%\" : \"\", high = dressRow(W);\n  if (at < Date.now() / 1000 + 1.5) ui.sung = tune; const said = [time, day, tune, power, high, minute].join(\"|\"); if (ui.said === said) return; ui.said = said;\n  const top = P(\"place\", \"居中\") === \"顶部\", from = top ? Math.max(ui.safe + 24, H * 0.1) : H * 0.36 - 34; let y = from + 138;\n  ui.date.setText_(day); ui.date.setFrame_([24, from, W - 48, 26]); ui.time.setText_(time); ui.time.setFrame_([12, from + 24, W - 24, 110]);\n  ui.row.setFrame_([0, y + 14, W, high]); if (high) y += high + 26;\n  ui.tune.setText_(tune); ui.tune.setFrame_([36, y + 8, W - 72, 22]); ui.power.setText_(power); ui.power.setFrame_([24, H - 74, W - 48, 22]);\n  const step = [[0, 0], [3, 2], [-3, 4], [4, -3], [-4, -2], [1, 5], [-2, -5]][minute % 7]; ui.all.setFrame_([step[0], step[1], W, H]);       // (a little elsewhere each minute: nothing burns in)\n}\nfunction fade(layer, from, to, seconds) { const a = cls(\"CABasicAnimation\").animationWithKeyPath_(\"opacity\"); a.setFromValue_(from); a.setToValue_(to); a.setDuration_(seconds); layer.addAnimation_forKey_(a, \"lastlook\"); }\nfunction icons(away) {                                          // the signal, Wi-Fi and battery lie above everything. Only an animation: they come back by themselves, whatever happens\n  for (const v of views(\"STUIStatusBar\")) safely(() => { if (!/StatusBarWindow/.test(String(v.window() && v.window().class()))) return; const l = v.layer(); l.removeAnimationForKey_(\"lastlook\"); if (away) fade(l, 0, 0, 86400); });\n}\nfunction show() {\n  if (shown) return true; const where = host(); if (!where) return false; if (!ui) build(); listen(); safely(readSong);\n  const b = where.window().bounds(); turn++; shown = true; ui.size = [b[2], b[3]]; ui.safe = Number(where.window().safeAreaInsets()[0]) || 47; ui.said = ui.key = null;\n  ui.box.setFrame_([0, 0, b[2], b[3]]); ui.box.layer().setOpacity_(1); safely(() => write(now())); where.addSubview_(ui.box); ui.box.setHidden_(false); fade(ui.box.layer(), 0, 1, 0.3); icons(true); return true;\n}\nfunction hold() {\n  const keep = (a, what) => { if (a) { holds.push(a); whenGone(a, \"invalidate\", 0); } else log(\"LastLook：无法保持 \" + what); };\n  keep(manager().valueForKey_(\"lockScreenCoordinator\").biometricAuthenticationCoordinator().acquireDisableCoordinatorAssertionForReason_(\"LastLook\"), \"Face ID\");\n  keep(manager().idleTimerGlobalCoordinator().acquireIdleTimerDisableAssertionForReason_(\"LastLook\"), \"屏幕\");\n}\nfunction letGo() { for (const a of holds) safely(() => a.invalidate()); holds = []; lit = false; until = 0; if (stopWatching) { stopWatching(); stopWatching = null; } }\nfunction end(slowly) {                                          // the lock screen again\n  letGo(); if (!shown) return; shown = false; const now = ++turn; icons(false); if (!ui) return; const box = ui.box, gone = () => { box.setHidden_(true); box.removeFromSuperview(); };\n  if (!slowly) { gone(); return; }\n  box.layer().setOpacity_(0); fade(box.layer(), 1, 0, 0.3); after(0.32, () => { if (now === turn) safely(gone); });\n}\nfunction clear() { safely(() => end(false)); if (ui) safely(() => { ui.box.setHidden_(true); ui.box.removeFromSuperview(); }); ui = null; }       // (also in the middle of a fade)\nfunction dark(why) { log(\"LastLook：熄屏，\" + why); end(false); rest = true; mine = true; try { light().setBacklightState_source_(AMBIENT, 3); } finally { mine = false; } }       // (iOS makes it the always-on display or dark; rest: it is not turned on again until something else woke the screen)\n\n// --- when --------------------------------------------------------------------------------------------------------\nfunction covered() { return !!safely(() => cls(\"CMPocketStateManager\").isPocketStateSupported() && cls(\"CMPocketStateManager\")._sb_isScreenObscuredInPocketState_(cls(\"SBPocketStateMonitor\").sharedInstance().pocketState()), false); }       // in a pocket or face down\nfunction calling() { return !!safely(() => cls(\"SBTelephonyManager\").sharedTelephonyManager().inCall() || light().windowScene().proximitySensorManager().isObjectInProximity(), false); }\nfunction saving() { const b = battery(); return !!cls(\"NSProcessInfo\").processInfo().isLowPowerModeEnabled() || (b.level >= 0 && !b.charging && b.level < number(\"low\", 20)); }\nfunction plan(state) {                                          // \"stay\", a number of seconds, or null: nothing\n  if (rest) return null; const mode = String(P(\"mode\", \"自动\")), short = Math.max(2, number(\"seconds\", 8));\n  if (state === AMBIENT && mode !== \"几秒钟\") return \"stay\";\n  if (mode === \"常亮\" && !saving()) return \"stay\";\n  return fresh ? short : null;                                  // for some seconds only after you used the iPhone, not each time the lock screen goes dark\n}\nfunction relight(stay) {\n  hold(); lit = true; until = Date.now() + (stay === \"stay\" ? Math.max(1, number(\"minutes\", 30)) * 60 : stay) * 1000; const turnNow = turn;\n  mine = true; try { light().turnOnScreenFullyWithBacklightSource_(1); } finally { mine = false; }\n  if (stay !== \"stay\") after(stay, () => { if (turnNow === turn && lit) safely(() => dark(\"时间到\")); });\n  if (stopWatching) stopWatching(); stopWatching = every(2, () => safely(() => {\n    if (!lit) return; if (stay === \"stay\" && Date.now() > until) return dark(\"时间到\"); if (covered()) return dark(\"被遮挡\"); if (stay === \"stay\" && saving()) return dark(\"电量低\");\n    if (!manager().isUILocked() || manager().coverSheetViewController().isPasscodeLockVisible()) return end(true); write(now());\n  }));\n}\nhook(MANAGER, \"backlightController:willTransitionToBacklightState:source:\", (self, orig, l, state, source) => {\n  const to = Number(state), locked = safely(() => !!self.isUILocked(), true); next = to; if (to < AMBIENT) before = ON; orig(l, state, source); if (!on) return;       // (before: also when it is made dark again while it wakes up)\n  if (to < AMBIENT) { if (!mine) rest = false; if (shown && !lit && !mine) after(0.01, () => { if (shown && !lit) safely(() => end(true)); }); return; }       // it wakes up\n  if (!locked) fresh = true;\n  if (!shown && !calling() && plan(to) !== null) { let tries = 0; const go = () => { if (!on || shown || next < AMBIENT || before !== ON || ++tries > 8) return; if (!safely(show, true)) after(0.1, go); }; after(0.02, go); }     // as soon as the lock screen is there\n});\nhook(MANAGER, \"backlightController:didTransitionToBacklightState:source:\", (self, orig, l, state, source) => {\n  orig(l, state, source); const to = Number(state), from = before; before = to < AMBIENT ? ON : to; if (!on) return;\n  if (to < AMBIENT) { if (shown && !lit && !mine) after(0.01, () => { if (shown && !lit && next < AMBIENT) safely(() => end(true)); }); return; }       // (never on a screen in use)\n  after(0.03, () => safely(() => {\n    if (before !== to || next < AMBIENT) return; if (lit) { end(false); return; }                                      // the side button, or iOS itself: it stays dark\n    if (from !== ON || !manager().isUILocked() || calling()) { if (from === ON && shown) end(false); return; }       // (from the always-on display to dark: iOS has its reasons)\n    const stay = plan(to); fresh = false; const over = to === AMBIENT && stay === \"stay\";       // over Apple's always-on display: iOS itself makes that dark in a pocket\n    if (stay === null || (!over && covered()) || !show()) { if (shown) end(false); return; }\n    log(\"LastLook: \" + (to === AMBIENT ? \"全天候显示\" : \"黑屏\") + \", \" + (stay === \"stay\" ? \"常驻\" : stay + \" s\")); if (!over) relight(stay);\n  }));\n});\nhook(\"SBFLockScreenDateView\", \"setDate:\", (self, orig, date) => { orig(date); if (shown && date) safely(() => write(date)); });       // (the time: see the top)\n// Something wants the screen: a notification, a call, an alarm, the charger.\nhook(\"SBNCScreenController\", \"turnOnScreenForNotificationRequest:\", (self, orig, request) => { if (lit) safely(() => end(true)); orig(request); });\nhook(\"SBBacklightController\", \"turnOnScreenFullyWithBacklightSource:\", (self, orig, source) => { if (lit && !mine) safely(() => end(true)); orig(source); });\nhook(\"UIControl\", \"beginTrackingWithTouch:withEvent:\", (self, orig) => { orig(); if (shown && ui && self.isEqual_(ui.box)) after(0.01, () => safely(() => end(true))); });       // (no return: Apple's own answer is passed on)\n\nonPrefs(() => safely(() => { clear(); listen(); }));\nonSwitch(state => { on = !!state; clear(); fresh = rest = false; });\nlisten();\nlog(\"LastLook Reborn 1.0：已启动\", device.model, \"iOS\", device.system);\n"
+}

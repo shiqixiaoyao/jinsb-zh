@@ -1,6 +1,6 @@
 {
  "name": "jinsb 插件源汉化合集",
- "description": "jinsb 插件源汉化合集共 441 个插件的简体中文汉化版（2027-01-01：原 11 源+内置+Shimeji 56 个，John Herry 源汉化加入；当日晚同步 John Herry 新增 17 个、更新 11 个，合集 410 → 427 个；2027-01-02 同步上游：新增 14 个、更新 32 个，合集 427 → 441 个，Arabize - Instagram 因默认上传 UI 字符串未收录；已去重同功能只留一版）。插件名、描述、设置项与可见文字已汉化；脚本仍是各原作者的第三方代码。",
+ "description": "jinsb 插件源汉化合集共 473 个插件的简体中文汉化版（2027-01-01：原 11 源+内置+Shimeji 56 个，John Herry 源汉化加入；当日晚同步 John Herry 新增 17 个、更新 11 个，合集 410 → 427 个；2027-01-02 同步上游：新增 14 个、更新 32 个，合集 427 → 441 个，Arabize - Instagram 因默认上传 UI 字符串未收录；已去重同功能只留一版）。插件名、描述、设置项与可见文字已汉化；脚本仍是各原作者的第三方代码。；2027-01-02 新增 15 个源（ya-ebal/jayybg/killed.wtf/DamiienL/daokethinh-tech/cla33ic/licht.dev/santhosh-D-subramani/bernardojsm89/Samae-Themes-Solo/elixss/adnan120hz/Afnas-shan/dangdi.dev/xandergreer），35 个新包汉化审计后同功能去重 3 个（Gravity 留 killed.wtf 1.0.46、iPad Dock 留 DamiienL 1.9、Glass Island 留 ya-ebal 0.8）、加入 32 个，合集 441 → 473 个；橙色 2 个保留加入并在描述带警告（0xClip 剪贴板历史未加密存本机、BSKeyBoard 翻译按钮联网发送选中文字到 Google 翻译）。",
  "packages": [
   {
    "id": "com.johndie.bounceit",
@@ -4583,6 +4583,326 @@
    "section": "状态栏",
    "file": "packages/jh-com.jxyytf.zeppelin-1.1.json",
    "sha256": "690bec565e85778660005bc928182a28e60982d1561dad65d408b67e0ef0bedf"
+  },
+  {
+   "id": "local.flexclock",
+   "name": "FlexClock（图片数字时钟）",
+   "version": "0.3",
+   "author": "Lumid, after tr3tol",
+   "description": "锁屏时钟换成图片数字：动漫、像素、CRT、樱花四套数字，可动可静，大小、间距、染色都能调。适用于 iOS 27。移植自 FlexClock（GPL-3.0）。",
+   "section": "锁屏",
+   "file": "packages/ya-ebal-local.flexclock-0.3.json",
+   "sha256": "e74d4ce371181ed766c9c5f9ab98f1aa8da7dfb3f2ee1da1d9bfb8a44fd0782a"
+  },
+  {
+   "id": "local.glassisland",
+   "name": "Glass Island（玻璃灵动岛）",
+   "version": "0.8",
+   "author": "Lumid",
+   "description": "灵动岛变成透明液态玻璃，小尺寸和展开状态都一样。源自 khanhduytran0 的 LiquidGlassDynamicIsland（MIT）。适用于 iOS 27。",
+   "section": "灵动岛",
+   "file": "packages/ya-ebal-local.glassisland-0.8.json",
+   "sha256": "9026fd4eda49c44ddf0267c33e28650b7cbbb667ba2bdaabcdb5dc503a525ddd"
+  },
+  {
+   "id": "local.iconshapes",
+   "name": "Icon Shapes（图标形状）",
+   "version": "0.3",
+   "author": "Lumid",
+   "description": "应用图标变圆形、心形、星形等形状，每一页、Dock 和 App 资源库都生效，打开关闭应用时也一样。适用于 iOS 27。",
+   "section": "主屏",
+   "file": "packages/ya-ebal-local.iconshapes-0.3.json",
+   "sha256": "eb0de47a8382642e5335a1b47551c86e5ef6d2075743d4d010c61d7f8bf42e06"
+  },
+  {
+   "id": "local.islandglow",
+   "name": "Island Glow（灵动岛光晕）",
+   "version": "0.2",
+   "author": "Lumid",
+   "description": "灵动岛显示内容时，周围有一圈彩色光晕。适用于 iOS 27。",
+   "section": "灵动岛",
+   "file": "packages/ya-ebal-local.islandglow-0.2.json",
+   "sha256": "474b9be18277fd1201462e79ceb6f6530d15e4bf8e9d72ca3a1d3c0434bb441c"
+  },
+  {
+   "id": "local.lineageqs",
+   "name": "LineageQS（安卓风快捷设置）",
+   "version": "0.4",
+   "author": "Lumid, after makr (MakrSas)",
+   "description": "用安卓式快捷设置替代控制中心：状态栏、亮度、磁贴和磁贴编辑器。适用于 iOS 27。移植自 LineageQS（Apache License 2.0）。",
+   "section": "控制中心",
+   "file": "packages/ya-ebal-local.lineageqs-0.4.json",
+   "sha256": "7d0e4f0d18d61f4b4538bd04e93890fe1dc09af084a4d470924c93c77dd1645a"
+  },
+  {
+   "id": "local.lockscreen15",
+   "name": "Lock Screen 15（iOS 15 锁屏）",
+   "version": "0.1",
+   "author": "Lumid, after aronsz26",
+   "description": "iOS 15 式锁屏：细体时钟、日期在时钟下方、大挂锁、通知紧贴在下面。适用于 iOS 27。移植自 LockScreenRestore（MIT License）。",
+   "section": "锁屏",
+   "file": "packages/ya-ebal-local.lockscreen15-0.1.json",
+   "sha256": "ed91f7253be589b06d55f6858806c8a5652d510e2ec292c75dcea0ceee5e93ba"
+  },
+  {
+   "id": "local.snowrain",
+   "name": "Snow & Rain（雪与雨）",
+   "version": "0.2",
+   "author": "Lumid",
+   "description": "锁屏和主屏幕飘雪、下雨或两者一起，在时钟和图标后面。数量、速度、大小、风力可调。适用于 iOS 27。",
+   "section": "娱乐",
+   "file": "packages/ya-ebal-local.snowrain-0.2.json",
+   "sha256": "ddac2a0d7bdaed5ba5ae2ed9ccc5b2a287099202f946686c5604f2463814d16e"
+  },
+  {
+   "id": "local.statuscolors",
+   "name": "Status Colors（状态栏配色）",
+   "version": "0.1",
+   "author": "Lumid",
+   "description": "状态栏的时钟、信号、移动网络、Wi-Fi、电池、专注模式和静音图标，各自换任意颜色。适用于 iOS 27。",
+   "section": "状态栏",
+   "file": "packages/ya-ebal-local.statuscolors-0.1.json",
+   "sha256": "04e2deb0e7ee1b859f3c462dd3191a299905e6d648d1c7844a5b5037813f4391"
+  },
+  {
+   "id": "me.meowfox.noglass",
+   "name": "noglass（去液态玻璃）",
+   "version": "0.1",
+   "author": "meowfox",
+   "description": "还原液态玻璃效果。作者 meowfox：https://x.com/themeowfox。原源：https://jinsb.meowfox.net",
+   "section": "界面",
+   "file": "packages/ya-ebal-me.meowfox.noglass-0.1.json",
+   "sha256": "7392f86fee3905a7fe83b6705039c88fa2a6a401be9276fd5a36c942a1ed054b"
+  },
+  {
+   "id": "com.jxyytf.carriername",
+   "name": "Carrier Name（运营商名称）",
+   "version": "1.0",
+   "author": "jxyytf",
+   "description": "在 iOS 显示运营商名称的位置写上你自己的文字：锁屏和控制中心里都会变。",
+   "section": "状态栏",
+   "file": "packages/jayybg-com.jxyytf.carriername-1.0.json",
+   "sha256": "25c6c7f5294d3d63cc444fc9a3c69fa4116493b6ce8640d625dc9031728dbf1c"
+  },
+  {
+   "id": "com.jxyytf.edgeglow",
+   "name": "Edge Glow（边缘辉光）",
+   "version": "1.1",
+   "author": "jxyytf",
+   "description": "光线沿屏幕边缘流动，提示通知、充电、低电量和新歌曲。",
+   "section": "系统",
+   "file": "packages/jayybg-com.jxyytf.edgeglow-1.1.json",
+   "sha256": "c16f72de22630f14500d4bc714d4c573940897d5868af178dad9e52ef852e5ae"
+  },
+  {
+   "id": "com.jxyytf.iconchanger",
+   "name": "Icon Changer（图标更换）",
+   "version": "1.0",
+   "author": "jxyytf",
+   "description": "任意照片当应用图标：长按应用，点「更换图标」选一张即可。不用填包标识，原图标一键还原。",
+   "section": "主屏",
+   "file": "packages/jayybg-com.jxyytf.iconchanger-1.0.json",
+   "sha256": "09efe978c27e7e2189934047bed581a2db73e2ce5af45b280fb47b246c15c598"
+  },
+  {
+   "id": "com.jxyytf.lagoon",
+   "name": "Lagoon（灵动岛通知）",
+   "version": "1.1",
+   "author": "jxyytf",
+   "description": "通知从灵动岛里长出来，液态玻璃质感并带应用自身颜色。点一下读全文。",
+   "section": "系统",
+   "file": "packages/jayybg-com.jxyytf.lagoon-1.1.json",
+   "sha256": "e3e08eb939b169a6a9debde99921d7658c049428958dda276fd4e92d49d6de94"
+  },
+  {
+   "id": "com.jxyytf.lastlook",
+   "name": "LastLook Reborn（锁屏速览）",
+   "version": "1.0",
+   "author": "jxyytf",
+   "description": "锁屏后屏幕变黑，只留时间和错过消息的应用。可显示几秒，也可常亮。",
+   "section": "锁屏",
+   "file": "packages/jayybg-com.jxyytf.lastlook-1.0.json",
+   "sha256": "faa39a0185aa52ee2121a2e2020447e86263ea82f59c1ec393ed2185b97fddd3"
+  },
+  {
+   "id": "com.jxyytf.locationtoggle",
+   "name": "Location Toggle（定位开关）",
+   "version": "1.0",
+   "author": "jxyytf",
+   "description": "在控制中心一键开关定位服务。",
+   "section": "控制中心",
+   "file": "packages/jayybg-com.jxyytf.locationtoggle-1.0.json",
+   "sha256": "ae4a277d7b04f9f87f4305546e50c28bc93b7bfa38a026b6fd405748b9bbea89"
+  },
+  {
+   "id": "gravity",
+   "name": "Gravity（重力图标）",
+   "version": "1.0.46",
+   "author": "killed.wtf",
+   "description": "主屏图标原地受 UIKit 重力学影响：有限重建、倾斜改变落向、摇一摇开关，含页面与旋转恢复。",
+   "section": "主屏",
+   "file": "packages/killed.wtf-gravity-1.0.46.json",
+   "sha256": "d50263c6e966e486f54bbaa595046d863d33ae94f3852ad8fcfb86f8b15879ab"
+  },
+  {
+   "id": "reynard-default",
+   "name": "BrowserRedirect（浏览器跳转）",
+   "version": "1.1.4",
+   "author": "local",
+   "description": "把 HTTP(S) 链接转发到目标应用的 URL scheme 打开，可配置。",
+   "section": "应用",
+   "file": "packages/killed.wtf-reynard-default-1.1.4.json",
+   "sha256": "aecf38040a1e58672e522090bc6d07301f5b08b8f75a02dabdaa6b9a42117d6b"
+  },
+  {
+   "id": "com.jinsb.carrieroverride",
+   "name": "Carrier Override（运营商名称覆盖）",
+   "version": "1.0.2",
+   "author": "jinsb",
+   "description": "实时改主/副 SIM 名称，或在应用 API 可用时经 StatusBarOverrides.archive 持久保存。",
+   "section": "状态栏",
+   "file": "packages/killed.wtf-com.jinsb.carrieroverride-1.0.2.json",
+   "sha256": "9cb4d6b238ef00716a5109362fcb5e7533fcfea36e8b7c85e322053ea0da7ce0"
+  },
+  {
+   "id": "com.yv5b0.colorbattery",
+   "name": "ColorBattery（彩色电池）",
+   "version": "1.0",
+   "author": "YV5B0",
+   "description": "状态栏电池按电量变绿、橙、红。无设置。50% 以上绿、50% 起橙、20% 起红。",
+   "section": "状态栏",
+   "file": "packages/DamiienL-com.yv5b0.colorbattery-1.0.json",
+   "sha256": "96bcd8e7f02f40405fc5a7a822d3974380dc090d2875390a46e9dbc694b93517"
+  },
+  {
+   "id": "com.yv5b0.hidewidgy",
+   "name": "HideWidgy（隐藏 Widgy 名称）",
+   "version": "1.0",
+   "author": "YV5B0",
+   "description": "只隐藏 Widgy 小组件下方的名称，其他小组件、应用和文件夹保留。无设置。",
+   "section": "主屏",
+   "file": "packages/DamiienL-com.yv5b0.hidewidgy-1.0.json",
+   "sha256": "848fcf3a9f55ecae100ac2e22eb1138947104a1dc66113c55d622c9d1856fb26"
+  },
+  {
+   "id": "com.yv5b0.ipaddock",
+   "name": "iPad Dock（iPad 风格 Dock）",
+   "version": "1.9",
+   "author": "kolbicz, Banana, YV5B0",
+   "description": "在 iPhone 上用 iPad 的 Dock，带最近使用应用；Dock 内关闭 App 资源库。改编自 Cyanide-terminus。",
+   "section": "Dock",
+   "file": "packages/DamiienL-com.yv5b0.ipaddock-1.9.json",
+   "sha256": "f86a7eb2f1b5a8940da1487dac4e3305cf2d285062049693dad9ad6c13454d97"
+  },
+  {
+   "id": "vn.thinh.0xclip",
+   "name": "0xClip（剪贴板历史）",
+   "version": "1.2",
+   "author": "Thinh Dao",
+   "description": "iOS 27 剪贴板历史。\n\n- 保存文字、链接、图片，可按类型筛选\n- 置顶、收藏，删除单条或全部删除\n- 长按查看全文、编辑，或以画中画（PiP）浮在其他 App 上\n- 从键盘上滑打开，点按粘贴，点按面板外关闭\n- 自动应答“允许粘贴”弹窗\n- 面板支持中文和英文\n\n要求：jinsb 2.4.0+\n\n隐私：复制内容只保存在本机、未加密。密码管理器标记为隐藏的内容会跳过，但从普通 App 复制的密码或验证码仍会被保存。\n\n1.2 新内容（2027/1/1）\n- 新增英文，默认跟随系统语言（汉化版为中文）\n- 点按面板外关闭\n- PiP：长按一条记录，点 PiP 让内容浮在其他 App 上，可拖动，有 3 种尺寸",
+   "section": "系统",
+   "file": "packages/daokethinh-tech-vn.thinh.0xclip-1.2.json",
+   "sha256": "ae030f43625ad1466f52b5e6a0f09b5c18ef4206f07ed80a46cee88e20070885"
+  },
+  {
+   "id": "vn.thinh.huyhieumau",
+   "name": "0xBadge（彩色角标）",
+   "version": "1.1.1",
+   "author": "Thinh Dao, YV5B0, Jond_ie",
+   "description": "按每个 App 的颜色显示通知角标。\n\n- 保留数字，只改背景色\n- 内置 300 多个 App 的颜色，其余从图标取色\n- 可为几个 App 手动输入十六进制颜色\n- 文件夹按里面 App 的颜色显示\n\n冲突：dotto+ 和其他角标插件（开启前先关闭）\n基础：YV5B0 的 Badges Couleur FR、Jond_ie 的 dotto+（GPLv3）\n\n1.1 新内容（2027/1/1）\n- 每个 App 都有颜色，不认识的 App 从图标取色",
+   "section": "主屏",
+   "file": "packages/daokethinh-tech-vn.thinh.huyhieumau-1.1.1.json",
+   "sha256": "f51b026e61d0b3cbf671ff949da2fe0c6c586c327afc025b37f796644c96e212"
+  },
+  {
+   "id": "vn.thinh.ngayamduong",
+   "name": "0xLunar（状态栏农历）",
+   "version": "1.2.3",
+   "author": "Thinh Dao, YV5B0",
+   "description": "状态栏时钟正下方显示农历。\n\n- 格式示例：周日，9/11 - 20/9。有 5 种样式可选\n- 可调时钟字号、日期字号和位置\n- 使用系统当前字体\n- 离线计算，支持闰月\n\n冲突：2nd、2nd Clock Fix（开启前先关闭）\n基础：YV5B0 的 Heure et Date FR（GPLv3）\n\n1.2.2 新内容（2027/1/1）\n- 修复在 App 内 DuoBar 丢失电量百分比、Wi-Fi 和信号的问题",
+   "section": "状态栏",
+   "file": "packages/daokethinh-tech-vn.thinh.ngayamduong-1.2.3.json",
+   "sha256": "0bf3685037e942888405e26ee26b62ceb4ebf675e88e1e4501f5bd1e8bb15758"
+  },
+  {
+   "id": "com.cla33ic.camerabutton",
+   "name": "CameraButton（相机控制键动作）",
+   "version": "1.1",
+   "author": "cla33ic",
+   "description": "选择按一次或两次相机控制键时执行什么，例如打开手电筒、打开 App 或运行快捷指令。仅适用于带相机控制键的 iPhone。",
+   "section": "按键",
+   "file": "packages/cla33ic-com.cla33ic.camerabutton-1.1.json",
+   "sha256": "c310e6f3cde80a8a59899348d9bd58b78b15b9994fd33912c78263e2eee21fcf"
+  },
+  {
+   "id": "com.cla33ic.locklyrics",
+   "name": "LockLyrics（锁屏歌词）",
+   "version": "1.0.1",
+   "author": "cla33ic",
+   "description": "在锁屏上逐行显示当前歌曲的歌词，与音乐同步。",
+   "section": "锁屏",
+   "file": "packages/cla33ic-com.cla33ic.locklyrics-1.0.1.json",
+   "sha256": "911f917ea73d30ebabf84310186c49535ce604a57e73fc37a466b759822f02da"
+  },
+  {
+   "id": "dev.licht.noface",
+   "name": "NoFace（手表解锁需看脸）",
+   "version": "0.1.0",
+   "author": "Licht",
+   "description": "警告：即使你没看着 iPhone，Apple Watch 也能解锁它。NoFace 会在 iOS 向手表确认期间暂缓你的上滑。需要带 Face ID 且已开启 Apple Watch 解锁的 iPhone。",
+   "section": "锁屏",
+   "file": "packages/licht.dev-dev.licht.noface-0.1.0.json",
+   "sha256": "228d55c3e4f7da60e6f23a146714b76cf313e3b080da3cd434f357aee64146a0"
+  },
+  {
+   "id": "in.santhosh.tamilglobal",
+   "name": "Tamil Numerals (SpringBoard)（泰米尔数字·主屏）",
+   "version": "1.2",
+   "author": "Santhosh",
+   "description": "整个 SpringBoard 使用传统泰米尔数字（时间、日期、电量百分比、通知、控制中心）。锁屏时钟的大小和位置请另用 Tamil Lock Clock。注意：主屏/锁屏小组件（WidgetKit 扩展）和第三方 App 在独立进程运行，仅作用于 SpringBoard 的 jinsb 插件无法修改它们。",
+   "section": "系统",
+   "file": "packages/santhosh-D-subramani-in.santhosh.tamilglobal-1.2.json",
+   "sha256": "615905a007d9101f9859754f3ddf08dd6208f6cf0b237ee49b8b7aadc5640c5a"
+  },
+  {
+   "id": "in.santhosh.tamillockclock",
+   "name": "Tamil Lock Clock（泰米尔数字锁屏时钟）",
+   "version": "1.2",
+   "author": "Santhosh",
+   "description": "锁屏时间使用传统泰米尔数字，可调大小和位置。",
+   "section": "锁屏",
+   "file": "packages/santhosh-D-subramani-in.santhosh.tamillockclock-1.2.json",
+   "sha256": "a554d39131f44c28b7eb45b5363011af604e9ff068778ae37b4af1922cd4eb53"
+  },
+  {
+   "id": "com.bs.keyboard",
+   "name": "BSKeyBoard（键盘工具栏）",
+   "version": "2.1.0",
+   "author": "BS",
+   "description": "所有 App 键盘上方的操作栏：复制、剪切、粘贴、全选、撤销、重做、移动光标和删除。需要开启 “Stay without jinsb”。\n\n注意：栏上的翻译按钮会把你选中的文字（经剪贴板复制）发送到 Google 翻译（translate.googleapis.com）翻译，译文会覆盖剪贴板并粘贴回原处；不点翻译按钮则不联网。敏感文字不要用它翻译。",
+   "section": "键盘",
+   "file": "packages/bernardojsm89-com.bs.keyboard-2.1.0.json",
+   "sha256": "54cabfb06ec763a326b6636bb200a86e338e2d0bb267b0a8b0f86fb9ad506390"
+  },
+  {
+   "id": "vn.solo.home.cards",
+   "name": "Solo Việt • Duo（纵向 Dock 与电量环）",
+   "version": "0.3.10",
+   "author": "Solo Việt • Bản cộng đồng",
+   "description": "优先使用 iOS 动画，切换 App 时延后网格对齐。保留纵向 Dock 和 DuoBar。",
+   "section": "主屏",
+   "file": "packages/Samae-Themes-Solo-vn.solo.home.cards-0.3.10.json",
+   "sha256": "58cba597dd4e4f5007b1162c6381d5b41f4708f027ee5c0b6825a2086b2eb6b3"
+  },
+  {
+   "id": "io.github.elixss.duoleft",
+   "name": "DuoLeft（Duo 左手模式）",
+   "version": "1.4",
+   "author": "elixss",
+   "description": "为左手设计的闭合状态 iPhone Duo：Dock、时钟、状态图标、灵动岛和 App 控件都移到左侧。双击任一侧边缘切换。手机展开时什么都不改。",
+   "section": "iPhone Duo",
+   "file": "packages/elixss-io.github.elixss.duoleft-1.4.json",
+   "sha256": "429b3084f9ecb42bd224315fa3d2e3a1bfa61c75dd360dcc11dee86ffeacbe47"
   }
  ]
 }

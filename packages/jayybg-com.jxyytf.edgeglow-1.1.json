@@ -1,0 +1,109 @@
+{
+  "id": "com.jxyytf.edgeglow",
+  "name": "Edge Glow（边缘辉光）",
+  "version": "1.1",
+  "author": "jxyytf",
+  "description": "光线沿屏幕边缘流动，提示通知、充电、低电量和新歌曲。",
+  "section": "系统",
+  "prefs": [
+    {
+      "key": "style",
+      "title": "样式",
+      "kind": "choice",
+      "default": "彗星",
+      "options": [
+        "彗星",
+        "双子",
+        "光环"
+      ]
+    },
+    {
+      "key": "colors",
+      "title": "配色",
+      "kind": "choice",
+      "default": "日落",
+      "options": [
+        "日落",
+        "海洋",
+        "极光",
+        "糖果",
+        "青柠",
+        "火焰",
+        "金色",
+        "午夜",
+        "彩虹",
+        "自定义"
+      ]
+    },
+    {
+      "key": "color1",
+      "title": "自定义颜色 1（如 #FF2D78）",
+      "kind": "text",
+      "default": "#FF2D78"
+    },
+    {
+      "key": "color2",
+      "title": "自定义颜色 2（如 #FF9A3D）",
+      "kind": "text",
+      "default": "#FF9A3D"
+    },
+    {
+      "key": "width",
+      "title": "粗细",
+      "kind": "slider",
+      "default": 4,
+      "min": 2,
+      "max": 12,
+      "step": 1
+    },
+    {
+      "key": "speed",
+      "title": "速度",
+      "kind": "choice",
+      "default": "正常",
+      "options": [
+        "慢",
+        "正常",
+        "快"
+      ]
+    },
+    {
+      "key": "laps",
+      "title": "圈数",
+      "kind": "slider",
+      "default": 1,
+      "min": 1,
+      "max": 5,
+      "step": 1
+    },
+    {
+      "key": "notify",
+      "title": "通知",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "charge",
+      "title": "充电（绿色）",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "low",
+      "title": "低电量（红色）",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "music",
+      "title": "新歌曲",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "kind": "note",
+      "title": "改设置时会发光预览新效果。低电量在 20%、10%、5% 时脉冲提醒。全天候显示变暗时无法发光，会等屏幕唤醒，最多等 10 秒。"
+    }
+  ],
+  "script": "// Edge Glow - light that runs along the edge of the screen when something happens.\n//\n//  - The light is one window above everything, without touches. It is hidden whenever nothing glows.\n//  - A gradient shows through a mask of lines along the edge. The movement is made of Core Animation animations, so\n//    iOS moves it by itself: a glow costs a few calls when it starts and one when it ends.\n//  - Notifications: the moment a banner comes in, or, when locked, the moment iOS asks for the screen because of one\n//    (while the screen stays dark or dimmed, the glow waits for it, up to 10 seconds). Silent notifications do neither.\n\nconst PALETTES = {\n  \"日落\": [\"#FF2D78\", \"#FF9A3D\"], \"海洋\": [\"#0A5BFF\", \"#22E1FF\"], \"极光\": [\"#7B2FFF\", \"#1DF2A4\"], \"糖果\": [\"#FF5FD2\", \"#8C7BFF\"],\n  \"青柠\": [\"#00B84A\", \"#C6FF3D\"], \"火焰\": [\"#E3170A\", \"#FFD23D\"], \"金色\": [\"#B8791A\", \"#FFE08A\"], \"午夜\": [\"#2A35C9\", \"#8FA0FF\"],\n  \"彩虹\": [\"#FF3B30\", \"#FF9F0A\", \"#FFE620\", \"#30D158\", \"#22D3EE\", \"#3B6BFF\", \"#BF5AF2\"],\n};\nconst GREEN = [\"#00C853\", \"#B9FF6A\"], RED = [\"#FF1F1F\", \"#FF5A3C\"];\nconst LAP = { \"慢\": 2.6, \"正常\": 1.7, \"快\": 1.1 };                       // seconds for one lap\n// The lines of a ribbon, front to front: [share of its width, share of its length]. Together they end in a fine tail.\nconst CORE = [[1, 0.5], [0.82, 0.62], [0.64, 0.74], [0.46, 0.86], [0.28, 1]];\n\nlet on = true, win = null, box = null, gradient = null, mask = null, lines = [], around = 0, shaped = \"\", painted = \"\";\nlet run = 0, until = 0, kindNow = \"\", onPower = false, percent = 100, powerGlow = 0, song = null, asked = 0, switches = {}, waiting = null;\n\nconst app = () => cls(\"UIApplication\").sharedApplication();\nconst now = () => cls(\"NSProcessInfo\").processInfo().systemUptime();           // the clock of Core Animation\nfunction hex(text, or) {\n  let s = String(text || \"\").replace(/[^0-9a-f]/gi, \"\");\n  if (s.length === 3) s = s.replace(/./g, c => c + c);\n  return s.length === 6 ? \"#\" + s : or;\n}\nfunction color(h) { const c = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255); return cls(\"UIColor\").colorWithRed_green_blue_alpha_(c[0], c[1], c[2], 1); }\nfunction own() {\n  const name = String(pref(\"colors\") || \"日落\");\n  if (name === \"自定义\") { const a = hex(pref(\"color1\"), \"#FF2D78\"); return [a, hex(pref(\"color2\"), a)]; }\n  return PALETTES[name] || PALETTES[\"日落\"];\n}\nfunction screenOn() { const k = cls(\"SBBacklightController\"), b = k && k.sharedInstanceForMainDisplay(); return !b || !!b.screenIsOn(); }\n\n// --- the window ------------------------------------------------------------------------------------------------\nfunction build() {\n  let scene = null;                                             // the Dynamic Island has scenes of its own: not those\n  for (const s of app().connectedScenes().allObjects()) if (String(s.session().role()) === \"UIWindowSceneSessionRoleApplication\") { scene = s; break; }\n  if (!scene) return false;\n  const screen = cls(\"UIScreen\").mainScreen(), s = screen.bounds(), W = Math.min(s[2], s[3]), H = Math.max(s[2], s[3]), b = [0, 0, W, H], r = Math.max(1, screen._displayCornerRadius()), clear = cls(\"UIColor\").clearColor();\n  win = (cls(\"SBFSecureWindow\") || cls(\"UIWindow\")).alloc().initWithWindowScene_(scene);\n  win.setFrame_(b); win.setWindowLevel_(1e8); win.setUserInteractionEnabled_(false); win.setBackgroundColor_(clear);\n  const controller = cls(\"UIViewController\").alloc().init(), root = controller.view();\n  root.setBackgroundColor_(clear); root.setUserInteractionEnabled_(false); win.setRootViewController_(controller);\n\n  // once around the screen, clockwise from the top center\n  const path = cls(\"UIBezierPath\").bezierPath(), q = Math.PI / 2;\n  const corner = (x, y, i) => path.addArcWithCenter_radius_startAngle_endAngle_clockwise_([x, y], r, i * q, (i + 1) * q, true);\n  path.moveToPoint_([W / 2, 0]); path.addLineToPoint_([W - r, 0]); corner(W - r, r, -1);\n  path.addLineToPoint_([W, H - r]); corner(W - r, H - r, 0);\n  path.addLineToPoint_([r, H]); corner(r, H - r, 1);\n  path.addLineToPoint_([0, r]); corner(r, r, 2);\n  path.addLineToPoint_([W / 2, 0]);\n  around = 2 * (W - 2 * r) + 2 * (H - 2 * r) + 4 * q * r;\n\n  mask = cls(\"CALayer\").layer(); mask.setFrame_([0, 0, W, H]);\n  const white = cls(\"UIColor\").whiteColor();\n  for (let i = 0; i < CORE.length + 2; i++) {                   // the first two are the soft light\n    const l = cls(\"CAShapeLayer\").layer();\n    l.setFrame_([0, 0, W, H]); l.setPath_(path.CGPath()); l.setFillColor_(null); l.setStrokeColor_(white.CGColor()); l.setLineCap_(\"round\");\n    mask.addSublayer_(l); lines.push(l);\n  }\n  const d = Math.ceil(Math.hypot(W, H));                        // large enough to turn\n  gradient = cls(\"SBHGradientView\").alloc().init();\n  gradient.setFrame_([(W - d) / 2, (H - d) / 2, d, d]); gradient.layer().setType_(\"conic\");\n  gradient.setStartPoint_([0.5, 0.5]); gradient.setEndPoint_([0.5, 0]);\n  box = cls(\"UIView\").alloc().initWithFrame_(b); box.addSubview_(gradient); box.layer().setMask_(mask); box.layer().setOpacity_(0);\n  root.addSubview_(box);\n  whenGone(win, \"setHidden:\", 1);\n  return true;\n}\nfunction shape(kind, turns) {                                   // how the lines lie along the edge\n  const wide = 2 * (Number(pref(\"width\")) || 4), key = [kind, wide, turns].join(); if (key === shaped) return; shaped = key;\n  const full = kind === \"光环\", gap = around / (kind === \"双子\" ? 2 : 1), long = around * (kind === \"双子\" ? 0.24 : 0.36);\n  const set = (l, width, part, opacity) => {\n    l.setLineWidth_(width); l.setOpacity_(opacity);\n    l.setLineDashPattern_(full ? null : [long * part, gap - long * part]);\n    l.setLineDashPhase_(full ? 0 : long * part + around * turns);              // its front is at the top center\n  };\n  const blur = radius => { const f = cls(\"CAFilter\").filterWithType_(\"gaussianBlur\"); f.setValue_forKey_(radius, \"inputRadius\"); return f; };\n  set(lines[0], wide + 34, 0.7, 0.55); lines[0].setFilters_([blur(16)]);\n  set(lines[1], wide + 10, 0.8, 0.8); lines[1].setFilters_([blur(5)]);\n  CORE.forEach((c, i) => set(lines[i + 2], full ? wide : wide * c[0], c[1], !full || i === 0 ? 1 : 0));\n}\nfunction paint(c) {\n  const key = String(c); if (key === painted) return; painted = key;\n  const ring = c.length > 2 ? c.concat(c[0]) : [c[0], c[1], c[0], c[1], c[0]];                                     // ends as it starts\n  gradient.setColors_(ring.map(color));\n}\n\n// --- a glow ------------------------------------------------------------------------------------------------------\nfunction animation(key, seconds, start) {\n  const a = cls(\"CABasicAnimation\").animationWithKeyPath_(key);\n  a.setDuration_(seconds); a.setBeginTime_(start); a.setFillMode_(\"both\"); return a;\n}\nfunction glow(kind, colors, options) {\n  if (!on || !(win || build())) return;\n  const o = options || {}, turns = o.turns || 1, seconds = o.seconds, start = now() + 0.05, mine = ++run;\n  shape(kind, turns); paint(colors);\n  clearGlow(); win.setHidden_(false);\n  if (kind === \"光环\") {\n    if (o.spin) { const a = animation(\"transform.rotation.z\", seconds, start); a.setFromValue_(0); a.setToValue_(2 * Math.PI * turns); gradient.layer().addAnimation_forKey_(a, \"glow\"); }\n  } else {\n    const a = animation(\"lineDashPhase\", seconds, start); a.setByValue_(-around * turns);\n    a.setTimingFunction_(cls(\"CAMediaTimingFunction\").functionWithName_(\"easeInEaseOut\"));\n    for (const l of lines) l.addAnimation_forKey_(a, \"glow\");   // one for all: each line starts at its own place\n  }\n  const fade = cls(\"CAKeyframeAnimation\").animationWithKeyPath_(\"opacity\");\n  fade.setDuration_(seconds); fade.setBeginTime_(start); fade.setFillMode_(\"both\");\n  fade.setValues_(o.values || [0, 1, 1, 0]); fade.setKeyTimes_(o.times || [0, Math.min(0.2, 0.25 / seconds), Math.max(0.75, 1 - 0.45 / seconds), 1]);\n  box.layer().addAnimation_forKey_(fade, \"glow\");\n  until = Date.now() + seconds * 1000;\n  after(seconds + 0.15, () => { if (mine === run) { win.setHidden_(true); clearGlow(); } });\n}\nfunction clearGlow() {\n  for (const l of lines) l.removeAnimationForKey_(\"glow\");\n  gradient.layer().removeAnimationForKey_(\"glow\"); box.layer().removeAnimationForKey_(\"glow\");\n}\nfunction laps(colors) {\n  const turns = Math.round(Number(pref(\"laps\")) || 1), lap = LAP[String(pref(\"speed\"))] || LAP[\"正常\"];\n  glow(String(pref(\"style\") || \"彗星\"), colors, { turns, seconds: lap * turns, spin: true });\n}\nconst EVENTS = {\n  notify: () => laps(own()),\n  charge: () => laps(GREEN),\n  low: () => glow(\"光环\", RED, { seconds: 4.2, values: [0, 1, 0.1, 1, 0.1, 1, 0], times: [0, 0.16, 0.33, 0.5, 0.67, 0.84, 1] }),\n  music: () => glow(\"光环\", own(), { seconds: 2.6, turns: 1, spin: true, values: [0, 0.75, 0], times: [0, 0.4, 1] }),\n};\nfunction start(name) { try { EVENTS[name](); } catch (e) { log(\"Edge Glow：无法发光：\" + e); } }\nfunction happened(name) {\n  if (!on || !pref(name)) return;\n  if (name === kindNow && Date.now() < until) return;           // it glows for this already\n  const dark = !screenOn(); log(\"Edge Glow: \" + name + (dark ? \"，等待屏幕唤醒\" : \"\"));\n  if (dark) { if (name !== \"music\") waiting = { name, at: Date.now() }; return; }                                // off or dimmed (always on): nothing of ours is seen\n  kindNow = name; until = Date.now() + 1500; after(0, () => start(name));\n}\nfunction screenChanged() {\n  if (!waiting || !screenOn()) return;\n  const w = waiting; waiting = null;\n  if (on && Date.now() - w.at < 10000) { kindNow = w.name; until = Date.now() + 1500; after(0.25, () => start(w.name)); }\n}\n\n// --- what happens ------------------------------------------------------------------------------------------------\nfunction readPower(first) {\n  const c = app().chargingController(); if (!c) return;\n  const ac = !!c.isOnAC(), p = Number(c.batteryCapacityAsPercentage()), before = percent;\n  if (ac && !onPower && !first && Date.now() - powerGlow > 5000) { powerGlow = Date.now(); happened(\"charge\"); }\n  onPower = ac; percent = p;\n  if (!first && !ac && p > 0 && [20, 10, 5].some(line => before > line && p <= line)) happened(\"low\");\n}\n// SpringBoard itself no longer knows the title on iOS 27 (setNowPlayingInfo: only brings \"first track, last track\"). MediaRemote does.\nfunction title() {\n  const R = cls(\"MRNowPlayingRequest\"), item = R ? R.localNowPlayingItem() : null, m = item ? item.metadata() : null, t = m ? m.title() : null;\n  return t ? String(t) : null;\n}\nfunction readSong() {                                           // a song is new once it plays, not while it is only picked\n  const R = cls(\"MRNowPlayingRequest\"); if (!R || !R.localIsPlaying()) return;       // (SBMediaController isPlaying says no after a respring while music plays)\n  const t = title(); if (!t || t === song) return;\n  song = t; happened(\"music\");\n}\nfunction heard() {                                              // apps report the same song again and again: one look for all that comes within a moment\n  if (Date.now() - asked < 400) return; asked = Date.now();\n  after(0.4, () => { if (on && pref(\"music\")) safely(readSong); });\n}\nfunction safely(fn) { try { fn(); } catch (e) { log(\"Edge Glow: \" + e); } }\nfunction readSwitches() { const s = {}; for (const k of Object.keys(EVENTS)) s[k] = !!pref(k); return s; }\n\nlog(\"Edge Glow 1.1：已启动\", device.model, \"iOS\", device.system);\nswitches = readSwitches(); readPower(true);\nif (!build()) log(\"Edge Glow：暂无可绘制的屏幕\");\n\nhook(\"SBNotificationBannerDestination\", \"presentableWillAppearAsBanner:\", (self, orig, banner) => { orig(banner); happened(\"notify\"); });\nhook(\"SBNCScreenController\", \"turnOnScreenForNotificationRequest:\", (self, orig, request) => { orig(request); happened(\"notify\"); });\nhook(\"SBLockScreenManager\", \"backlightController:didTransitionToBacklightState:source:\", (self, orig, light, state, source) => { orig(light, state, source); screenChanged(); });\nhook(\"SBChargingController\", \"updateBatteryState:\", (self, orig, state) => { orig(state); readPower(); });\nhook(\"SBChargingController\", \"ACPowerChanged\", (self, orig) => { orig(); readPower(); });\nlet listening = false;\nfunction listen() {                                             // only if it is wanted\n  if (!on || !pref(\"music\")) return;\n  safely(() => { song = title(); });                            // what is there already is not new (every time: nobody listened while it was turned off)\n  if (listening) return; listening = true;\n  for (const m of [\"_mediaRemoteNowPlayingInfoDidChange:\", \"_mediaRemoteNowPlayingApplicationDidChange:\", \"_mediaRemoteNowPlayingApplicationIsPlayingDidChange:\"])\n    hook(\"SBMediaController\", m, (self, orig, note) => { orig(note); if (on && pref(\"music\")) heard(); });\n}\nlisten();\n\nlet changes = 0;\nonPrefs(() => {                                                 // shows the new look, or the event that was turned on\n  const s = readSwitches(), added = Object.keys(s).find(k => s[k] && !switches[k]), removed = Object.keys(s).some(k => !s[k] && switches[k]); switches = s; listen();\n  if (!on || removed) return;\n  const mine = ++changes; after(0.25, () => { if (mine === changes) { kindNow = \"\"; EVENTS[added || \"notify\"](); } });\n});\nonSwitch(state => { on = !!state; listen(); if (!on && win) { run++; win.setHidden_(true); clearGlow(); } });\n"
+}

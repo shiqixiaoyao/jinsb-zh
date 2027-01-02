@@ -1,0 +1,391 @@
+{
+ "generated": "2027-01-02",
+ "combined_total": 473,
+ "combined_url": "https://shiqixiaoyao.github.io/jinsb-zh/repo.json",
+ "note": "已收录源清单，供以后更新比对重复/新增。new_sources_2027_01_02 为 2027-01-02 新增 15 源（含与合集全重复、加入 0 个的源）；directory_sources_26 为当日目录 26 源原始清单（含此前已收录源）。",
+ "new_sources_2027_01_02": [
+  {
+   "slug": "ya-ebal",
+   "name": "repo.ya-ebal.mom",
+   "url": "https://repo.ya-ebal.mom/",
+   "manifest_url": "https://repo.ya-ebal.mom/repo.json",
+   "total": 11,
+   "duplicate_with_combined_441": 0,
+   "new_packages": 11,
+   "added_to_combined": 9,
+   "added_ids": [
+    "local.flexclock",
+    "local.glassisland",
+    "local.iconshapes",
+    "local.islandglow",
+    "local.lineageqs",
+    "local.lockscreen15",
+    "local.snowrain",
+    "local.statuscolors",
+    "me.meowfox.noglass"
+   ]
+  },
+  {
+   "slug": "killed.wtf",
+   "name": "jinsb.killed.wtf",
+   "url": "https://jinsb.killed.wtf/",
+   "manifest_url": "https://jinsb.killed.wtf/",
+   "total": 3,
+   "duplicate_with_combined_441": 0,
+   "new_packages": 3,
+   "added_to_combined": 3,
+   "added_ids": [
+    "gravity",
+    "reynard-default",
+    "com.jinsb.carrieroverride"
+   ]
+  },
+  {
+   "slug": "jayybg",
+   "name": "jayybg · Cool Tweaks",
+   "url": "https://jayybg.github.io/jinsb-cooltweaks/",
+   "manifest_url": "https://jayybg.github.io/jinsb-cooltweaks/repo.json",
+   "total": 12,
+   "duplicate_with_combined_441": 6,
+   "new_packages": 6,
+   "added_to_combined": 6,
+   "added_ids": [
+    "com.jxyytf.carriername",
+    "com.jxyytf.edgeglow",
+    "com.jxyytf.iconchanger",
+    "com.jxyytf.lagoon",
+    "com.jxyytf.lastlook",
+    "com.jxyytf.locationtoggle"
+   ]
+  },
+  {
+   "slug": "DamiienL",
+   "name": "DamiienL · YV5B0Repo",
+   "url": "https://raw.githubusercontent.com/DamiienL/YV5B0Repo/main/repo.json",
+   "manifest_url": "https://raw.githubusercontent.com/DamiienL/YV5B0Repo/main/repo.json",
+   "total": 14,
+   "duplicate_with_combined_441": 11,
+   "new_packages": 3,
+   "added_to_combined": 3,
+   "added_ids": [
+    "com.yv5b0.colorbattery",
+    "com.yv5b0.hidewidgy",
+    "com.yv5b0.ipaddock"
+   ]
+  },
+  {
+   "slug": "cla33ic",
+   "name": "cla33ic · jinsb-tweaks",
+   "url": "https://raw.githubusercontent.com/cla33ic/jinsb-tweaks/main/public/repo.json",
+   "manifest_url": "https://raw.githubusercontent.com/cla33ic/jinsb-tweaks/main/public/repo.json",
+   "total": 4,
+   "duplicate_with_combined_441": 2,
+   "new_packages": 2,
+   "added_to_combined": 2,
+   "added_ids": [
+    "com.cla33ic.camerabutton",
+    "com.cla33ic.locklyrics"
+   ]
+  },
+  {
+   "slug": "bernardojsm89",
+   "name": "bernardojsm89 · jinsb-tweaks",
+   "url": "https://raw.githubusercontent.com/bernardojsm89/jinsb-tweaks/main",
+   "manifest_url": "https://raw.githubusercontent.com/bernardojsm89/jinsb-tweaks/main/repo.json",
+   "total": 8,
+   "duplicate_with_combined_441": 7,
+   "new_packages": 1,
+   "added_to_combined": 1,
+   "added_ids": [
+    "com.bs.keyboard"
+   ]
+  },
+  {
+   "slug": "Samae-Themes-Solo",
+   "name": "Samae Themes · Solo",
+   "url": "https://raw.githubusercontent.com/vclbeanh-hash/Samae-Themes/refs/heads/main/Solo/repo.json",
+   "manifest_url": "https://raw.githubusercontent.com/vclbeanh-hash/Samae-Themes/refs/heads/main/Solo/repo.json",
+   "total": 1,
+   "duplicate_with_combined_441": 0,
+   "new_packages": 1,
+   "added_to_combined": 1,
+   "added_ids": [
+    "vn.solo.home.cards"
+   ]
+  },
+  {
+   "slug": "adnan120hz",
+   "name": "adnan120hz · CC Fix",
+   "url": "https://raw.githubusercontent.com/adnan120hz/jinsb-cc-fix/cc4f0b27231f04886919cad5a9782dac6d816384/public/",
+   "manifest_url": "https://raw.githubusercontent.com/adnan120hz/jinsb-cc-fix/cc4f0b27231f04886919cad5a9782dac6d816384/public/repo.json",
+   "total": 3,
+   "duplicate_with_combined_441": 3,
+   "new_packages": 0,
+   "added_to_combined": 0,
+   "added_ids": []
+  },
+  {
+   "slug": "daokethinh-tech",
+   "name": "daokethinh-tech · jinsb-thinh",
+   "url": "https://raw.githubusercontent.com/daokethinh-tech/jinsb-thinh/main/repo.json",
+   "manifest_url": "https://raw.githubusercontent.com/daokethinh-tech/jinsb-thinh/main/repo.json",
+   "total": 3,
+   "duplicate_with_combined_441": 0,
+   "new_packages": 3,
+   "added_to_combined": 3,
+   "added_ids": [
+    "vn.thinh.0xclip",
+    "vn.thinh.huyhieumau",
+    "vn.thinh.ngayamduong"
+   ]
+  },
+  {
+   "slug": "Afnas-shan",
+   "name": "Afnas-shan · jinsb-source",
+   "url": "https://raw.githubusercontent.com/Afnas-shan/jinsb-source/main/",
+   "manifest_url": "https://raw.githubusercontent.com/Afnas-shan/jinsb-source/main/repo.json",
+   "total": 1,
+   "duplicate_with_combined_441": 1,
+   "new_packages": 0,
+   "added_to_combined": 0,
+   "added_ids": []
+  },
+  {
+   "slug": "elixss",
+   "name": "elixss · jinsb-source",
+   "url": "https://raw.githubusercontent.com/elixss/jinsb-source/main/public",
+   "manifest_url": "https://raw.githubusercontent.com/elixss/jinsb-source/main/public/repo.json",
+   "total": 2,
+   "duplicate_with_combined_441": 1,
+   "new_packages": 1,
+   "added_to_combined": 1,
+   "added_ids": [
+    "io.github.elixss.duoleft"
+   ]
+  },
+  {
+   "slug": "dangdi.dev",
+   "name": "dangdi.dev · jinsb",
+   "url": "https://dangdi.dev/jinsb/",
+   "manifest_url": "https://dangdi.dev/jinsb/repo.json",
+   "total": 1,
+   "duplicate_with_combined_441": 1,
+   "new_packages": 0,
+   "added_to_combined": 0,
+   "added_ids": []
+  },
+  {
+   "slug": "xandergreer",
+   "name": "xandergreer · jinsb-source",
+   "url": "https://raw.githubusercontent.com/xandergreer/jinsb-source/main/repo.json",
+   "manifest_url": "https://raw.githubusercontent.com/xandergreer/jinsb-source/main/repo.json",
+   "total": 2,
+   "duplicate_with_combined_441": 2,
+   "new_packages": 0,
+   "added_to_combined": 0,
+   "added_ids": []
+  },
+  {
+   "slug": "licht.dev",
+   "name": "licht.dev · jinsb",
+   "url": "https://licht.dev/jinsb/",
+   "manifest_url": "https://licht.dev/jinsb/",
+   "total": 2,
+   "duplicate_with_combined_441": 0,
+   "new_packages": 2,
+   "added_to_combined": 1,
+   "added_ids": [
+    "dev.licht.noface"
+   ]
+  },
+  {
+   "slug": "santhosh-D-subramani",
+   "name": "santhosh-D-subramani · Tamil Numerals",
+   "url": "https://raw.githubusercontent.com/santhosh-D-subramani/Tamil-numerals/main/repo.json",
+   "manifest_url": "https://raw.githubusercontent.com/santhosh-D-subramani/Tamil-numerals/main/repo.json",
+   "total": 2,
+   "duplicate_with_combined_441": 0,
+   "new_packages": 2,
+   "added_to_combined": 2,
+   "added_ids": [
+    "in.santhosh.tamilglobal",
+    "in.santhosh.tamillockclock"
+   ]
+  }
+ ],
+ "dedup_2027_01_02": [
+  {
+   "feature": "Gravity",
+   "kept": "killed.wtf gravity 1.0.46",
+   "dropped": "ya-ebal local.gravity 0.2"
+  },
+  {
+   "feature": "iPad Dock",
+   "kept": "DamiienL com.yv5b0.ipaddock 1.9",
+   "dropped": "ya-ebal local.ipaddock 0.3"
+  },
+  {
+   "feature": "Glass Island",
+   "kept": "ya-ebal local.glassisland 0.8",
+   "dropped": "licht.dev dev.licht.glassisland 0.1.1"
+  }
+ ],
+ "directory_sources_26": [
+  {
+   "name": "Lober26 Source",
+   "url": "https://loberjailed.github.io/Lober26-Source/stable.json",
+   "manifest_url": "https://loberjailed.github.io/Lober26-Source/stable.json",
+   "is_new_source": false
+  },
+  {
+   "name": "Alaaaya · DockMotion",
+   "url": "https://raw.githubusercontent.com/Alaaaya/jinsb/add-dockmotion/hosted-source-alaa15/repo.json",
+   "manifest_url": "https://raw.githubusercontent.com/Alaaaya/jinsb/add-dockmotion/hosted-source-alaa15/repo.json",
+   "is_new_source": false
+  },
+  {
+   "name": "rAze-ux · Hvrizxn",
+   "url": "https://raw.githubusercontent.com/rAze-ux/Hvrizxn/main/jinsb_source/public/repo.json",
+   "manifest_url": "https://raw.githubusercontent.com/rAze-ux/Hvrizxn/main/jinsb_source/public/repo.json",
+   "is_new_source": false
+  },
+  {
+   "name": "NightVibes33 · jinsb",
+   "url": "https://raw.githubusercontent.com/NightVibes33/jinsb/main/public/repo.json",
+   "manifest_url": "https://raw.githubusercontent.com/NightVibes33/jinsb/main/public/repo.json",
+   "is_new_source": false
+  },
+  {
+   "name": "SpringBoard Accents",
+   "url": "https://xnucade.github.io/springboard-accents/",
+   "manifest_url": "https://xnucade.github.io/springboard-accents/repo.json",
+   "is_new_source": false
+  },
+  {
+   "name": "jinsb.mommy.wiki",
+   "url": "https://jinsb.mommy.wiki/",
+   "manifest_url": "https://jinsb.mommy.wiki/repo.json",
+   "is_new_source": false
+  },
+  {
+   "name": "rAze-ux · Dynamic",
+   "url": "https://raze-ux.github.io/dynamic/",
+   "manifest_url": "https://raze-ux.github.io/dynamic/repo.json",
+   "is_new_source": false
+  },
+  {
+   "name": "jond-ie · jinsb-repo",
+   "url": "https://jond-ie.github.io/jinsb-repo/",
+   "manifest_url": "https://jond-ie.github.io/jinsb-repo/repo.json",
+   "is_new_source": false
+  },
+  {
+   "name": "repo.ya-ebal.mom",
+   "url": "https://repo.ya-ebal.mom/",
+   "manifest_url": "https://repo.ya-ebal.mom/repo.json",
+   "is_new_source": true
+  },
+  {
+   "name": "Rin · jinsb",
+   "url": "https://repo.rin.pink/jinsb/",
+   "manifest_url": "https://repo.rin.pink/jinsb/repo.json",
+   "is_new_source": false
+  },
+  {
+   "name": "jinsb.killed.wtf",
+   "url": "https://jinsb.killed.wtf/",
+   "manifest_url": "https://jinsb.killed.wtf/",
+   "is_new_source": true
+  },
+  {
+   "name": "jayybg · Cool Tweaks",
+   "url": "https://jayybg.github.io/jinsb-cooltweaks/",
+   "manifest_url": "https://jayybg.github.io/jinsb-cooltweaks/repo.json",
+   "is_new_source": true
+  },
+  {
+   "name": "DamiienL · YV5B0Repo",
+   "url": "https://raw.githubusercontent.com/DamiienL/YV5B0Repo/main/repo.json",
+   "manifest_url": "https://raw.githubusercontent.com/DamiienL/YV5B0Repo/main/repo.json",
+   "is_new_source": true
+  },
+  {
+   "name": "cla33ic · jinsb-tweaks",
+   "url": "https://raw.githubusercontent.com/cla33ic/jinsb-tweaks/main/public/repo.json",
+   "manifest_url": "https://raw.githubusercontent.com/cla33ic/jinsb-tweaks/main/public/repo.json",
+   "is_new_source": true
+  },
+  {
+   "name": "bernardojsm89 · jinsb-tweaks",
+   "url": "https://raw.githubusercontent.com/bernardojsm89/jinsb-tweaks/main",
+   "manifest_url": "https://raw.githubusercontent.com/bernardojsm89/jinsb-tweaks/main/repo.json",
+   "is_new_source": true
+  },
+  {
+   "name": "Samae Themes · Solo",
+   "url": "https://raw.githubusercontent.com/vclbeanh-hash/Samae-Themes/refs/heads/main/Solo/repo.json",
+   "manifest_url": "https://raw.githubusercontent.com/vclbeanh-hash/Samae-Themes/refs/heads/main/Solo/repo.json",
+   "is_new_source": true
+  },
+  {
+   "name": "adnan120hz · CC Fix",
+   "url": "https://raw.githubusercontent.com/adnan120hz/jinsb-cc-fix/cc4f0b27231f04886919cad5a9782dac6d816384/public/",
+   "manifest_url": "https://raw.githubusercontent.com/adnan120hz/jinsb-cc-fix/cc4f0b27231f04886919cad5a9782dac6d816384/public/repo.json",
+   "is_new_source": true
+  },
+  {
+   "name": "daokethinh-tech · jinsb-thinh",
+   "url": "https://raw.githubusercontent.com/daokethinh-tech/jinsb-thinh/main/repo.json",
+   "manifest_url": "https://raw.githubusercontent.com/daokethinh-tech/jinsb-thinh/main/repo.json",
+   "is_new_source": true
+  },
+  {
+   "name": "Afnas-shan · jinsb-source",
+   "url": "https://raw.githubusercontent.com/Afnas-shan/jinsb-source/main/",
+   "manifest_url": "https://raw.githubusercontent.com/Afnas-shan/jinsb-source/main/repo.json",
+   "is_new_source": true
+  },
+  {
+   "name": "elixss · jinsb-source",
+   "url": "https://raw.githubusercontent.com/elixss/jinsb-source/main/public",
+   "manifest_url": "https://raw.githubusercontent.com/elixss/jinsb-source/main/public/repo.json",
+   "is_new_source": true
+  },
+  {
+   "name": "dangdi.dev · jinsb",
+   "url": "https://dangdi.dev/jinsb/",
+   "manifest_url": "https://dangdi.dev/jinsb/repo.json",
+   "is_new_source": true
+  },
+  {
+   "name": "John Herry Repo",
+   "url": "https://raw.githubusercontent.com/minhdepzai11200-hash/John-Herry-Repo/main/repo.json",
+   "manifest_url": "https://raw.githubusercontent.com/minhdepzai11200-hash/John-Herry-Repo/main/repo.json",
+   "is_new_source": false
+  },
+  {
+   "name": "xandergreer · jinsb-source",
+   "url": "https://raw.githubusercontent.com/xandergreer/jinsb-source/main/repo.json",
+   "manifest_url": "https://raw.githubusercontent.com/xandergreer/jinsb-source/main/repo.json",
+   "is_new_source": true
+  },
+  {
+   "name": "Mr-P0tat00 · DuoBar",
+   "url": "https://raw.githubusercontent.com/Mr-P0tat00/jinsb-duobar/main/repo.json",
+   "manifest_url": "https://raw.githubusercontent.com/Mr-P0tat00/jinsb-duobar/main/repo.json",
+   "is_new_source": false
+  },
+  {
+   "name": "licht.dev · jinsb",
+   "url": "https://licht.dev/jinsb/",
+   "manifest_url": "https://licht.dev/jinsb/",
+   "is_new_source": true
+  },
+  {
+   "name": "santhosh-D-subramani · Tamil Numerals",
+   "url": "https://raw.githubusercontent.com/santhosh-D-subramani/Tamil-numerals/main/repo.json",
+   "manifest_url": "https://raw.githubusercontent.com/santhosh-D-subramani/Tamil-numerals/main/repo.json",
+   "is_new_source": true
+  }
+ ]
+}

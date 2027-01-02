@@ -1,0 +1,33 @@
+{
+  "id": "com.jxyytf.carriername",
+  "name": "Carrier Name（运营商名称）",
+  "version": "1.0",
+  "author": "jxyytf",
+  "description": "在 iOS 显示运营商名称的位置写上你自己的文字：锁屏和控制中心里都会变。",
+  "section": "状态栏",
+  "prefs": [
+    {
+      "key": "name",
+      "title": "你的文字",
+      "kind": "text",
+      "default": ""
+    },
+    {
+      "key": "name2",
+      "title": "第二张 SIM 卡的文字",
+      "kind": "text",
+      "default": ""
+    },
+    {
+      "key": "hide",
+      "title": "隐藏运营商名称",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "kind": "note",
+      "title": "表情符号也可以。字段留空则保留苹果原名。「无服务」和「SOS」保持原样，没信号时仍能看出来。设置里仍显示真实名称。"
+    }
+  ],
+  "script": "// Carrier Name - your own text where iOS writes the name of your carrier.\n//\n// The status bars of the lock screen and Control Center draw everything from a STStatusBarData. This tweak hands them a copy with\n// your text in it. Only the drawing sees that copy: the SIM, the connection and what iOS itself knows about them stay the same.\n//\n// Only a real carrier name is replaced, and the state of the line says when it is one: without a connection iOS writes things\n// like \"No Service\" or \"SOS\" in the same place, and those have to stay readable.\n//\n// (Do not hook -[STStatusBarDataCellularEntry string] for this. Its -hash reads the name too, and JavaScript asks for that hash\n// while it cleans up its memory: a script that runs at that moment takes SpringBoard down.)\n\nconst BAR = \"STUIStatusBar\", ENTRY = \"STStatusBarDataCellularEntry\";\nconst LINES = [[\"cellularEntry\", \"name\"], [\"secondaryCellularEntry\", \"name2\"]];   // the lines of both SIMs, and their settings\nconst CONNECTED = 5;                                            // state of a line that works; lower is none, searching, SOS\n\nlet on = true, drawing = null;                                  // drawing: { all } while a status bar draws\n\nfunction safely(f) { try { return f(); } catch (e) { log(\"Carrier Name: \" + e); return null; } }\n\nfunction renamed(e, key) {                                      // the same line with your text, or null to leave it alone\n  if (!e || e.status() !== CONNECTED || !e.string()) return null;\n  const text = pref(\"hide\") ? \"\" : String(pref(key) || \"\").trim();\n  if (!text && !pref(\"hide\")) return null;                      // nothing filled in: Apple's own name\n  return cls(ENTRY).entryWithType_stringValue_suffixStringValue_crossfadeStringValue_badgeStringValue_wifiCalling_callForwarding_showsSOSWhenDisabled_sosAvailable_isBootstrapCellular_status_numberSharingState_lowDataMode_rawValue_displayValue_displayRawValue_(\n    e.type(), text, e.suffixString(), e.crossfadeString() ? text : null, e.badgeString(), e.wifiCallingEnabled(), e.callForwardingEnabled(),\n    e.showsSOSWhenDisabled(), e.sosAvailable(), e.isBootstrapCellular(), e.status(), e.numberSharingState(), e.lowDataModeActive(),\n    e.rawValue(), e.displayValue(), e.displayRawValue());       // (the crossfade is what the name changes into with Wi-Fi Calling)\n}\nfunction withNames(data) {\n  for (const [line, key] of LINES) { const e = renamed(data[line](), key); if (e) data = data.dataByReplacingEntry_forKey_(e, line); }\n  return data;\n}\nfunction refresh() {                                            // draw the names that are on screen again\n  for (const bar of views(BAR)) safely(() => { const data = bar.currentAggregatedData(); if (data) bar._updateWithAggregatedData_(data); });\n}\n\n// While a status bar draws it gets your text in two places: in what it has to draw, and when one of its parts asks for all data again\n// (the name with \"5G+\" or so behind it does that). At any other moment it gets its own data, so nothing of this is ever stored.\nhook(BAR, \"_updateDisplayedItemsWithData:styleAttributes:extraAnimations:\", (self, orig, data, look, moves) => {\n  const before = drawing; drawing = on ? { all: null } : null;\n  try { return orig(on && data && safely(() => withNames(data)) || data, look, moves); } finally { drawing = before; }\n});\nhook(BAR, \"currentAggregatedData\", (self, orig) => {\n  const data = orig(); if (!drawing || !data) return data;\n  return drawing.all || (drawing.all = safely(() => withNames(data)) || data);\n});\n\nlog(\"Carrier Name 1.0：已启动\", device.model, \"iOS\", device.system);\nrefresh();\nonPrefs(() => { if (on) refresh(); });\nonSwitch(state => { on = !!state; refresh(); });\n"
+}

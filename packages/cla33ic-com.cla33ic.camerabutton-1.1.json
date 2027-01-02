@@ -1,0 +1,80 @@
+{
+  "id": "com.cla33ic.camerabutton",
+  "name": "CameraButton（相机控制键动作）",
+  "version": "1.1",
+  "author": "cla33ic",
+  "description": "选择按一次或两次相机控制键时执行什么，例如打开手电筒、打开 App 或运行快捷指令。仅适用于带相机控制键的 iPhone。",
+  "section": "按键",
+  "prefs": [
+    {
+      "key": "single",
+      "title": "按一次",
+      "kind": "choice",
+      "default": "相机",
+      "options": [
+        "相机",
+        "无动作",
+        "手电筒",
+        "静音模式",
+        "截图",
+        "锁定",
+        "播放/暂停",
+        "App",
+        "快捷指令"
+      ]
+    },
+    {
+      "key": "singleTarget",
+      "title": "按一次打开的 App 或快捷指令",
+      "kind": "text",
+      "default": "",
+      "shortcutsFor": "single"
+    },
+    {
+      "key": "double",
+      "title": "按两次",
+      "kind": "choice",
+      "default": "手电筒",
+      "options": [
+        "相机",
+        "无动作",
+        "手电筒",
+        "静音模式",
+        "截图",
+        "锁定",
+        "播放/暂停",
+        "App",
+        "快捷指令"
+      ]
+    },
+    {
+      "key": "doubleTarget",
+      "title": "按两次打开的 App 或快捷指令",
+      "kind": "text",
+      "default": "",
+      "shortcutsFor": "double"
+    },
+    {
+      "kind": "note",
+      "title": "选“App”或“快捷指令”时，名称要与主屏幕或“快捷指令”App 里看到的完全一致。如果字段旁有列表按钮，也可以从那里选快捷指令。没反应时先核对名称，再看 jinsb 的日志页。锁屏时不能打开 App。"
+    },
+    {
+      "key": "wait",
+      "title": "等待第二次按压（秒）",
+      "kind": "slider",
+      "default": 0.3,
+      "min": 0.2,
+      "max": 1,
+      "step": 0.05
+    },
+    {
+      "kind": "note",
+      "title": "按一次后，插件会等这么久看有没有第二次。如果按两次设为“无动作”，则不等待。"
+    },
+    {
+      "kind": "note",
+      "title": "“相机”打开你在 iOS 设置的相机控制里选的 App。长按、轻按和滑动仍按原样工作，相机 App 里的按键也不受影响。屏幕关闭、iPhone 被遮住（如放在口袋里）或游戏模式开启时，插件也不接管按键。"
+    }
+  ],
+  "script": "// CameraButton - one press and two presses of Camera Control do what the user chooses.\n//\n// The button is SBCaptureHardwareButton in SpringBoard. On a full press iOS first asks the app in front (a camera app uses\n// the press as its shutter), and only if nobody takes it, _shouldContinueAfterProcessingStateForClickDown. That is where a\n// press becomes ours: the answer \"no\" is the one iOS itself gives while it waits for a second click. iOS's own count then\n// ends in _attemptButtonActivation..., which opens the camera and is left out for a press of ours. A long press comes by\n// there, too, with the count 0: it stays iOS's.\n//\n// Nothing of iOS is changed for good. Without the hooks (switched off, script ended, error) the button is Apple's again.\nconst BUTTON = \"SBCaptureHardwareButton\", ACTIVATOR = \"SBCaptureHardwareButtonAppActivator\";\nconst DOWN = \"_handleButtonDownAtTimestamp:isAccessibilityEvent:\", UP = \"_handleButtonUpAtTimestamp:forDownTimestamp:isAccessibilityEvent:\";\nconst FREE = \"_shouldContinueAfterProcessingStateForClickDown\", OPEN = \"_attemptButtonActivationWithClickCountToActivate:atTimestamp:forDownTimestamp:isAccessibilityEvent:\";\nconst CANCEL = \"cancelHardwareButtonPress\", RESET = \"_resetNextClickTimer\", STOP = \"cancelActivationForGesture:\";\nconst HOLD = 3;                                         // iOS's number for the gesture \"press and hold\"\nconst app = () => cls(\"UIApplication\").sharedApplication();\n\n// ---------------- the press ----------------\nconst THEIRS = 0, OURS = 1, CANCELLED = 2;              // whose press it is; a cancelled one was ours and does nothing\nlet press = THEIRS, held = false, number = 0, times = null, replaying = false, hooked = false, ready = false;\nlet waiting = null;                                     // a first press that waits for a second one: { number, at }\nconst tell = (what, n = number) => log(\"按压 \" + n + \"：\" + what);\nfunction forget() { if (waiting) tell(\"已丢弃\", waiting.number); waiting = null; }\nconst activator = button => button.valueForKey_(\"_appActivator\");\nconst clicks = button => Number(button.valueForKey_(\"_clickCountToActivateApp\")) === 2 ? 2 : 1;       // iOS's own setting\nconst seconds = () => { const wait = Number(pref(\"wait\")); return wait >= 0.2 && wait <= 1 ? wait : 0.3; };\n\n// Why iOS gets this press untouched, or nothing.\nfunction leave(button) {\n  if (!cls(\"SBBacklightController\").sharedInstanceForMainDisplay().screenIsOn()) return \"屏幕已关闭\";\n  if (Number(button.valueForKey_(\"_suppressionManager\").suppressionState()) === 1) return \"iPhone 被遮住\";\n  if (activator(button).valueForKey_(\"_isConsoleModeActive\")) return \"游戏模式\";\n  // iOS set to two clicks would not open the camera on one press: then it goes our way.\n  if (pref(\"single\") === \"相机\" && pref(\"double\") === \"无动作\" && clicks(button) === 1) return \"相机，且按两次无动作\";\n}\n\nconst hooks = {\n  [DOWN]: (self, orig) => {\n    press = THEIRS; held = true; number++; orig();      // (FREE is called in here)\n    if (press !== OURS) forget();\n  },\n  [FREE]: (self, orig) => {\n    const why = leave(self); if (why) { tell(\"交回 iOS（\" + why + \"）\"); return orig(); }\n    if (waiting && Date.now() - waiting.at > (seconds() + 0.2) * 1000) forget();       // (its timer never came)\n    press = OURS; return false;\n  },\n  [OPEN]: (self, orig, count) => {\n    if (press === THEIRS) { orig(); return; }\n    if (Number(count) === 0) { press = THEIRS; forget(); tell(\"长按，交回 iOS\"); orig(); }\n  },\n  [UP]: (self, orig, up, down, accessibility) => {\n    held = false; orig(); const was = press; press = THEIRS; if (was === THEIRS) return;\n    // What iOS does itself after the first of two clicks: the long press it has prepared is called off, and its count starts anew.\n    try { activator(self).call(STOP, HOLD); self.call(RESET); } catch (e) { log(\"按压之后：\" + e); }\n    if (was === OURS) { times = [down, up, accessibility]; count(); }\n  },\n  [CANCEL]: (self, orig) => {\n    if (press === OURS) { press = CANCELLED; tell(\"被 iOS 取消\"); }\n    forget(); orig();\n  },\n};\n// Until all hooks are in place, and during a replay, each of them only passes the call on. After an error, too, until the\n// tweak is switched off and on: a hook or a replay that fails each time would leave a button that does nothing.\nfunction guarded(sel, self, orig, args) {\n  if (!ready) return orig();\n  let called = false, result; const once = () => { called = true; return result = orig(); };\n  try { return replaying ? once() : hooks[sel](self, once, ...args); } catch (e) { giveBack(e); return called ? result : orig(); }\n}\nfunction giveBack(e) { ready = false; press = THEIRS; forget(); log(\"出错，按键交回苹果，直到关闭再重新开启插件：\" + e); }\nfunction count() {\n  const n = number, two = !!waiting;\n  if (two || pref(\"double\") === \"无动作\") { waiting = null; after(0, () => run(two, n)); return; }          // (not while SpringBoard waits in this call)\n  const mine = waiting = { number: n, at: Date.now() };\n  after(seconds(), () => { if (waiting === mine && press !== OURS) { waiting = null; run(false, n); } });\n}\n\n// ---------------- the actions ----------------\n// The press that was held back, as often as iOS wants it: iOS opens its camera app. iOS would mix it up with a press that is\n// just being made, so it waits for the end of that one.\nfunction camera(n, tries = 10) {\n  if (held) { if (!tries) return \"按键按住时不行\"; after(0.1, () => { const late = camera(n, tries - 1); if (late) tell(late, n); }); return; }\n  const button = app().captureHardwareButton(), [down, up, accessibility] = times;\n  try { replaying = true; for (let i = clicks(button); i > 0; i--) { button.call(DOWN, down, accessibility); button.call(UP, up, down, accessibility); } } catch (e) { giveBack(e); return \"失败\"; } finally { replaying = false; }\n}\nconst ids = {};                                         // the app found for a name: looking through all of them takes a message each\nfunction open(name) {\n  if (cls(\"SBLockScreenManager\").sharedInstance().isUILocked()) return \"锁屏时不能打开\";\n  const all = cls(\"SBApplicationController\").sharedInstance(), same = name.toLowerCase();\n  const found = all.applicationWithBundleIdentifier_(ids[same] || name) || all.allInstalledApplications().find(a => String(a.displayName()).toLowerCase() === same);\n  if (!found) return \"没有这个名称的 App\";\n  ids[same] = String(found.bundleIdentifier()); app().launchApplicationWithIdentifier_suspended_(ids[same], false);\n}\n// In the background, as from iOS's own Action button setting. iOS tells only an object of its own kind how the run ended,\n// and a tweak cannot make one.\n// A shortcut chosen from jinsb's list comes with its identifier; a jinsb without the list knows only the typed name.\nlet runs = {};                                          // the last run of each shortcut\nfunction shortcut(name, id) {\n  const which = id || name; if (runs[which] && runs[which].isRunning()) return \"仍在运行\";\n  const request = cls(\"WFWorkflowRunRequest\").alloc().initWithInput_presentationMode_(null, 1); request.setRunSource_(\"action-button\");\n  const queue = cls(\"NSOperationQueue\").mainQueue().underlyingQueue(), one = cls(\"WFWorkflowDatabaseRunDescriptor\").alloc();\n  runs[which] = cls(\"WFWorkflowRunnerClient\").alloc().initWithDescriptor_runRequest_delegateQueue_(id ? one.initWithIdentifier_(id) : one.initWithName_(name), request, queue); runs[which].start();\n  return \"已交 iOS 处理。没反应时，请在插件设置里\" + (id ? \"重新选择快捷指令\" : \"核对名称\") + \"。\";\n}\n// What an action returns is added to its line in the log.\nconst ACTIONS = {\n  \"相机\": n => camera(n),\n  \"无动作\": () => {},\n  \"手电筒\": () => { const light = cls(\"SBUIFlashlightController\").sharedInstance(); light.setLevel_(light.level() ? 0 : 4); },\n  \"静音模式\": () => { const ringer = app().ringerControl(); ringer.setRingerMuted_withFeedback_reason_clientType_(!ringer._accessibilityIsRingerMuted(), true, \"CameraButton\", 0); },\n  \"截图\": () => { app().takeScreenshot(); },\n  \"锁定\": () => { app()._simulateLockButtonPress(); },\n  \"播放/暂停\": () => { cls(\"SBMediaController\").sharedInstance().togglePlayPauseForEventSource_(0); },\n  \"App\": (n, name) => open(name),\n  \"快捷指令\": (n, name, id) => shortcut(name, id),\n};\nconst NAMED = [\"App\", \"快捷指令\"];                      // these need the text field\nfunction perform(action, key, n) {\n  const name = String(pref(key + \"Target\") || \"\").trim(); if (NAMED.includes(action) && !name) return \"插件设置里没有填名称\";\n  try { return ACTIONS[action](n, name, String(pref(key + \"TargetID\") || \"\")); } catch (e) { return NAMED.includes(action) ? \"失败\" : \"失败：\" + e; }       // (an error's text may hold the name)\n}\nfunction run(two, n) {\n  const key = two ? \"double\" : \"single\", action = pref(key), more = perform(action, key, n);\n  tell((two ? \"按两次：\" : \"按一次：\") + action + (more ? \" - \" + more : \"\"), n);\n}\n\n// ---------------- start: all hooks or none ----------------\n// Everything a press needs is looked up first. While jinsb runs this script (without \"Stay without jinsb\"), nothing catches\n// an exception of iOS, and valueForKey: raises one for a name that is not there.\nconst has = (name, sel) => { const c = cls(name); return !!c && !!c.instancesRespondToSelector_(sel); };\nconst lacks = (object, ...names) => { const text = object ? String(object.call(\"_ivarDescription\")) : \"\"; return names.filter(name => !text.includes(name + \" (\")); };\nfunction missing(button) {\n  const methods = [...[...Object.keys(hooks), RESET, \"_ivarDescription\"].map(sel => [BUTTON, sel]), [ACTIVATOR, STOP], [\"SBCaptureButtonSuppressionManager\", \"suppressionState\"], [\"SBBacklightController\", \"screenIsOn\"]]\n    .filter(need => !has(...need)).map(need => need[1]);\n  if (methods.length) return methods;\n  const fields = lacks(button, \"_clickCountToActivateApp\", \"_appActivator\", \"_suppressionManager\");\n  return fields.length ? fields : lacks(activator(button), \"_isConsoleModeActive\");\n}\nconst button = has(\"SpringBoard\", \"captureHardwareButton\") ? app().captureHardwareButton() : null, gaps = button ? missing(button) : [];\nif (!button) log(\"这台 iPhone 没有相机控制键：无需处理\");\nelse if (gaps.length) log(\"此 iOS 不受支持，按键保持原样。缺少：\" + gaps.join(\", \"));\nelse {\n  hooked = Object.keys(hooks).map(sel => hook(BUTTON, sel, (self, orig, ...args) => guarded(sel, self, orig, args))).every(Boolean);\n  ready = hooked; log(ready ? \"就绪\" : \"未能设置全部 hook，按键保持原样\");\n}\nonSwitch(() => { press = THEIRS; held = false; forget(); runs = {}; ready = hooked; });\n"
+}

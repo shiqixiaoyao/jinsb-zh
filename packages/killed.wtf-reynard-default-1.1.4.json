@@ -1,0 +1,45 @@
+{
+  "id": "reynard-default",
+  "name": "BrowserRedirect（浏览器跳转）",
+  "version": "1.1.4",
+  "author": "local",
+  "description": "把 HTTP(S) 链接转发到目标应用的 URL scheme 打开，可配置。",
+  "section": "应用",
+  "prefs": [
+    {
+      "key": "enabled",
+      "title": "跳转浏览器链接",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "destinationBundleID",
+      "title": "目标应用包标识",
+      "kind": "text",
+      "default": "com.minh-ton.Reynard"
+    },
+    {
+      "key": "destinationScheme",
+      "title": "目标 URL scheme",
+      "kind": "text",
+      "default": "reynard"
+    },
+    {
+      "key": "destinationAction",
+      "title": "目标 URL 动作",
+      "kind": "text",
+      "default": "open"
+    },
+    {
+      "key": "sourceBundleIDs",
+      "title": "来源浏览器包标识",
+      "kind": "text",
+      "default": "com.apple.mobilesafari,org.mozilla.ios.Firefox,com.google.chrome.ios,com.brave.ios.browser"
+    },
+    {
+      "kind": "note",
+      "title": "包标识用逗号分隔。目标应用须支持 scheme://action?url=...；jinsb 插件开关也须打开。"
+    }
+  ],
+  "script": "// BrowserRedirect for jinsb.\n// Rewrites FrontBoard's __PayloadURL through FBSOpenApplicationOptions.dictionary.\n// On newer iOS the request has no URL/setURL: selector; mutating an assumed KVC\n// key can appear to succeed while FrontBoard continues using its original\n// payload dictionary.\n\nconst defaultBrowsers = [\n  \"com.apple.mobilesafari\",\n  \"org.mozilla.ios.Firefox\",\n  \"com.google.chrome.ios\",\n  \"com.brave.ios.browser\"\n];\n\nfunction settingString(key, fallback) {\n  try {\n    const value = String(pref(key) || \"\").trim();\n    return value || fallback;\n  } catch (e) {\n    return fallback;\n  }\n}\n\nfunction sourceBrowsers() {\n  const raw = settingString(\"sourceBundleIDs\", defaultBrowsers.join(\",\"));\n  const values = raw.split(\",\").map(value => value.trim()).filter(value => value.length > 0);\n  return values.length ? values : defaultBrowsers;\n}\n\nfunction destinationBundleID() {\n  return settingString(\"destinationBundleID\", \"com.minh-ton.Reynard\");\n}\n\nfunction destinationPrefix() {\n  const scheme = settingString(\"destinationScheme\", \"reynard\").replace(/[^A-Za-z0-9+.-]/g, \"\");\n  const action = settingString(\"destinationAction\", \"open\").replace(/[^A-Za-z0-9._-]/g, \"\");\n  return (scheme || \"reynard\") + \"://\" + (action || \"open\") + \"?url=\";\n}\n\nconst requestClass = cls(\"FBSystemServiceOpenApplicationRequest\");\nlet enabled, browsers, destination, prefix;\nfunction readSettings() {\n  enabled = !!pref(\"enabled\");\n  browsers = new Set(sourceBrowsers());\n  destination = destinationBundleID();\n  prefix = destinationPrefix();\n}\nreadSettings();\nif (typeof onPrefs === \"function\") onPrefs(readSettings);\nif (typeof onSwitch === \"function\") onSwitch(on => { if (on) readSettings(); });\nfunction currentSettings() { if (typeof onPrefs !== \"function\") readSettings(); }\n\nfunction urlText(value) {\n  if (!value) return null;\n  if (typeof value === \"string\") return value;\n  if (typeof value.respondsToSelector_ === \"function\" && value.respondsToSelector_(\"absoluteString\")) {\n    return String(value.absoluteString());\n  }\n  return null;\n}\nfunction acceptedURL(options) {\n  return options.respondsToSelector_(\"url\") ? urlText(options.url()) : null;\n}\n\nlet lastFailure = 0;\nfunction failure(error) {\n  const now = Date.now();\n  if (now - lastFailure >= 10000) { lastFailure = now; log(\"浏览器跳转失败：\", String(error).slice(0, 160)); }\n}\nfunction rewritePayload(options) {\n  if (!options) return false;\n  let originalDictionary, changed = false;\n  try {\n    if (!options.respondsToSelector_(\"dictionary\") || !options.respondsToSelector_(\"setDictionary:\")) return false;\n    originalDictionary = options.dictionary();\n    if (!originalDictionary || typeof originalDictionary !== \"object\") return false;\n    let payload = urlText(originalDictionary[\"__PayloadURL\"]);\n    if (!payload) payload = String(options).match(/__PayloadURL\\s*=\\s*([^;\\n}]+)/)?.[1]?.trim();\n    if (!payload) return false;\n\n    const match = payload.match(/^(?:x-safari-)?(https?):\\/\\//i);\n    if (!match) return false;\n    const original = match[1].toLowerCase() + \"://\" + payload.substring(match[0].length);\n    const replacement = prefix + encodeURIComponent(original);\n    const dictionary = Object.assign({}, originalDictionary, { \"__PayloadURL\": replacement });\n    changed = true;\n    options.setDictionary_(dictionary);\n    if (acceptedURL(options)?.startsWith(prefix)) return true;\n\n    // Verify what FrontBoard will launch. A raw dictionary entry can be present without an accepted URL.\n    const URL = cls(\"NSURL\"), wrappedURL = URL && URL.URLWithString_(replacement);\n    if (wrappedURL) {\n      dictionary[\"__PayloadURL\"] = wrappedURL;\n      options.setDictionary_(dictionary);\n      if (acceptedURL(options)?.startsWith(prefix)) return true;\n    }\n  } catch (e) {\n    failure(e);\n  }\n  if (changed) {\n    try { options.setDictionary_(originalDictionary); } catch (e) { failure(e); }\n  }\n  return false;\n}\n\nconst optionsHooked = hook(\"FBSystemServiceOpenApplicationRequest\", \"setOptions:\",\n  (self, orig, options) => {\n    // Mismatched hook arguments were observed on an older resident engine. Never mutate another class.\n    if (!self || !requestClass || !self.isKindOfClass_(requestClass)) return;\n    currentSettings();\n    if (enabled && rewritePayload(options)) self.setBundleIdentifier_(destination);\n    return orig(options);\n  });\n\nconst bundleHooked = hook(\"FBSystemServiceOpenApplicationRequest\", \"setBundleIdentifier:\",\n  (self, orig, bundleID) => {\n    if (bundleID !== null && bundleID !== undefined && typeof bundleID !== \"string\") return;\n    if (!self || !requestClass || !self.isKindOfClass_(requestClass)) return;\n    currentSettings();\n    if (enabled && browsers.has(bundleID)) return orig(destination);\n    return orig(bundleID);\n  });\n\nlog(\"已加载；目标：\", destination, \"载荷钩子：\", optionsHooked, \"包标识钩子：\", bundleHooked);\n"
+}

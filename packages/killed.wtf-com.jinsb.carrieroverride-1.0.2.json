@@ -1,0 +1,67 @@
+{
+  "id": "com.jinsb.carrieroverride",
+  "name": "Carrier Override（运营商名称覆盖）",
+  "version": "1.0.2",
+  "author": "jinsb",
+  "description": "实时改主/副 SIM 名称，或在应用 API 可用时经 StatusBarOverrides.archive 持久保存。",
+  "section": "状态栏",
+  "prefs": [
+    {
+      "key": "mode",
+      "title": "应用模式",
+      "kind": "choice",
+      "default": "实时",
+      "options": [
+        "实时",
+        "持久"
+      ]
+    },
+    {
+      "key": "primary",
+      "title": "主 SIM 名称",
+      "kind": "text",
+      "default": ""
+    },
+    {
+      "key": "secondary",
+      "title": "副 SIM 名称",
+      "kind": "text",
+      "default": ""
+    },
+    {
+      "key": "apply",
+      "title": "写入持久名称",
+      "kind": "action",
+      "action": "archive.apply",
+      "archive": {
+        "format": "statusbar-carrier",
+        "path": "/private/var/mobile/Library/SpringBoard/StatusBarOverrides.archive",
+        "values": {
+          "primary": "primary",
+          "secondary": "secondary"
+        }
+      },
+      "success": "运营商归档已保存，注销后显示新名称。"
+    },
+    {
+      "key": "rollback",
+      "title": "回滚持久名称",
+      "kind": "action",
+      "action": "archive.reset",
+      "archive": {
+        "format": "statusbar-carrier",
+        "path": "/private/var/mobile/Library/SpringBoard/StatusBarOverrides.archive"
+      },
+      "clear": [
+        "primary",
+        "secondary"
+      ],
+      "success": "原运营商归档已恢复，注销后显示系统原名。"
+    },
+    {
+      "kind": "note",
+      "title": "实时模式改正在运行的蜂窝条目、不动时钟。持久模式写系统归档、需注销生效。SIM 字段留空保留原名。"
+    }
+  ],
+  "script": "let primaryEntry = null, secondaryEntry = null;\nlet cached = new WeakMap();\nlet live = false;\n\nfunction nameFor(base) {\n  return base || null;\n}\nfunction textEntry(entry, base) {\n  if (!entry || !base) return entry;\n  const shown = nameFor(base);\n  try { entry.setValue_forKey_(shown, \"stringValue\"); } catch (e) { }\n  try { entry.setValue_forKey_(shown, \"string\"); } catch (e) { }\n  try { entry.setValue_forKey_(shown, \"crossfadeString\"); } catch (e) { }\n  return entry;\n}\nfunction replacement(entry, base, slot) {\n  if (!entry || !base) return entry;\n  const old = cached.get(entry);\n  if (old && old.base === base) {\n    if (slot === \"primary\") primaryEntry = old;\n    else secondaryEntry = old;\n    return old.entry;\n  }\n  let copy = entry;\n  try { const made = entry.copy(); if (made) copy = made; } catch (e) { }\n  const result = { entry: copy, base };\n  cached.set(entry, result);\n  if (slot === \"primary\") primaryEntry = result;\n  else secondaryEntry = result;\n  return textEntry(copy, base);\n}\nfunction repaint() {\n  if (!live) return;\n  if (primaryEntry) textEntry(primaryEntry.entry, primaryEntry.base);\n  if (secondaryEntry) textEntry(secondaryEntry.entry, secondaryEntry.base);\n  for (const view of views(\"_UIStatusBarCellularItem\")) {\n    try { view.setNeedsLayout(); } catch (e) { }\n  }\n}\nfunction configure(enabled) {\n  live = enabled === false ? false : (pref(\"mode\") || \"实时\") === \"实时\";\n  if (!live) { primaryEntry = null; secondaryEntry = null; cached = new WeakMap(); return; }\n  cached = new WeakMap();\n  if (primaryEntry) primaryEntry.base = pref(\"primary\") || \"\";\n  if (secondaryEntry) secondaryEntry.base = pref(\"secondary\") || \"\";\n  repaint();\n}\n\nhook(\"STStatusBarData\", \"cellularEntry\", (self, orig) => {\n  const entry = orig();\n  return live ? replacement(entry, pref(\"primary\") || \"\", \"primary\") : entry;\n});\nhook(\"STStatusBarData\", \"secondaryCellularEntry\", (self, orig) => {\n  const entry = orig();\n  return live ? replacement(entry, pref(\"secondary\") || \"\", \"secondary\") : entry;\n});\n\nhook(\"STMutableStatusBarData\", \"setCellularEntry:\", (self, orig, entry) => {\n  return orig(live ? replacement(entry, pref(\"primary\") || \"\", \"primary\") : entry);\n});\nhook(\"STMutableStatusBarData\", \"setSecondaryCellularEntry:\", (self, orig, entry) => {\n  return orig(live ? replacement(entry, pref(\"secondary\") || \"\", \"secondary\") : entry);\n});\n\nconfigure();\nonPrefs(() => configure());\nonSwitch(on => configure(!!on));\n"
+}

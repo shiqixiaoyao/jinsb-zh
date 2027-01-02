@@ -1,10 +1,10 @@
 # jinsb 插件源汉化合集
 
-11 个 jinsb 插件源 + jinsb 内置插件 + John Herry 源、共 **441 个插件**（去重后）的简体中文汉化版。2027-01-01 抓取各上游源当日版本汉化，2027-01-02 同步上游更新（见文末记录）。
+11 个 jinsb 插件源 + jinsb 内置插件 + John Herry 源 + 2027-01-02 新增 15 个源、共 **473 个插件**（去重后）的简体中文汉化版。2027-01-01 抓取各上游源当日版本汉化，2027-01-02 同步上游更新并加入 15 个新源（见文末记录；已收录源清单见 `sources-registry.json`）。
 
 ## 结构
 
-- `combined/` — **合集源（推荐）**：一个 `repo.json` + `packages/` 441 个包文件，加一个源地址即可。已发布：https://shiqixiaoyao.github.io/jinsb-zh/repo.json
+- `combined/` — **合集源（推荐）**：一个 `repo.json` + `packages/` 473 个包文件，加一个源地址即可。已发布：https://shiqixiaoyao.github.io/jinsb-zh/repo.json
 - `<源名>/` — 11 个分源汉化版 + `builtin/` 内置源汉化版，结构与上游一致（文件式源为 `repo.json` + `packages/`；lober26、arctic 上游是内嵌式，汉化版保持内嵌）。
 - `original/` — 抓取的原始文件（未改动）；`translations/` — 逐源翻译表；`fetch.py` / `extract.py` / `build.py` / `verify.py` — 抓取、抽取、构建、校验脚本，上游更新后可重跑（新包需补翻译表）。
 
@@ -56,6 +56,21 @@ Skylo 新增 Shimeji（桌面宠物）0.12，汉化版已加入合集（55 → 5
 | arctic | 2（合集） | Camera Remap、LockHTML Touch |
 | john-herry | 383（合集） | John Herry 源汉化加入部分（与原 11 源/内置重复的未重复加） |
 | builtin（内置源） | 7（合集入 6） | LabelFade、NoPageDots、Facebook/TikTok/X/YouTube Lite；ClearDock 去重未入合集 |
+| ya-ebal（2027-01-02 新增） | 9（合集） | repo.ya-ebal.mom，源地址 https://repo.ya-ebal.mom/repo.json；上游共 11 个、与原合集重复 0 个、新包 11 个 |
+| killed.wtf（2027-01-02 新增） | 3（合集） | jinsb.killed.wtf，源地址 https://jinsb.killed.wtf/；上游共 3 个、与原合集重复 0 个、新包 3 个 |
+| jayybg（2027-01-02 新增） | 6（合集） | jayybg · Cool Tweaks，源地址 https://jayybg.github.io/jinsb-cooltweaks/repo.json；上游共 12 个、与原合集重复 6 个、新包 6 个 |
+| DamiienL（2027-01-02 新增） | 3（合集） | DamiienL · YV5B0Repo，源地址 https://raw.githubusercontent.com/DamiienL/YV5B0Repo/main/repo.json；上游共 14 个、与原合集重复 11 个、新包 3 个 |
+| cla33ic（2027-01-02 新增） | 2（合集） | cla33ic · jinsb-tweaks，源地址 https://raw.githubusercontent.com/cla33ic/jinsb-tweaks/main/public/repo.json；上游共 4 个、与原合集重复 2 个、新包 2 个 |
+| bernardojsm89（2027-01-02 新增） | 1（合集） | bernardojsm89 · jinsb-tweaks，源地址 https://raw.githubusercontent.com/bernardojsm89/jinsb-tweaks/main/repo.json；上游共 8 个、与原合集重复 7 个、新包 1 个 |
+| Samae-Themes-Solo（2027-01-02 新增） | 1（合集） | Samae Themes · Solo，源地址 https://raw.githubusercontent.com/vclbeanh-hash/Samae-Themes/refs/heads/main/Solo/repo.json；上游共 1 个、与原合集重复 0 个、新包 1 个 |
+| adnan120hz（2027-01-02 新增） | 0（合集） | adnan120hz · CC Fix，源地址 https://raw.githubusercontent.com/adnan120hz/jinsb-cc-fix/cc4f0b27231f04886919cad5a9782dac6d816384/public/repo.json；上游共 3 个、与原合集重复 3 个、新包 0 个 |
+| daokethinh-tech（2027-01-02 新增） | 3（合集） | daokethinh-tech · jinsb-thinh，源地址 https://raw.githubusercontent.com/daokethinh-tech/jinsb-thinh/main/repo.json；上游共 3 个、与原合集重复 0 个、新包 3 个 |
+| Afnas-shan（2027-01-02 新增） | 0（合集） | Afnas-shan · jinsb-source，源地址 https://raw.githubusercontent.com/Afnas-shan/jinsb-source/main/repo.json；上游共 1 个、与原合集重复 1 个、新包 0 个 |
+| elixss（2027-01-02 新增） | 1（合集） | elixss · jinsb-source，源地址 https://raw.githubusercontent.com/elixss/jinsb-source/main/public/repo.json；上游共 2 个、与原合集重复 1 个、新包 1 个 |
+| dangdi.dev（2027-01-02 新增） | 0（合集） | dangdi.dev · jinsb，源地址 https://dangdi.dev/jinsb/repo.json；上游共 1 个、与原合集重复 1 个、新包 0 个 |
+| xandergreer（2027-01-02 新增） | 0（合集） | xandergreer · jinsb-source，源地址 https://raw.githubusercontent.com/xandergreer/jinsb-source/main/repo.json；上游共 2 个、与原合集重复 2 个、新包 0 个 |
+| licht.dev（2027-01-02 新增） | 1（合集） | licht.dev · jinsb，源地址 https://licht.dev/jinsb/；上游共 2 个、与原合集重复 0 个、新包 2 个 |
+| santhosh-D-subramani（2027-01-02 新增） | 2（合集） | santhosh-D-subramani · Tamil Numerals，源地址 https://raw.githubusercontent.com/santhosh-D-subramani/Tamil-numerals/main/repo.json；上游共 2 个、与原合集重复 0 个、新包 2 个 |
 
 ## 怎么添加
 
@@ -75,3 +90,5 @@ Skylo 新增 Shimeji（桌面宠物）0.12，汉化版已加入合集（55 → 5
 2027-01-01 晚同步上游：John Herry 新增 17 个汉化加入（灵动岛图片出处、灵动岛液态玻璃、相机键菜单、悬浮聊天、安静状态栏、2027 新年快乐、Dock 图标跳动、迷你横条、解锁转场·CRT、粒子飘落、按 App 规则、音量键切歌、锁屏音乐波浪、灵动岛歌词、网易云歌词源、QQ音乐歌词源、防拉群），已有 11 个更新到新版（微信防撤回+ 3.3、控制中心 iOS 18 1.7.10、动态彩色边框 0.1.2、iPad 悬浮 Dock 0.1.7、法语日期与时间 1.1.5、法语时钟 1.2.5、按 App 设置角标颜色 1.3.2-zh1、电池条 1.1.6-zh1、隐藏底栏 FR 1.0.5-zh1、主题测试 1.1.3-zh1、一键关闭 1.5）；内置 LabelFade 同版本同步上游静默修复（targetScale 空值回退）。合集 410 → 427 个。11 源无新增/更新：Skylo 上游已下架 ClearDock/GridSize/Now Playing，合集按惯例保留现有汉化版不随上游删除；ZYN CraneLite 已在合集内。
 
 2027-01-02 同步上游：新增 14 个汉化加入——John Herry 源 12 个（漂移粒子、侧边栏音乐播放器、侧边全能效率面板、标签角标、通知降噪与锁屏隐私盾、角标脉冲、锁屏短视、滑动解锁、TrollSpeed 网速、音量条、天气时间、Zeppelin 重生），Alaa 新增 CraneLite+（应用分身增强，与 CraneLite 二选一勿同开），Arctic 新增 LockHTML Touch（锁屏网页触控，需搭配 LockHTML Reborn）；已有 32 个更新到新版（ZYN：NoIslandActivities 1.0.6、AppData 1.2.8、CraneLite 1.0.14 改从 ZYN 原源同步；John Herry 源 28 个，含悬浮聊天 1.8.19、灵动岛歌词 0.46.0、QQ音乐歌词源 0.5.0、SideDock 2.4-zh1、微信增强 Lite 1.0 等；Island Topo 由 dynamic 源 2.6 更新为 John Herry 源 4.3-zh1，新增主题设置）。合集 427 → 441 个。未收录：Alaa 新增 Arabize - Instagram 1.0.1——默认开启记录 Instagram 界面字符串并每 60 秒 POST 上传到作者服务器（kitten.space），审计判定高危，合集不收。下架保留：Alaa 上游下架 SwitcherStyle、Skylo 此前下架 ClearDock/GridSize/Now Playing，合集按惯例保留现有汉化版不随上游删除。审计：新增/更新 46 包静态审计，无 eval/混淆后门/凭据窃取；功能内联网为歌词查询（QQ/网易云/酷狗/LRCLIB，发送歌名歌手）、天气（Open-Meteo）、Live2D 远程加载 CDN 库（旧版已有）；CraneLite/CraneLite+ 搬移删除 App 容器数据属功能本身，启用前备份。校验：46 个新/改脚本全部通过 `node --check`，441 包 sha256 与 repo.json 一致、无重复 id、包文件齐全。
+
+2027-01-02 新增 15 个源（ya-ebal、jayybg、killed.wtf、DamiienL、daokethinh-tech、cla33ic、licht.dev、santhosh-D-subramani、bernardojsm89、Samae-Themes-Solo、elixss、adnan120hz、Afnas-shan、dangdi.dev、xandergreer，源地址见上表与 `sources-registry.json`）：35 个新包汉化审计后，同功能去重 3 个——Gravity 留 killed.wtf 版 1.0.46、删 ya-ebal local.gravity 0.2；iPad Dock 留 DamiienL com.yv5b0.ipaddock 1.9、删 ya-ebal local.ipaddock 0.3；Glass Island 留 ya-ebal local.glassisland 0.8、删 licht.dev dev.licht.glassisland 0.1.1——加入 32 个，合集 441 → 473 个。其中 adnan120hz、Afnas-shan、dangdi.dev、xandergreer 4 源与原合集全重复、加入 0 个，仍记入已收录源清单供以后更新比对。橙色 2 个保留加入、描述带警告：0xClip（剪贴板历史，复制内容未加密存本机，普通 App 复制的密码/验证码仍会被保存）；BSKeyBoard（键盘工具栏，翻译按钮会把选中文字发送到 Google 翻译、译文覆盖剪贴板，不点翻译不联网）。校验：473 包无重复 id、sha256 与 repo.json 一致、包文件齐全，新包脚本通过 `node --check` 抽查。
